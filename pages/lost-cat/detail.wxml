@@ -26,10 +26,24 @@
         <text class="detail-label">丢失时间</text>
         <text class="detail-value">{{post.lostAtText}}</text>
       </view>
-      <view class="detail-row">
-        <text class="detail-label">丢失地点</text>
-        <text class="detail-value">{{post.addressDesc || '未填写'}}</text>
+
+      <view class="loc-card" wx:if="{{post.hasRegion || post.hasLocation}}">
+        <view class="loc-head">
+          <text class="loc-title">走失位置</text>
+          <text class="loc-coords" wx:if="{{post.hasLocation}}">{{post.latitudeNum}}, {{post.longitudeNum}}</text>
+        </view>
+        <text class="loc-region" wx:if="{{post.regionText}}">{{post.regionText}}</text>
+        <text class="loc-address" wx:if="{{post.addressDesc}}">{{post.addressDesc}}</text>
+        <view class="loc-actions" wx:if="{{post.hasLocation}}">
+          <button class="loc-btn loc-btn-primary" bindtap="onNavigate">导航到这里</button>
+          <button class="loc-btn loc-btn-copy" bindtap="onCopyAddress">复制地址</button>
+        </view>
       </view>
+      <view class="detail-row" wx:if="{{!post.hasRegion && !post.hasLocation}}">
+        <text class="detail-label">丢失地点</text>
+        <text class="detail-value">未填写</text>
+      </view>
+
       <view class="detail-row" wx:if="{{post.description}}">
         <text class="detail-label">补充说明</text>
         <text class="detail-value">{{post.description}}</text>

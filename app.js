@@ -34,8 +34,39 @@ App({
     } catch (e) {
       // 归因失败不影响启动
     }
+    // 首次进入引导：分享卡片 / 小程序码直达内页时，先进开机页完成定位授权
+    // 引导再回原目标页；冷启动默认落地页本身就是开机页（pages 数组第一位），无需处理
+    this.interceptFirstEntry();
     // 检查登录状态
     this.checkLogin();
+  },
+
+  // 未完成首次定位引导且入口不是开机页时，转发到开机页并带上原目标地址。
+  // reLaunch 放在 setTimeout 里，避开 onLaunch 与初始路由装载的竞态。
+  interceptFirstEntry() {
+    try {
+      if (wx.getStorageSync('locationOnboarded')) {
+        return;
+      }
+      const opts = wx.getLaunchOptionsSync ? wx.getLaunchOptionsSync() : {};
+      const path = String(opts.path || 'pages/home/index').split('?')[0];
+      if (path === 'pages/splash/index') {
+        return;
+      }
+      const query = opts.query || {};
+      const qs = Object.keys(query)
+        .map((k) => k + '=' + encodeURIComponent(query[k]))
+        .join('&');
+      const target = '/' + path + (qs ? '?' + qs : '');
+      setTimeout(() => {
+        wx.reLaunch({
+          url: '/pages/splash/index?redirect=' + encodeURIComponent(target),
+          fail: () => { /* 转发失败就留在原页面，地图页有补授权兜底 */ }
+        });
+      }, 0);
+    } catch (e) {
+      // 任何异常都不阻断启动
+    }
   },
 
   // 暖启动（公众号卡片再次唤起 / 从后台切回）不触发 onLaunch，

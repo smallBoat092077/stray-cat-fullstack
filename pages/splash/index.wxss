@@ -1,0 +1,169 @@
+/* 开机页 —— 插画温暖风：米白纸感底 + 猫爪/猫耳元素 + 墨绿主按钮 */
+.splash {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #FDF9EF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 回访直跳：整页立即透明，避免内容一闪而过 */
+.splash-passthrough {
+  opacity: 0;
+}
+
+/* ---- 背景装饰 ---- */
+.deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: #F4EFE3;
+}
+.deco-circle-1 {
+  width: 180rpx;
+  height: 180rpx;
+  left: -50rpx;
+  top: 160rpx;
+}
+.deco-circle-2 {
+  width: 240rpx;
+  height: 240rpx;
+  right: -80rpx;
+  top: 300rpx;
+}
+
+/* 猫爪印：掌垫 + 四趾，纯 CSS */
+.paw {
+  position: absolute;
+  width: 72rpx;
+  height: 72rpx;
+}
+.paw-1 {
+  right: 90rpx;
+  bottom: 420rpx;
+  transform: rotate(18deg);
+}
+.paw-2 {
+  left: 70rpx;
+  bottom: 180rpx;
+  transform: rotate(-14deg) scale(0.8);
+}
+.paw-3 {
+  right: 160rpx;
+  top: 200rpx;
+  transform: rotate(30deg) scale(0.6);
+}
+.paw-pad {
+  position: absolute;
+  left: 12rpx;
+  bottom: 0;
+  width: 48rpx;
+  height: 40rpx;
+  background: #EADFC8;
+  border-radius: 46% 46% 52% 52%;
+}
+.paw-toe {
+  position: absolute;
+  width: 16rpx;
+  height: 22rpx;
+  background: #EADFC8;
+  border-radius: 50%;
+  top: 0;
+}
+.paw-toe-1 { left: 2rpx; top: 14rpx; }
+.paw-toe-2 { left: 20rpx; top: 2rpx; }
+.paw-toe-3 { left: 38rpx; top: 2rpx; }
+.paw-toe-4 { left: 54rpx; top: 14rpx; }
+
+/* ---- 主体 ---- */
+.splash-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: -60rpx;
+}
+.splash-logo {
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 50%;
+  box-shadow: 0 10rpx 32rpx rgba(20, 73, 60, 0.14);
+}
+.splash-title {
+  margin-top: 36rpx;
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+  color: var(--ink);
+}
+.splash-slogan {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  letter-spacing: 3rpx;
+  color: #8A7F6A;
+}
+
+.splash-consent {
+  margin-top: 64rpx;
+  padding: 28rpx 36rpx;
+  background: var(--paper);
+  border: 1rpx solid rgba(195, 161, 95, 0.45);
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.consent-main {
+  font-size: 24rpx;
+  color: var(--ink-soft);
+  line-height: 1.8;
+  letter-spacing: 1rpx;
+}
+.consent-link-row {
+  margin-top: 8rpx;
+}
+.consent-link {
+  font-size: 22rpx;
+  color: var(--gold-deep);
+  text-decoration: underline;
+}
+
+/* ---- 底部按钮区 ---- */
+.splash-actions {
+  width: 100%;
+  padding: 0 64rpx calc(60rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.btn-splash {
+  width: 100%;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+  color: #F7F2E6;
+  border: none;
+  border-radius: 999rpx;
+  padding: 24rpx 0;
+  font-size: 30rpx;
+  font-weight: 500;
+  letter-spacing: 4rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20, 73, 60, 0.24);
+}
+.btn-splash::after {
+  border: none;
+}
+.btn-splash[disabled] {
+  background: linear-gradient(135deg, #6F8A80, #5C766C);
+  color: #E6E1D5;
+}
+.splash-skip {
+  margin-top: 28rpx;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+  letter-spacing: 2rpx;
+  padding: 10rpx 20rpx;
+}

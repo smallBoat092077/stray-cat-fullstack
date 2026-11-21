@@ -1,0 +1,51 @@
+<view class="splash {{passthrough ? 'splash-passthrough' : ''}}">
+  <!-- 背景装饰：暖色圆 + 猫爪印 -->
+  <view class="deco-circle deco-circle-1"></view>
+  <view class="deco-circle deco-circle-2"></view>
+  <view class="paw paw-1">
+    <view class="paw-pad"></view>
+    <view class="paw-toe paw-toe-1"></view>
+    <view class="paw-toe paw-toe-2"></view>
+    <view class="paw-toe paw-toe-3"></view>
+    <view class="paw-toe paw-toe-4"></view>
+  </view>
+  <view class="paw paw-2">
+    <view class="paw-pad"></view>
+    <view class="paw-toe paw-toe-1"></view>
+    <view class="paw-toe paw-toe-2"></view>
+    <view class="paw-toe paw-toe-3"></view>
+    <view class="paw-toe paw-toe-4"></view>
+  </view>
+  <view class="paw paw-3">
+    <view class="paw-pad"></view>
+    <view class="paw-toe paw-toe-1"></view>
+    <view class="paw-toe paw-toe-2"></view>
+    <view class="paw-toe paw-toe-3"></view>
+    <view class="paw-toe paw-toe-4"></view>
+  </view>
+
+  <view class="splash-body">
+    <image class="splash-logo" src="/images/logo-mark.png" mode="aspectFill" />
+    <text class="splash-title">猫遇猫舍</text>
+    <text class="splash-slogan">遇一只猫，安一个家</text>
+
+    <view class="splash-consent">
+      <text class="consent-main">为了给你推荐附近的流浪猫与投喂点</text>
+      <text class="consent-main">需要获取你的位置信息</text>
+      <view class="consent-link-row">
+        <text class="consent-link" bindtap="goPrivacy">查看《用户隐私保护指引》</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="splash-actions">
+    <button
+      class="btn-splash"
+      open-type="agreePrivacyAuthorization"
+      bindagreePrivacyAuthorization="onPrivacyAgree"
+      bindtap="onAgreeTap"
+      disabled="{{locating}}"
+    >{{locating ? '正在开启定位…' : '同意并开启定位'}}</button>
+    <text class="splash-skip" bindtap="onSkip">暂不允许，先逛逛</text>
+  </view>
+</view>

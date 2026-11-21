@@ -48,6 +48,86 @@
   margin-top: 24rpx;
 }
 
+/* 走失位置卡片：省市区 + 地址 + 导航入口 */
+.loc-card {
+  margin: 20rpx 0 8rpx;
+  padding: 24rpx;
+  background: rgba(244, 239, 227, 0.6);
+  border: 1rpx solid var(--gold-mist);
+  border-radius: 14rpx;
+}
+.loc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.loc-title {
+  position: relative;
+  padding-left: 18rpx;
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--brand);
+  letter-spacing: 2rpx;
+}
+.loc-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4rpx;
+  bottom: 4rpx;
+  width: 6rpx;
+  background: linear-gradient(180deg, var(--gold), var(--gold-deep));
+  border-radius: 3rpx;
+}
+.loc-coords {
+  font-size: 20rpx;
+  color: var(--ink-mute);
+}
+.loc-region {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 1rpx;
+}
+.loc-address {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.loc-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+.loc-btn {
+  flex: 1;
+  margin: 0;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  border-radius: 8rpx;
+  line-height: 1.4;
+}
+.loc-btn::after {
+  border: none;
+}
+.loc-btn-primary {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+  color: #F7F2E6;
+  border: none;
+  box-shadow: 0 6rpx 16rpx rgba(20, 73, 60, 0.20);
+}
+.loc-btn-copy {
+  background: var(--paper);
+  color: var(--brand);
+  border: 2rpx solid var(--gold);
+}
+
 .form-hint {
   display: block;
   font-size: 22rpx;

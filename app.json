@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/splash/index",
     "pages/home/index",
     "pages/home/notice-list",
     "pages/lost-cat/list",
