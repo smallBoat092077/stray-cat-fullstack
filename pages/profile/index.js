@@ -30,7 +30,8 @@ Page({
     saving: false,
     // 我的志愿者申请状态：null未申请 / 0审核中 / 1已通过 / 2已拒绝
     volunteerApplyStatus: null,
-    volunteerApplyText: ''
+    volunteerApplyText: '',
+    volunteerApplyId: null
   },
 
   onShow() {
@@ -60,7 +61,8 @@ Page({
         unreadCount: 0,
         volunteerData: { ...EMPTY_VOLUNTEER },
         volunteerApplyStatus: null,
-        volunteerApplyText: ''
+        volunteerApplyText: '',
+        volunteerApplyId: null
       });
     }
   },
@@ -73,11 +75,12 @@ Page({
       const textMap = { 0: '审核中', 1: '已通过', 2: '未通过' };
       this.setData({
         volunteerApplyStatus: status,
-        volunteerApplyText: status === null ? '' : textMap[status]
+        volunteerApplyText: status === null ? '' : textMap[status],
+        volunteerApplyId: apply && apply.id ? apply.id : null
       });
     } catch (e) {
       // 查不到按未申请处理
-      this.setData({ volunteerApplyStatus: null, volunteerApplyText: '' });
+      this.setData({ volunteerApplyStatus: null, volunteerApplyText: '', volunteerApplyId: null });
     }
   },
 
@@ -273,6 +276,12 @@ Page({
   onVolunteerApply() {
     if (!this.data.userInfo) {
       wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    const { volunteerApplyStatus, volunteerApplyId } = this.data;
+    // 已出审核结果的申请直接进详情页，未审完的继续留在表单查看进度
+    if ((volunteerApplyStatus === 1 || volunteerApplyStatus === 2) && volunteerApplyId) {
+      wx.navigateTo({ url: `/pages/volunteer/detail?id=${volunteerApplyId}` });
       return;
     }
     // 已是志愿者（role>=1）不再走申请流程

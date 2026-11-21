@@ -1,0 +1,70 @@
+<brand-nav back="{{true}}" />
+<view class="container">
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+
+  <view class="card error-card" wx:elif="{{failed}}">
+    <text class="error-title">申请详情暂时打不开</text>
+    <text class="error-desc">请检查网络后重试，或返回「我的」查看申请状态。</text>
+    <button class="btn-outline action-btn" bindtap="onBack">返回</button>
+  </view>
+
+  <block wx:elif="{{apply}}">
+    <view class="status-card {{meta.className}}">
+      <view class="status-head">
+        <text class="status-title">{{meta.text}}</text>
+        <text class="status-sub">志愿者申请审核结果</text>
+      </view>
+      <text class="status-desc">{{meta.desc}}</text>
+    </view>
+
+    <view class="card">
+      <view class="section-title">审核信息</view>
+      <block wx:if="{{apply.status !== 0}}">
+        <view class="detail-row">
+          <text class="detail-label">审核意见</text>
+          <text class="detail-value {{apply.reviewComment ? '' : 'muted'}}">{{apply.reviewComment || '管理员未填写'}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">审核时间</text>
+          <text class="detail-value {{reviewedAt ? '' : 'muted'}}">{{reviewedAt || '—'}}</text>
+        </view>
+      </block>
+      <view class="review-pending" wx:else>
+        <text>审核结果出来后，审核意见和时间会显示在这里。</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">申请信息</view>
+      <view class="detail-row">
+        <text class="detail-label">真实姓名</text>
+        <text class="detail-value">{{apply.realName || '—'}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">联系方式</text>
+        <text class="detail-value">{{apply.contact || '—'}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">所在区域</text>
+        <text class="detail-value {{apply.region ? '' : 'muted'}}">{{apply.region || '未填写'}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">服务时间</text>
+        <text class="detail-value {{apply.serviceTime ? '' : 'muted'}}">{{apply.serviceTime || '未填写'}}</text>
+      </view>
+      <view class="detail-row column">
+        <text class="detail-label">申请理由</text>
+        <text class="detail-value reason">{{apply.reason || '—'}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">提交时间</text>
+        <text class="detail-value {{submittedAt ? '' : 'muted'}}">{{submittedAt || '—'}}</text>
+      </view>
+    </view>
+
+    <view class="actions">
+      <button class="btn-primary action-btn" wx:if="{{apply.status === 2}}" bindtap="onReapply">重新申请</button>
+      <button class="btn-outline action-btn" bindtap="onBack">返回</button>
+    </view>
+  </block>
+</view>

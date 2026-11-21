@@ -159,7 +159,8 @@ const feedingApi = {
 // 志愿者申请
 const volunteerApi = {
   apply: (data) => request({ url: '/volunteer/apply', method: 'POST', data }),
-  myApply: () => request({ url: '/volunteer/my-apply' })
+  myApply: () => request({ url: '/volunteer/my-apply' }),
+  detail: (id) => request({ url: `/volunteer/application/${id}` })
 };
 
 // 领养相关

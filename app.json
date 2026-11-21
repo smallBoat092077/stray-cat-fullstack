@@ -38,6 +38,7 @@
     "pages/profile/index",
     "pages/volunteer/leaderboard",
     "pages/volunteer/apply",
+    "pages/volunteer/detail",
     "pages/campaign/index",
     "pages/transfer/list",
     "pages/transfer/publish",
