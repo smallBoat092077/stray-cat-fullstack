@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "申请成为志愿者",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index"
+  },
+  "navigationStyle": "custom"
+}

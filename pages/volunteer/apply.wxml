@@ -1,0 +1,54 @@
+<brand-nav back="{{true}}" />
+<view class="container">
+  <view class="intro">
+    <text class="intro-title">申请成为志愿者</text>
+    <text class="intro-sub">用一点时间，守护身边的流浪猫</text>
+  </view>
+
+  <view class="card">
+    <view class="notice">
+      <text class="notice-text">申请须知：年满 18 周岁；有稳定投喂或救助经历；审核通过后解锁志愿者身份与专属任务。</text>
+    </view>
+
+    <view class="status-banner" wx:if="{{existing && existing.status === 2}}">
+      <text class="status-banner-title">上次申请未通过</text>
+      <text class="status-banner-desc" wx:if="{{existing.reviewComment}}">审核意见：{{existing.reviewComment}}</text>
+      <text class="status-banner-desc" wx:else>可修改信息后重新提交申请</text>
+    </view>
+    <view class="status-banner pending" wx:if="{{existing && existing.status === 0}}">
+      <text class="status-banner-title">申请审核中</text>
+      <text class="status-banner-desc">你已提交过志愿者申请，请耐心等待审核结果</text>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">真实姓名<text class="required">*</text></text>
+      <input class="form-input" placeholder="请输入真实姓名" value="{{realName}}" bindinput="onRealNameInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">联系方式<text class="required">*</text></text>
+      <input class="form-input" placeholder="手机号或微信号" value="{{contact}}" bindinput="onContactInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">所在区域</text>
+      <input class="form-input" placeholder="如：浙江省杭州市拱墅区" value="{{region}}" bindinput="onRegionInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">可服务时间</text>
+      <picker bindchange="onServiceTimeChange" value="{{serviceTimeIndex}}" range="{{serviceTimeOptions}}">
+        <view class="form-value">{{serviceTimeOptions[serviceTimeIndex]}} ></view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">申请理由<text class="required">*</text></text>
+      <textarea class="form-textarea" placeholder="简单说说你想参与的缘由…" value="{{reason}}" bindinput="onReasonInput" />
+    </view>
+
+    <button class="btn-primary submit-btn" disabled="{{submitting || (existing && existing.status === 0)}}" bindtap="onSubmit">
+      {{existing && existing.status === 0 ? '审核中，请稍候' : '提交申请'}}
+    </button>
+  </view>
+</view>

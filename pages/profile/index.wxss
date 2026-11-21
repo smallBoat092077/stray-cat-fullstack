@@ -202,6 +202,18 @@
   color: var(--gold);
 }
 
+/* 志愿者申请状态徽标 */
+.volunteer-status {
+  margin-left: 14rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+}
+.vs-pending { color: #B8860B; background: #FBF3E0; }
+.vs-approved { color: #2C6A48; background: #EAF5EE; }
+.vs-rejected { color: var(--brick); background: #FBECEA; }
+
 .coin-card {
   display: flex;
   align-items: center;

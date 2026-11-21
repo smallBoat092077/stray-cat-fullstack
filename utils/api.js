@@ -156,6 +156,12 @@ const feedingApi = {
     request({ url: '/feeding/volunteer/leaderboard', data: { limit } })
 };
 
+// 志愿者申请
+const volunteerApi = {
+  apply: (data) => request({ url: '/volunteer/apply', method: 'POST', data }),
+  myApply: () => request({ url: '/volunteer/my-apply' })
+};
+
 // 领养相关
 const adoptionApi = {
   apply: (data) => request({ url: '/adoption/apply', method: 'POST', data }),
@@ -336,6 +342,7 @@ module.exports = {
   regionApi,
   weatherApi,
   feedingApi,
+  volunteerApi,
   adoptionApi,
   coinApi,
   tipApi,

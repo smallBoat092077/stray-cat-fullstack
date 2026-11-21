@@ -1,4 +1,4 @@
-const { userApi, coinApi, feedingApi, messageApi, uploadFile, resolveImageUrl } = require('../../utils/api');
+const { userApi, coinApi, feedingApi, messageApi, volunteerApi, uploadFile, resolveImageUrl } = require('../../utils/api');
 const { TAB_PAGES } = require('../../utils/constants.js');
 
 const ROLE_MAP = { 0: '普通用户', 1: '志愿者', 2: '领养人', 3: '管理员' };
@@ -27,7 +27,10 @@ Page({
     editing: false,
     editAvatar: '',
     editNickname: '',
-    saving: false
+    saving: false,
+    // 我的志愿者申请状态：null未申请 / 0审核中 / 1已通过 / 2已拒绝
+    volunteerApplyStatus: null,
+    volunteerApplyText: ''
   },
 
   onShow() {
@@ -46,6 +49,7 @@ Page({
       this.loadVolunteerStats();
       this.loadUnread();
       this.refreshRole();
+      this.loadVolunteerApply();
     } else {
       this.setData({
         userInfo: null,
@@ -54,8 +58,26 @@ Page({
         signedToday: false,
         signInStreak: { current: 0, max: 0 },
         unreadCount: 0,
-        volunteerData: { ...EMPTY_VOLUNTEER }
+        volunteerData: { ...EMPTY_VOLUNTEER },
+        volunteerApplyStatus: null,
+        volunteerApplyText: ''
       });
+    }
+  },
+
+  // 我的志愿者申请状态，驱动「申请志愿者」菜单项的状态文案
+  async loadVolunteerApply() {
+    try {
+      const apply = await volunteerApi.myApply();
+      const status = apply && typeof apply.status === 'number' ? apply.status : null;
+      const textMap = { 0: '审核中', 1: '已通过', 2: '未通过' };
+      this.setData({
+        volunteerApplyStatus: status,
+        volunteerApplyText: status === null ? '' : textMap[status]
+      });
+    } catch (e) {
+      // 查不到按未申请处理
+      this.setData({ volunteerApplyStatus: null, volunteerApplyText: '' });
     }
   },
 
@@ -253,12 +275,13 @@ Page({
       wx.showToast({ title: '请先登录', icon: 'none' });
       return;
     }
-    wx.showModal({
-      title: '志愿者申请',
-      content: '完成 3 次投喂打卡后，联系管理员提交志愿者申请即可。',
-      confirmText: '我知道了',
-      showCancel: false
-    });
+    // 已是志愿者（role>=1）不再走申请流程
+    const role = this.data.userInfo.role;
+    if (typeof role === 'number' && role >= 1) {
+      wx.showToast({ title: '你已是志愿者', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/volunteer/apply' });
   },
 
   // 账号密码用户绑定微信，绑定后才能充值猫粮（虚拟支付需要 openid + session_key）

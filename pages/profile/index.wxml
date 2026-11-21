@@ -115,6 +115,7 @@
     </view>
     <view class="menu-item card" bindtap="onVolunteerApply">
       <text class="menu-text">申请志愿者</text>
+      <text class="volunteer-status {{volunteerApplyStatus === 0 ? 'vs-pending' : (volunteerApplyStatus === 1 ? 'vs-approved' : 'vs-rejected')}}" wx:if="{{volunteerApplyText}}">{{volunteerApplyText}}</text>
       <text class="menu-arrow">></text>
     </view>
     <view class="menu-item card" bindtap="goToPage" data-url="/pages/privacy/index">
