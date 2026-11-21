@@ -205,7 +205,8 @@ const rechargeApi = {
 // 消息中心（审核结果、接单、回访提醒都先落这里，订阅消息只是补充）
 const messageApi = {
   list: (pageNum = 1, pageSize = 20) => request({ url: '/message/list', data: { pageNum, pageSize } }),
-  unreadCount: () => request({ url: '/message/unread-count' }),
+  // 首页 onShow 每次都拉红点；未登录时静默降级，不触发全局登录拦截
+  unreadCount: () => request({ url: '/message/unread-count', silentAuth: true }),
   readAll: () => request({ url: '/message/read', method: 'POST' }),
   templates: () => request({ url: '/message/templates' })
 };

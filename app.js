@@ -301,6 +301,12 @@ App({
           if (res.data.code === 200) {
             resolve(res.data.data);
           } else if (res.data.code === 1004 || res.data.code === 1005 || res.data.code === 1006) {
+            // 辅助类请求（如首页红点）可标记 silentAuth：只失败降级，不弹登录页、不清会话，
+            // 避免游客进首页 onShow 反复触发登录拦截、点返回又被弹回来的死循环。
+            if (options.silentAuth) {
+              reject(res.data);
+              return;
+            }
             // 不能在这里自动改走微信登录：账号密码注册的用户没有 openid，静默重登会把 TA 登成另一个账号
             this.clearSession();
             wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
