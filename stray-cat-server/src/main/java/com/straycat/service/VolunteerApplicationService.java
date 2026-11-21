@@ -14,6 +14,9 @@ public interface VolunteerApplicationService {
     /** 我的最新一条申请，无则 null */
     VolunteerApplication myLatest(Long userId);
 
+    /** 按 id 查看申请详情，仅申请人本人可见 */
+    VolunteerApplication detail(Long applicationId, Long userId);
+
     /** 后台分页列表，status 为空表示全部 */
     Page<VolunteerApplication> list(Integer pageNum, Integer pageSize, Integer status);
 

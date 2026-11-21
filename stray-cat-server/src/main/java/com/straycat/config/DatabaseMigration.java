@@ -1,5 +1,6 @@
 package com.straycat.config;
 
+import com.straycat.common.MessageType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -734,6 +735,25 @@ public class DatabaseMigration implements ApplicationRunner {
 
         } catch (Exception e) {
             log.warn("volunteer_application 建表异常: {}", e.getMessage());
+        }
+
+        // 历史志愿者消息落库时跳的是「我的」，页面地址是发送时快照，改成详情页需回填老数据
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            int updated = stmt.executeUpdate(
+                    "UPDATE user_message SET page = CONCAT('/pages/volunteer/detail?id=', biz_id) " +
+                    "WHERE type IN ('" + MessageType.VOLUNTEER_APPLIED.name() + "','"
+                            + MessageType.VOLUNTEER_APPROVED.name() + "','"
+                            + MessageType.VOLUNTEER_REJECTED.name() + "') " +
+                    "AND page = '/pages/profile/index' AND biz_id IS NOT NULL"
+            );
+            if (updated > 0) {
+                log.info("迁移: 回填 {} 条志愿者消息的详情跳转地址", updated);
+            }
+
+        } catch (Exception e) {
+            log.warn("志愿者消息跳转迁移异常: {}", e.getMessage());
         }
     }
 

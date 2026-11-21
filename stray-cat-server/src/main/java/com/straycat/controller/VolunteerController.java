@@ -43,6 +43,16 @@ public class VolunteerController {
         return Result.success(volunteerApplicationService.myLatest(userId));
     }
 
+    @GetMapping("/application/{id}")
+    @Operation(summary = "查看我的志愿者申请详情")
+    public Result<VolunteerApplication> detail(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        if (userId == null) {
+            return Result.error(com.straycat.common.ResultCode.UNAUTHORIZED);
+        }
+        return Result.success(volunteerApplicationService.detail(id, userId));
+    }
+
     // ---- 后台管理接口 ----
 
     @GetMapping("/admin/list")

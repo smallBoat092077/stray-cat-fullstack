@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -91,6 +92,22 @@ public class VolunteerApplicationServiceImpl implements VolunteerApplicationServ
                 .orderByDesc(VolunteerApplication::getCreatedAt);
         List<VolunteerApplication> list = applicationMapper.selectList(w);
         return list.isEmpty() ? null : list.get(0);
+    }
+
+    @Override
+    public VolunteerApplication detail(Long applicationId, Long userId) {
+        if (applicationId == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "缺少申请 id");
+        }
+        VolunteerApplication app = applicationMapper.selectById(applicationId);
+        if (app == null) {
+            throw new BusinessException("志愿者申请不存在");
+        }
+        // 详情含姓名、联系方式与审核意见，只允许申请人本人查看
+        if (userId == null || !Objects.equals(app.getApplicantId(), userId)) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "无权查看该志愿者申请");
+        }
+        return app;
     }
 
     @Override
