@@ -4,7 +4,8 @@
       <span class="page-title">猫咪数据来源</span>
       <div class="head-actions">
         <el-button size="small" @click="load">刷新</el-button>
-        <el-button size="small" type="primary" @click="openImport">导入 JSON</el-button>
+        <el-button size="small" @click="openImport">导入 JSON</el-button>
+        <el-button size="small" type="primary" @click="openCreate">+ 新增线索</el-button>
       </div>
     </div>
 
@@ -31,7 +32,15 @@
       <span class="muted">共 {{ total }} 条</span>
     </div>
 
-    <el-table :data="rows" v-loading="loading" size="small" border empty-text="暂无外部线索">
+    <div class="batch-bar" v-if="selectedRows.length">
+      <span>已选 {{ selectedRows.length }} 项</span>
+      <el-button size="small" type="danger" :loading="batchBusy" @click="onBatchDelete">批量删除</el-button>
+      <el-button size="small" @click="clearSelection">取消选择</el-button>
+    </div>
+
+    <el-table :data="rows" v-loading="loading" size="small" border empty-text="暂无外部线索"
+      ref="tableRef" @selection-change="onSelectionChange">
+      <el-table-column type="selection" width="42" :selectable="canSelect" />
       <el-table-column label="线索" min-width="240">
         <template #default="{ row }">
           <div class="cell-title">{{ row.title || '（无标题）' }}</div>
@@ -76,9 +85,11 @@
           <span v-else class="muted">—</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="100" fixed="right">
+      <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" type="primary" link @click="openDetail(row)">查看 / 处理</el-button>
+          <el-button size="small" type="primary" link @click="openDetail(row)">查看</el-button>
+          <el-button size="small" type="primary" link :disabled="row.status === 4" @click="openEdit(row)">编辑</el-button>
+          <el-button size="small" type="danger" link :disabled="row.status === 4" @click="onDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -93,6 +104,46 @@
         @current-change="onPage"
       />
     </div>
+
+    <el-dialog v-model="saveVisible" :title="saveForm.id ? '编辑线索 #' + saveForm.id : '新增线索'" width="640px"
+      :close-on-click-modal="false">
+      <el-form label-position="top" size="small">
+        <el-form-item label="平台 *">
+          <el-input v-model="saveForm.platform" placeholder="如：小红书" />
+        </el-form-item>
+        <el-form-item label="帖子 ID *">
+          <el-input v-model="saveForm.sourcePostId" placeholder="平台内帖子的唯一编号" />
+        </el-form-item>
+        <el-form-item label="原文链接">
+          <el-input v-model="saveForm.sourceUrl" placeholder="https://..." />
+        </el-form-item>
+        <el-form-item label="标题 *">
+          <el-input v-model="saveForm.title" placeholder="帖子标题" />
+        </el-form-item>
+        <el-form-item label="正文">
+          <el-input v-model="saveForm.content" type="textarea" :rows="4" placeholder="帖子正文内容" />
+        </el-form-item>
+        <el-form-item label="作者">
+          <el-input v-model="saveForm.author" placeholder="原作者昵称，仅后台可见" />
+        </el-form-item>
+        <el-form-item label="原文地点">
+          <el-input v-model="saveForm.sourceLocation" placeholder="如：湖北武汉" />
+        </el-form-item>
+        <el-form-item label="发布时间">
+          <el-date-picker v-model="saveForm.publishTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="选择发布时间" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="最终分类">
+          <el-select v-model="saveForm.categoryFinal" style="width: 100%">
+            <el-option v-for="(item, key) in CATEGORY_MAP" :key="key" :label="item" :value="key" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="saveVisible = false">取消</el-button>
+        <el-button type="primary" :loading="saveBusy" @click="submitSave">保存</el-button>
+      </template>
+    </el-dialog>
 
     <el-dialog v-model="importVisible" title="导入外部平台 JSON" width="720px">
       <el-alert
@@ -311,7 +362,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import http from '../api/http';
 import { catSourceApi } from '../api';
 import { formatTime } from '../utils/dict';
@@ -345,6 +396,12 @@ const pageSize = ref(20);
 const loading = ref(false);
 const busy = ref(false);
 const geoBusy = ref(false);
+const tableRef = ref();
+const selectedRows = ref([]);
+const batchBusy = ref(false);
+const saveVisible = ref(false);
+const saveBusy = ref(false);
+const saveForm = reactive(emptySaveForm());
 
 const importVisible = ref(false);
 const importRaw = ref('');
@@ -358,6 +415,21 @@ const regionOptions = ref([]);
 const regionPath = ref([]);
 const imageInput = ref();
 const envInput = ref();
+
+function emptySaveForm() {
+  return {
+    id: null,
+    platform: '',
+    sourcePostId: '',
+    sourceUrl: '',
+    author: '',
+    title: '',
+    content: '',
+    sourceLocation: '',
+    publishTime: '',
+    categoryFinal: 'other'
+  };
+}
 
 function emptyReport() {
   return {
@@ -466,6 +538,105 @@ async function load() {
 function onPage(page) {
   pageNum.value = page;
   load();
+}
+
+function canSelect(row) {
+  return row.status !== 4;
+}
+
+function onSelectionChange(rows) {
+  selectedRows.value = rows;
+}
+
+function clearSelection() {
+  tableRef.value?.clearSelection();
+  selectedRows.value = [];
+}
+
+function openCreate() {
+  Object.assign(saveForm, emptySaveForm());
+  saveVisible.value = true;
+}
+
+function openEdit(row) {
+  Object.assign(saveForm, {
+    id: row.id,
+    platform: row.platform || '',
+    sourcePostId: row.sourcePostId || '',
+    sourceUrl: row.sourceUrl || '',
+    author: row.author || '',
+    title: row.title || '',
+    content: row.content || '',
+    sourceLocation: row.sourceLocation || '',
+    publishTime: row.publishTime ? String(row.publishTime).slice(0, 19).replace('T', ' ') : '',
+    categoryFinal: row.categoryFinal || row.categoryAi || 'other'
+  });
+  saveVisible.value = true;
+}
+
+async function submitSave() {
+  if (!saveForm.platform.trim() || !saveForm.sourcePostId.trim() || !saveForm.title.trim()) {
+    ElMessage.warning('平台 / 帖子 ID / 标题为必填项');
+    return;
+  }
+  saveBusy.value = true;
+  try {
+    const id = await catSourceApi.save({ ...saveForm });
+    ElMessage.success(saveForm.id ? '已保存' : '已新增线索');
+    saveVisible.value = false;
+    load();
+    return id;
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  } finally {
+    saveBusy.value = false;
+  }
+}
+
+async function onDelete(row) {
+  try {
+    await ElMessageBox.confirm(`确认删除线索「${row.title || row.sourcePostId}」？删除后不可恢复。`, '删除确认', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    });
+  } catch (e) {
+    return;
+  }
+  try {
+    await catSourceApi.delete(row.id);
+    ElMessage.success('已删除');
+    load();
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  }
+}
+
+async function onBatchDelete() {
+  if (!selectedRows.value.length) return;
+  const count = selectedRows.value.length;
+  try {
+    await ElMessageBox.confirm(`确认删除选中的 ${count} 条线索？已上报的会自动跳过，删除后不可恢复。`, '批量删除确认', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    });
+  } catch (e) {
+    return;
+  }
+  batchBusy.value = true;
+  try {
+    const ids = selectedRows.value.map((r) => r.id);
+    const deleted = await catSourceApi.batchDelete(ids);
+    const skipped = count - (deleted || 0);
+    ElMessage.success(`已删除 ${deleted || 0} 条${skipped > 0 ? '，跳过 ' + skipped + ' 条（已上报）' : ''}`);
+    clearSelection();
+    load();
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  } finally {
+    batchBusy.value = false;
+  }
 }
 
 function openImport() {
@@ -702,6 +873,7 @@ onMounted(async () => {
 .head-actions { display: flex; gap: 8px; }
 .tip { margin-bottom: 12px; }
 .filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.batch-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 12px; background: #f5f7fa; border: 1px solid #e4e7ed; border-radius: 6px; font-size: 13px; color: #303133; }
 .muted { color: #909399; font-size: 12px; }
 .small { font-size: 12px; }
 .cell-title { font-weight: 500; }
