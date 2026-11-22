@@ -459,7 +459,8 @@ html, body, #app {
    可读性差。这里在弹窗作用域内整体覆写 Element Plus 变量为固定中性值，
    弹窗内的输入框/下拉/表格随之固定为白底深字，仅按钮主色保留主题。 */
 .el-dialog,
-.el-message-box {
+.el-message-box,
+.el-drawer {
   --el-bg-color:               #ffffff;
   --el-bg-color-overlay:       #ffffff;
   --el-bg-color-page:          #f5f5f7;
@@ -502,6 +503,36 @@ html, body, #app {
   border-radius: 14px;
 }
 
+/* 抽屉（如猫咪数据来源审核面板）：同样固定白底深字，
+   避免主题下 var(--glass-hi) 半透明导致底层列表文字透出。 */
+.el-drawer {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #1d1d1f;
+  box-shadow: -12px 0 48px rgba(0, 0, 0, 0.22);
+}
+
+.el-drawer__header {
+  padding: 18px 20px 12px;
+  margin-bottom: 0;
+  border-bottom: 0.5px solid #ebeef5;
+  color: #1d1d1f;
+}
+
+.el-drawer__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.el-drawer__close-btn { color: #606266; }
+
+.el-drawer__body {
+  padding: 20px;
+  color: #303133;
+}
+
 .el-dialog__header {
   padding: 18px 20px 12px;
   border-bottom: 0.5px solid #ebeef5;
@@ -527,7 +558,8 @@ html, body, #app {
 
 /* 弹窗内表格：固定白底，不透出主题色 */
 .el-dialog .el-table,
-.el-message-box .el-table {
+.el-message-box .el-table,
+.el-drawer .el-table {
   --el-table-bg-color:            #ffffff;
   --el-table-tr-bg-color:         #ffffff;
   --el-table-header-bg-color:     #f5f5f7;
