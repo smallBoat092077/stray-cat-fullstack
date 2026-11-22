@@ -1,0 +1,125 @@
+package com.straycat.controller;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.straycat.annotation.RequireRole;
+import com.straycat.common.Result;
+import com.straycat.entity.AdminOperationLog;
+import com.straycat.entity.ExternalCatSource;
+import com.straycat.entity.SysUser;
+import com.straycat.interceptor.AuthInterceptor;
+import com.straycat.mapper.AdminOperationLogMapper;
+import com.straycat.mapper.SysUserMapper;
+import com.straycat.request.ExternalSourceImportRequest;
+import com.straycat.request.ExternalSourceReportRequest;
+import com.straycat.request.ExternalSourceReviewRequest;
+import com.straycat.service.ExternalCatSourceService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+@Tag(name = "猫咪数据来源（管理员）")
+@RestController
+@RequestMapping("/admin/cat-source")
+@RequiredArgsConstructor
+public class ExternalCatSourceController {
+
+    private final ExternalCatSourceService sourceService;
+    private final AdminOperationLogMapper operationLogMapper;
+    private final SysUserMapper sysUserMapper;
+
+    @Operation(summary = "导入 AI 整理的 JSON 原文")
+    @PostMapping("/import")
+    @RequireRole(3)
+    public Result<Map<String, Object>> importJson(@RequestBody ExternalSourceImportRequest request,
+                                                  HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        Map<String, Object> result = sourceService.importJson(userId, request == null ? null : request.getRawJson());
+        writeLog(httpRequest, userId, "CAT_SOURCE_IMPORT", null,
+                "导入 " + result.get("imported") + " 条，跳过重复 " + result.get("skipped") + " 条");
+        return Result.success(result);
+    }
+
+    @Operation(summary = "线索分页列表")
+    @GetMapping("/list")
+    @RequireRole(3)
+    public Result<Page<ExternalCatSource>> list(@RequestParam(required = false) Integer status,
+                                                @RequestParam(required = false) String category,
+                                                @RequestParam(required = false) String keyword,
+                                                @RequestParam(defaultValue = "1") Integer pageNum,
+                                                @RequestParam(defaultValue = "20") Integer pageSize) {
+        return Result.success(sourceService.list(status, category, keyword, pageNum, pageSize));
+    }
+
+    @Operation(summary = "线索详情")
+    @GetMapping("/{id}")
+    @RequireRole(3)
+    public Result<ExternalCatSource> detail(@PathVariable Long id) {
+        return Result.success(sourceService.detail(id));
+    }
+
+    @Operation(summary = "人工审核：1通过 2驳回 3忽略")
+    @PostMapping("/{id}/review")
+    @RequireRole(3)
+    public Result<Void> review(@PathVariable Long id,
+                               @RequestBody ExternalSourceReviewRequest request,
+                               HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        sourceService.review(id, userId, request == null ? null : request.getStatus(),
+                request == null ? null : request.getReviewNote());
+        writeLog(httpRequest, userId, "CAT_SOURCE_REVIEW", id,
+                "审核结果=" + (request == null ? null : request.getStatus()));
+        return Result.success(null);
+    }
+
+    @Operation(summary = "审核通过后手工上报到业务表")
+    @PostMapping("/{id}/report")
+    @RequireRole(3)
+    public Result<Long> report(@PathVariable Long id,
+                               @RequestBody ExternalSourceReportRequest request,
+                               HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        Long targetId = sourceService.report(id, userId, request);
+        writeLog(httpRequest, userId, "CAT_SOURCE_REPORT", id,
+                "上报目标=" + (request == null ? null : request.getReportType()) + "，业务id=" + targetId);
+        return Result.success(targetId);
+    }
+
+    private Long requireUserId(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        if (userId == null) {
+            throw new com.straycat.exception.BusinessException(com.straycat.common.ResultCode.UNAUTHORIZED);
+        }
+        return userId;
+    }
+
+    private void writeLog(HttpServletRequest request, Long operatorId, String action,
+                          Long targetId, String detail) {
+        try {
+            AdminOperationLog logEntity = new AdminOperationLog();
+            SysUser operator = sysUserMapper.selectById(operatorId);
+            logEntity.setOperatorId(operatorId);
+            logEntity.setOperatorName(operator == null ? null : operator.getUsername());
+            logEntity.setAction(action);
+            logEntity.setTargetUserId(targetId);
+            logEntity.setDetail(detail);
+            logEntity.setIp(request.getRemoteAddr());
+            logEntity.setCreatedAt(LocalDateTime.now());
+            operationLogMapper.insert(logEntity);
+        } catch (Exception e) {
+            // 审计日志失败不阻断主流程
+            org.slf4j.LoggerFactory.getLogger(ExternalCatSourceController.class)
+                    .warn("猫咪数据来源操作日志写入失败: action={}, err={}", action, e.getMessage());
+        }
+    }
+}

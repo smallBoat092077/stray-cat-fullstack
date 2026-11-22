@@ -536,3 +536,36 @@ CREATE TABLE IF NOT EXISTS volunteer_application (
     INDEX idx_applicant (applicant_id),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='志愿者申请表';
+
+-- 外部猫咪线索表（AI 结构化建议 + 人工审核后上报）
+CREATE TABLE IF NOT EXISTS external_cat_source (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '线索ID',
+    platform VARCHAR(50) COMMENT '来源平台',
+    source_post_id VARCHAR(100) COMMENT '平台帖子ID',
+    source_url VARCHAR(500) COMMENT '原始链接',
+    author VARCHAR(100) COMMENT '原作者昵称（仅后台可见）',
+    title VARCHAR(300) COMMENT '原标题',
+    content TEXT COMMENT '原文正文',
+    source_location VARCHAR(200) COMMENT '原文地点',
+    publish_time DATETIME COMMENT '原文发布时间',
+    raw_json TEXT COMMENT '单条原始JSON',
+    category_ai VARCHAR(40) COMMENT 'AI分类建议',
+    category_final VARCHAR(40) COMMENT '人工最终分类',
+    ai_suggestion TEXT COMMENT 'AI结构化建议JSON',
+    confidence DOUBLE COMMENT 'AI置信度',
+    dup_key VARCHAR(200) NOT NULL COMMENT '去重键',
+    dup_score INT DEFAULT 0 COMMENT '重复风险0-100',
+    status TINYINT DEFAULT 0 COMMENT '0待审1通过2驳回3忽略4已上报',
+    review_note VARCHAR(500) COMMENT '审核意见',
+    reviewer_id BIGINT COMMENT '审核人',
+    reviewed_at DATETIME COMMENT '审核时间',
+    report_type TINYINT COMMENT '1寻猫2搬家3流浪猫',
+    target_id BIGINT COMMENT '上报后业务ID',
+    created_by BIGINT COMMENT '导入管理员',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_dup_key (dup_key),
+    INDEX idx_status (status),
+    INDEX idx_category (category_ai),
+    INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部猫咪线索表';
