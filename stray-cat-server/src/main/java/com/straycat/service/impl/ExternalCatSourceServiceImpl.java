@@ -209,6 +209,110 @@ public class ExternalCatSourceServiceImpl implements ExternalCatSourceService {
         return targetId;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long save(Long userId, com.straycat.request.ExternalSourceSaveRequest req) {
+        if (req == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "缺少线索参数");
+        }
+        requireText(req.getPlatform(), "平台");
+        requireText(req.getSourcePostId(), "帖子ID");
+        requireText(req.getTitle(), "标题");
+
+        String platform = req.getPlatform().trim();
+        String postId = req.getSourcePostId().trim();
+        String dupKey = platform + ":" + postId;
+        LocalDateTime now = LocalDateTime.now();
+
+        if (req.getId() == null) {
+            // 新增：去重键唯一
+            Long exists = sourceMapper.selectCount(new LambdaQueryWrapper<ExternalCatSource>()
+                    .eq(ExternalCatSource::getDupKey, dupKey));
+            if (exists != null && exists > 0) {
+                throw new BusinessException("该平台的这条帖子已存在，请勿重复新增");
+            }
+            ExternalCatSource entity = new ExternalCatSource();
+            applySaveFields(entity, req);
+            entity.setDupKey(dupKey);
+            entity.setCategoryAi("other");
+            entity.setConfidence(0d);
+            entity.setDupScore(0);
+            entity.setStatus(STATUS_PENDING);
+            entity.setCreatedBy(userId);
+            entity.setCreatedAt(now);
+            entity.setUpdatedAt(now);
+            sourceMapper.insert(entity);
+            return entity.getId();
+        }
+
+        // 编辑：已上报禁止编辑
+        ExternalCatSource entity = sourceMapper.selectById(req.getId());
+        if (entity == null) {
+            throw new BusinessException("线索不存在");
+        }
+        if (entity.getStatus() == STATUS_REPORTED) {
+            throw new BusinessException("该线索已上报，不能编辑");
+        }
+        Long dup = sourceMapper.selectCount(new LambdaQueryWrapper<ExternalCatSource>()
+                .eq(ExternalCatSource::getDupKey, dupKey)
+                .ne(ExternalCatSource::getId, entity.getId()));
+        if (dup != null && dup > 0) {
+            throw new BusinessException("该平台的这条帖子已存在，请勿重复");
+        }
+        applySaveFields(entity, req);
+        entity.setDupKey(dupKey);
+        entity.setUpdatedAt(now);
+        sourceMapper.updateById(entity);
+        return entity.getId();
+    }
+
+    private void applySaveFields(ExternalCatSource entity, com.straycat.request.ExternalSourceSaveRequest req) {
+        entity.setPlatform(req.getPlatform().trim());
+        entity.setSourcePostId(req.getSourcePostId().trim());
+        entity.setTitle(req.getTitle().trim());
+        entity.setSourceUrl(trimToNull(req.getSourceUrl()));
+        entity.setAuthor(trimToNull(req.getAuthor()));
+        entity.setContent(trimToNull(req.getContent()));
+        entity.setSourceLocation(trimToNull(req.getSourceLocation()));
+        entity.setPublishTime(req.getPublishTime());
+        entity.setCategoryFinal(isBlank(req.getCategoryFinal()) ? "other" : req.getCategoryFinal().trim());
+        entity.setReviewNote(trimToNull(req.getReviewNote()));
+    }
+
+    @Override
+    public void delete(Long id) {
+        if (id == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "缺少线索 id");
+        }
+        ExternalCatSource source = sourceMapper.selectById(id);
+        if (source == null) {
+            throw new BusinessException("线索不存在");
+        }
+        if (source.getStatus() == STATUS_REPORTED) {
+            throw new BusinessException("该线索已上报，不能删除");
+        }
+        sourceMapper.deleteById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int batchDelete(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "请先勾选要删除的线索");
+        }
+        int deleted = 0;
+        for (Long id : ids) {
+            if (id == null) continue;
+            ExternalCatSource source = sourceMapper.selectById(id);
+            if (source == null || source.getStatus() == STATUS_REPORTED) {
+                continue; // 已上报或不存在：跳过
+            }
+            sourceMapper.deleteById(id);
+            deleted++;
+        }
+        return deleted;
+    }
+
     private Long reportLost(ExternalCatSource source, Long operatorId,
                             ExternalSourceReportRequest req, String images) {
         // 前端表单统一填 name；老调用方可能只传 catName，二者取其一即可

@@ -3,7 +3,9 @@ package com.straycat.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.straycat.entity.ExternalCatSource;
 import com.straycat.request.ExternalSourceReportRequest;
+import com.straycat.request.ExternalSourceSaveRequest;
 
+import java.util.List;
 import java.util.Map;
 
 public interface ExternalCatSourceService {
@@ -23,4 +25,13 @@ public interface ExternalCatSourceService {
 
     /** 审核通过后手工上报到业务表，返回目标业务 id */
     Long report(Long id, Long operatorId, ExternalSourceReportRequest request);
+
+    /** 手工新增或编辑线索，返回线索 id */
+    Long save(Long userId, ExternalSourceSaveRequest request);
+
+    /** 单条删除线索 */
+    void delete(Long id);
+
+    /** 批量删除线索，返回实际删除数量（已上报的自动跳过） */
+    int batchDelete(List<Long> ids);
 }

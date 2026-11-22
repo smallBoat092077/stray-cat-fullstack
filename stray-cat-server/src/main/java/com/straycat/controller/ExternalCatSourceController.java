@@ -12,6 +12,7 @@ import com.straycat.mapper.SysUserMapper;
 import com.straycat.request.ExternalSourceImportRequest;
 import com.straycat.request.ExternalSourceReportRequest;
 import com.straycat.request.ExternalSourceReviewRequest;
+import com.straycat.request.ExternalSourceSaveRequest;
 import com.straycat.service.ExternalCatSourceService;
 import com.straycat.service.GeoService;
 import com.straycat.vo.GeoPointVO;
@@ -19,15 +20,18 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @Tag(name = "猫咪数据来源（管理员）")
@@ -103,6 +107,40 @@ public class ExternalCatSourceController {
         writeLog(httpRequest, userId, "CAT_SOURCE_REPORT", id,
                 "上报目标=" + (request == null ? null : request.getReportType()) + "，业务id=" + targetId);
         return Result.success(targetId);
+    }
+
+    @Operation(summary = "手工新增或编辑线索（id为空新增，非空编辑）")
+    @PostMapping("/save")
+    @RequireRole(3)
+    public Result<Long> save(@RequestBody ExternalSourceSaveRequest request,
+                             HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        Long id = sourceService.save(userId, request);
+        boolean isNew = request == null || request.getId() == null;
+        writeLog(httpRequest, userId, isNew ? "CAT_SOURCE_CREATE" : "CAT_SOURCE_UPDATE", id,
+                (isNew ? "新增线索" : "编辑线索") + " id=" + id);
+        return Result.success(id);
+    }
+
+    @Operation(summary = "单条删除线索（已上报的禁止删除）")
+    @DeleteMapping("/{id}")
+    @RequireRole(3)
+    public Result<Void> delete(@PathVariable Long id, HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        sourceService.delete(id);
+        writeLog(httpRequest, userId, "CAT_SOURCE_DELETE", id, "删除线索 id=" + id);
+        return Result.success(null);
+    }
+
+    @Operation(summary = "批量删除线索（已上报的自动跳过）")
+    @DeleteMapping("/batch")
+    @RequireRole(3)
+    public Result<Integer> batchDelete(@RequestBody List<Long> ids, HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        int deleted = sourceService.batchDelete(ids);
+        writeLog(httpRequest, userId, "CAT_SOURCE_BATCH_DELETE", null,
+                "批量删除线索 " + deleted + " 条，勾选 " + (ids == null ? 0 : ids.size()) + " 条");
+        return Result.success(deleted);
     }
 
     private Long requireUserId(HttpServletRequest request) {
