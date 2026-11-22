@@ -84,10 +84,17 @@ public class WikiServiceImpl implements WikiService {
         Map<String, List<WikiQuestion>> byCategory = all.stream()
                 .collect(Collectors.groupingBy(q -> q.getCategory() == null ? "" : q.getCategory()));
 
-        // 每维两轮各取一题（每维 2 题），不足再用其余分类的题补齐，保证维度均衡
+        // 每个维度内部先随机打乱，再按维度轮流各取一题，直到取满 target：
+        // 既保持五维均衡，又让题库扩充后的新题有机会被抽到（原实现固定只取每维前 2 题，新增题永远抽不到）
+        for (List<WikiQuestion> list : byCategory.values()) {
+            Collections.shuffle(list);
+        }
         List<WikiQuestion> picked = new ArrayList<>();
         Set<Long> used = new HashSet<>();
-        for (int round = 0; round < 2; round++) {
+        int round = 0;
+        boolean hasMore = true;
+        while (picked.size() < target && hasMore) {
+            hasMore = false;
             for (String category : CATEGORY_NAMES.keySet()) {
                 if (picked.size() >= target) {
                     break;
@@ -95,19 +102,22 @@ public class WikiServiceImpl implements WikiService {
                 List<WikiQuestion> list = byCategory.getOrDefault(category, List.of());
                 if (round < list.size()) {
                     WikiQuestion q = list.get(round);
-                    picked.add(q);
-                    used.add(q.getId());
+                    if (used.add(q.getId())) {
+                        picked.add(q);
+                    }
+                    hasMore = true;
                 }
             }
+            round++;
         }
+        // 极端情况下（某维度题量远多于其他维度）仍不足时，用全量剩余题目补齐
         if (picked.size() < target) {
             for (WikiQuestion q : all) {
                 if (picked.size() >= target) {
                     break;
                 }
-                if (!used.contains(q.getId())) {
+                if (used.add(q.getId())) {
                     picked.add(q);
-                    used.add(q.getId());
                 }
             }
         }
