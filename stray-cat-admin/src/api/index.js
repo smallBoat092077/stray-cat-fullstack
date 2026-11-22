@@ -178,3 +178,12 @@ export const aboutApi = {
   get: () => http.get('/admin/about'),
   save: (data) => http.put('/admin/about', data)
 };
+
+// 猫咪数据来源：AI 结构化建议 + 人工审核后手工上报（后端 @RequireRole(3)）
+export const catSourceApi = {
+  importJson: (rawJson) => http.post('/admin/cat-source/import', { rawJson }),
+  list: (params) => http.get('/admin/cat-source/list', { params }),
+  detail: (id) => http.get(`/admin/cat-source/${id}`),
+  review: (id, data) => http.post(`/admin/cat-source/${id}/review`, data),
+  report: (id, data) => http.post(`/admin/cat-source/${id}/report`, data)
+};
