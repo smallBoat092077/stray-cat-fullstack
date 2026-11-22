@@ -151,6 +151,10 @@
         <text class="my-rank-text">我的名次 · 第 {{myRank.rank}} 名（{{myRank.value}} {{myRank.unit}}）</text>
         <text class="my-rank-arrow">›</text>
       </block>
+      <block wx:elif="{{isLoggedIn}}">
+        <text class="my-rank-text">去投喂打卡，点亮你的名次</text>
+        <text class="my-rank-arrow">›</text>
+      </block>
       <block wx:else>
         <text class="my-rank-text">登录后查看你的名次</text>
         <text class="my-rank-arrow">›</text>

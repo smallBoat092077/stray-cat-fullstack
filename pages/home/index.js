@@ -48,7 +48,8 @@ Page({
     ranks: [],
     boardLoading: false,
     boardError: false,
-    myRank: null
+    myRank: null,
+    isLoggedIn: false
   },
 
   onLoad() {
@@ -58,6 +59,9 @@ Page({
 
   onShow() {
     this.loadUnread();
+    // 登录后从登录页 navigateBack 回首页只会触发 onShow，不会重新 onLoad。
+    // 这里必须刷新我的名次，否则首屏缓存的「未登录 null」会一直显示成「登录后查看你的名次」。
+    this.refreshMyRank();
   },
 
   onPullDownRefresh() {
@@ -99,16 +103,13 @@ Page({
   },
 
   /**
-   * 首屏：bootstrap（公共内容 + 三榜默认月榜）与 myRank（登录态）并发，
-   * 两次响应合并为一次 setData；myRank 未登录/失败独立吞掉，不拖累首屏。
+   * 首屏：只加载公共内容 + 三榜默认月榜。
+   * 我的名次由 onShow 的 refreshMyRank 单独负责（登录态可能在首屏之后才就绪）。
    */
   async loadBootstrap() {
     this.setData({ loading: true, boardError: false });
     try {
-      const [bs, mine] = await Promise.all([
-        homeApi.bootstrap(),
-        homeApi.myRank().catch(() => null)
-      ]);
+      const bs = await homeApi.bootstrap();
       const data = bs || {};
       const modules = Object.assign(
         {
@@ -122,15 +123,13 @@ Page({
         coverUrl: resolveImageUrl(h.coverUrl)
       }));
       const boards = data.boards || {};
-      // 合并为一次 setData，减少 JS-Native 通信
       this.setData({
         loading: false,
         modules,
         hotspots,
         notice: data.notice || null,
         ranks: decorateRanks(boards[this.data.boardType]),
-        boardError: false,
-        myRank: mine || null
+        boardError: false
       });
     } catch (err) {
       console.error('[home] bootstrap 失败:', err);
@@ -145,6 +144,27 @@ Page({
     }
   },
 
+  /**
+   * 刷新我的名次与登录态。每次 onShow 调用：
+   * - 未登录：myRank 置空，wxml 显示「登录后查看你的名次」引导；
+   * - 已登录：拉真实名次；有数据展示名次，无数据（后端返回 null）不再显示登录引导。
+   */
+  async refreshMyRank() {
+    const token = getApp().globalData.token;
+    if (!token) {
+      // 已退出登录时，清掉旧名次，避免展示上一次会话的残留数据
+      this.setData({ isLoggedIn: false, myRank: null });
+      return;
+    }
+    try {
+      const mine = await homeApi.myRank({ type: this.data.boardType, period: this.data.boardPeriod });
+      this.setData({ isLoggedIn: true, myRank: mine || null });
+    } catch (e) {
+      // 登录态但请求失败：仍标记为已登录，只是没有名次可显示
+      this.setData({ isLoggedIn: true, myRank: null });
+    }
+  },
+
   /** 切换榜单类型 / 榜期：单独请求三榜 Top5，并同步刷新我的名次 */
   async fetchBoard(type, period) {
     this.setData({ boardType: type, boardPeriod: period, boardLoading: true, boardError: false });
@@ -153,7 +173,12 @@ Page({
         homeApi.leaderboard({ type, period, limit: 5 }),
         homeApi.myRank({ type, period }).catch(() => null)
       ]);
-      this.setData({ ranks: decorateRanks(list), myRank: mine || null, boardLoading: false });
+      this.setData({
+        ranks: decorateRanks(list),
+        myRank: mine || null,
+        isLoggedIn: !!getApp().globalData.token,
+        boardLoading: false
+      });
     } catch (err) {
       this.setData({ ranks: [], boardLoading: false, boardError: true });
     }
