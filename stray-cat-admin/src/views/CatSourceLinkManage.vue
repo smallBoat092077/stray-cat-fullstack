@@ -15,7 +15,7 @@
       :closable="false"
       show-icon
       class="tip"
-      title="集中管理外部猫咪线索链接，替代「本地脚本 → 手工填 CSV → 粘贴 JSON」的割裂流程。有效性判定基于链接是否含有效 token（/explore/...?xsec_token=... 视为有效）；平台会 variation，最终请以「打开验证」人工确认。"
+      title="集中管理外部猫咪线索链接，替代「本地脚本 → 手工填 CSV → 粘贴 JSON」的割裂流程。选中链接点「回填到线索」，会自动写入猫咪数据来源：已有线索则更新来源链接，不存在则新建一条待审核线索。有效性判定基于是否含有效 token，最终请以「打开验证」人工确认。"
     />
 
     <!-- 统计卡 -->
@@ -180,7 +180,7 @@
     <!-- 回填弹窗 -->
     <el-dialog v-model="backfillVisible" title="回填到线索" width="560px" :close-on-click-modal="false">
       <el-alert type="info" :closable="false" show-icon class="tip"
-        title="默认按「平台 + 帖子ID」自动匹配线索并写入 sourceUrl，匹配不到的会跳过。若需要对某条线索手动指定目标，可切换为手动模式。" />
+        title="自动模式按帖子 ID 匹配线索并写入 sourceUrl；若线索还不存在，会自动新建一条待审核线索并写入来源链接——这样你在「猫咪数据来源 → 待审核」就能看到它。手动模式则只更新你指定的线索。" />
       <el-form label-position="top" size="small">
         <el-form-item label="回填方式">
           <el-radio-group v-model="backfillMode">
@@ -453,7 +453,7 @@ async function onBackfill() {
       mode: backfillMode.value,
       clueId: backfillMode.value === 'manual' ? backfillClueId.value : null
     });
-    ElMessage.success(`回填成功 ${r.updated} 条，跳过 ${r.skipped} 条`);
+    ElMessage.success(`处理 ${r.updated} 条（新建线索 ${r.created || 0} 条），跳过 ${r.skipped} 条`);
     backfillVisible.value = false;
     clearSelection();
     reload();

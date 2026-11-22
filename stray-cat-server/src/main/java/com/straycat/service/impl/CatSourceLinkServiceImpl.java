@@ -287,35 +287,60 @@ public class CatSourceLinkServiceImpl implements CatSourceLinkService {
             throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "请先选择要回填的链接");
         }
         String mode = isBlank(request.getMode()) ? "match" : request.getMode().trim();
+        boolean manual = "manual".equalsIgnoreCase(mode);
+        if (manual && request.getClueId() == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "手动模式请指定目标线索 ID");
+        }
         int updated = 0;
+        int created = 0;
         int skipped = 0;
         LocalDateTime now = LocalDateTime.now();
 
         for (Long id : request.getLinks()) {
             CatSourceLink link = linkMapper.selectById(id);
-            if (link == null || isBlank(link.getSourceUrl())) {
+            if (link == null || isBlank(link.getSourceUrl()) || isBlank(link.getSourcePostId())) {
                 skipped++;
                 continue;
             }
-            ExternalCatSource clue = null;
-            if ("manual".equalsIgnoreCase(mode) && request.getClueId() != null) {
+            ExternalCatSource clue;
+            if (manual) {
+                // 手动模式：只更新指定线索，找不到就跳过
                 clue = sourceMapper.selectById(request.getClueId());
+                if (clue == null) {
+                    skipped++;
+                    continue;
+                }
             } else {
-                // 自动匹配：posts_id 本身跨平台唯一，优先按 source_post_id 匹配；
+                // 自动匹配：post_id 本身跨平台唯一，优先按 source_post_id 匹配；
                 // 线索表 platform 可能是「小红书 (xiaohongshu.com)」「外部平台」等别名，不强依赖
                 clue = sourceMapper.selectOne(new LambdaQueryWrapper<ExternalCatSource>()
                         .eq(ExternalCatSource::getSourcePostId, link.getSourcePostId())
                         .last("limit 1"));
-                if (clue == null && !isBlank(link.getPlatform())) {
+                if (clue == null) {
+                    // 匹配不到 → 自动新建一条待审核线索，打通「链接采集 → 猫咪数据来源」
+                    String platform = isBlank(link.getPlatform()) ? "外部平台" : link.getPlatform();
+                    String dupKey = platform + ":" + link.getSourcePostId();
+                    // 兜底按 dupKey 再查一次，避免唯一键冲突
                     clue = sourceMapper.selectOne(new LambdaQueryWrapper<ExternalCatSource>()
-                            .eq(ExternalCatSource::getPlatform, link.getPlatform())
-                            .eq(ExternalCatSource::getSourcePostId, link.getSourcePostId())
-                            .last("limit 1"));
+                            .eq(ExternalCatSource::getDupKey, dupKey).last("limit 1"));
+                    if (clue == null) {
+                        clue = new ExternalCatSource();
+                        clue.setPlatform(platform);
+                        clue.setSourcePostId(link.getSourcePostId());
+                        clue.setTitle(isBlank(link.getTitle()) ? "（无标题）" : link.getTitle());
+                        clue.setSourceUrl(link.getSourceUrl());
+                        clue.setDupKey(dupKey);
+                        clue.setCategoryAi("other");
+                        clue.setConfidence(0d);
+                        clue.setDupScore(0);
+                        clue.setStatus(0); // 待审核
+                        clue.setCreatedBy(userId);
+                        clue.setCreatedAt(now);
+                        clue.setUpdatedAt(now);
+                        sourceMapper.insert(clue);
+                        created++;
+                    }
                 }
-            }
-            if (clue == null) {
-                skipped++;
-                continue;
             }
             clue.setSourceUrl(link.getSourceUrl());
             clue.setUpdatedAt(now);
@@ -329,6 +354,7 @@ public class CatSourceLinkServiceImpl implements CatSourceLinkService {
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("updated", updated);
+        result.put("created", created);
         result.put("skipped", skipped);
         return result;
     }
