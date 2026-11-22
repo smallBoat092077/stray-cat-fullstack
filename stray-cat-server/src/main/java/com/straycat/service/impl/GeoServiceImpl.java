@@ -45,6 +45,10 @@ public class GeoServiceImpl implements GeoService {
     private static final long NEGATIVE_TTL_MS = 3600L * 1000;
     private static final int CACHE_MAX = 20000;
 
+    /** 腾讯地图 HTTP 调用重试：网络抖动（connect timeout）重试通常可恢复 */
+    private static final int HTTP_MAX_ATTEMPTS = 3;
+    private static final long HTTP_RETRY_BASE_MS = 300L;
+
     private final TencentMapProperties properties;
     private final RegionService regionService;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -73,18 +77,51 @@ public class GeoServiceImpl implements GeoService {
         return result;
     }
 
-    private GeoResultVO callTencent(double latitude, double longitude) {
+    /** 带重试的 HTTP GET，返回响应体；连接超时等 IO 抖动自动重试 */
+    private String httpGetWithRetry(URI uri) {
         HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(3000))
+                .connectTimeout(Duration.ofMillis(5000))
                 .build();
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(String.format(GEOCODER_URL, round4(latitude), round4(longitude), properties.getKey())))
-                .timeout(Duration.ofMillis(5000))
+                .uri(uri)
+                .timeout(Duration.ofMillis(8000))
                 .GET()
                 .build();
+        java.io.IOException last = null;
+        for (int attempt = 1; attempt <= HTTP_MAX_ATTEMPTS; attempt++) {
+            try {
+                HttpResponse<String> resp = client.send(request, HttpResponse.BodyHandlers.ofString());
+                return resp.body();
+            } catch (java.io.IOException e) {
+                last = e;
+                log.warn("腾讯地图请求第 {}/{} 次失败: {}", attempt, HTTP_MAX_ATTEMPTS, e.getMessage());
+                if (attempt < HTTP_MAX_ATTEMPTS) {
+                    try {
+                        Thread.sleep(HTTP_RETRY_BASE_MS * attempt);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        return null;
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        if (last != null) {
+            log.warn("腾讯地图请求重试 {} 次仍失败: {}", HTTP_MAX_ATTEMPTS, last.getMessage());
+        }
+        return null;
+    }
+
+    private GeoResultVO callTencent(double latitude, double longitude) {
+        String respBody = httpGetWithRetry(
+                URI.create(String.format(GEOCODER_URL, round4(latitude), round4(longitude), properties.getKey())));
+        if (respBody == null) {
+            return GeoResultVO.failed();
+        }
         try {
-            HttpResponse<String> resp = client.send(request, HttpResponse.BodyHandlers.ofString());
-            JsonNode body = objectMapper.readTree(resp.body());
+            JsonNode body = objectMapper.readTree(respBody);
             if (body.path("status").asInt(-1) != 0) {
                 log.warn("逆地理编码失败: status={}, message={}",
                         body.path("status").asInt(), body.path("message").asText());
@@ -113,10 +150,7 @@ public class GeoServiceImpl implements GeoService {
             vo.setDistrictCode(codes[2]);
             return vo;
         } catch (java.io.IOException e) {
-            log.warn("逆地理编码调用异常: {}", e.getMessage());
-            return GeoResultVO.failed();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            log.warn("逆地理编码解析异常: {}", e.getMessage());
             return GeoResultVO.failed();
         }
     }
@@ -145,18 +179,14 @@ public class GeoServiceImpl implements GeoService {
     }
 
     private com.straycat.vo.GeoPointVO callTencentGeocode(String address) {
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(3000))
-                .build();
         String encoded = java.net.URLEncoder.encode(address, java.nio.charset.StandardCharsets.UTF_8);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(String.format(GEOCODE_ADDRESS_URL, encoded, properties.getKey())))
-                .timeout(Duration.ofMillis(5000))
-                .GET()
-                .build();
+        String respBody = httpGetWithRetry(
+                URI.create(String.format(GEOCODE_ADDRESS_URL, encoded, properties.getKey())));
+        if (respBody == null) {
+            return com.straycat.vo.GeoPointVO.failed();
+        }
         try {
-            HttpResponse<String> resp = client.send(request, HttpResponse.BodyHandlers.ofString());
-            JsonNode body = objectMapper.readTree(resp.body());
+            JsonNode body = objectMapper.readTree(respBody);
             if (body.path("status").asInt(-1) != 0) {
                 log.warn("正向地理编码失败: status={}, message={}",
                         body.path("status").asInt(), body.path("message").asText());
@@ -174,10 +204,7 @@ public class GeoServiceImpl implements GeoService {
             vo.setAddress(result.path("address").asText(null));
             return vo;
         } catch (java.io.IOException e) {
-            log.warn("正向地理编码调用异常: {}", e.getMessage());
-            return com.straycat.vo.GeoPointVO.failed();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            log.warn("正向地理编码解析异常: {}", e.getMessage());
             return com.straycat.vo.GeoPointVO.failed();
         }
     }
