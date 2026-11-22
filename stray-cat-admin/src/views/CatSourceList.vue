@@ -165,7 +165,13 @@
       </template>
     </el-dialog>
 
-    <el-drawer v-model="drawerVisible" title="线索详情与审核" size="62%" :close-on-click-modal="false">
+    <el-drawer v-model="drawerVisible" size="62%" :close-on-click-modal="false">
+      <template #header>
+        <div class="drawer-header">
+          <el-button link type="primary" size="small" @click="drawerVisible = false">← 返回列表</el-button>
+          <span class="drawer-header-title">线索详情与审核</span>
+        </div>
+      </template>
       <div v-if="detail" class="drawer-body">
         <div class="section">
           <div class="section-title">来源信息（只读）</div>
@@ -878,6 +884,8 @@ onMounted(async () => {
 .small { font-size: 12px; }
 .cell-title { font-weight: 500; }
 .pager { display: flex; justify-content: flex-end; margin-top: 12px; }
+.drawer-header { display: flex; align-items: center; gap: 14px; }
+.drawer-header-title { font-size: 16px; font-weight: 600; }
 .drawer-body { padding-right: 8px; }
 .section { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #ebeef5; }
 .section:last-child { border-bottom: none; }
