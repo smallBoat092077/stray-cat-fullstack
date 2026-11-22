@@ -13,6 +13,8 @@ import com.straycat.request.ExternalSourceImportRequest;
 import com.straycat.request.ExternalSourceReportRequest;
 import com.straycat.request.ExternalSourceReviewRequest;
 import com.straycat.service.ExternalCatSourceService;
+import com.straycat.service.GeoService;
+import com.straycat.vo.GeoPointVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,6 +39,7 @@ public class ExternalCatSourceController {
     private final ExternalCatSourceService sourceService;
     private final AdminOperationLogMapper operationLogMapper;
     private final SysUserMapper sysUserMapper;
+    private final GeoService geoService;
 
     @Operation(summary = "导入 AI 整理的 JSON 原文")
     @PostMapping("/import")
@@ -66,6 +69,13 @@ public class ExternalCatSourceController {
     @RequireRole(3)
     public Result<ExternalCatSource> detail(@PathVariable Long id) {
         return Result.success(sourceService.detail(id));
+    }
+
+    @Operation(summary = "按地点解析经纬度（正向地理编码，结果仅供参考）")
+    @GetMapping("/geocode")
+    @RequireRole(3)
+    public Result<GeoPointVO> geocode(@RequestParam String address) {
+        return Result.success(geoService.geocode(address));
     }
 
     @Operation(summary = "人工审核：1通过 2驳回 3忽略")

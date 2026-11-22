@@ -9,4 +9,7 @@ import com.straycat.vo.GeoResultVO;
 public interface GeoService {
 
     GeoResultVO reverse(double latitude, double longitude);
+
+    /** 地址 -> 坐标（正向地理编码），供后台按地点解析经纬度，结果仅供参考。 */
+    com.straycat.vo.GeoPointVO geocode(String address);
 }

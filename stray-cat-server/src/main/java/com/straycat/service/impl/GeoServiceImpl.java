@@ -37,6 +37,10 @@ public class GeoServiceImpl implements GeoService {
     private static final String GEOCODER_URL =
             "https://apis.map.qq.com/ws/geocoder/v1/?location=%s,%s&key=%s&get_poi=0";
 
+    /** 正向地理编码：地址 -> 坐标（与逆地理同一把 key，separate cache） */
+    private static final String GEOCODE_ADDRESS_URL =
+            "https://apis.map.qq.com/ws/geocoder/v1/?address=%s&key=%s";
+
     private static final long POSITIVE_TTL_MS = 7L * 24 * 3600 * 1000;
     private static final long NEGATIVE_TTL_MS = 3600L * 1000;
     private static final int CACHE_MAX = 20000;
@@ -114,6 +118,67 @@ public class GeoServiceImpl implements GeoService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return GeoResultVO.failed();
+        }
+    }
+
+    private final Map<String, CacheEntry2> geocodeCache = new ConcurrentHashMap<>();
+
+    private record CacheEntry2(com.straycat.vo.GeoPointVO value, long expireAt) {}
+
+    @Override
+    public com.straycat.vo.GeoPointVO geocode(String address) {
+        if (!properties.ready() || address == null || address.trim().isEmpty()) {
+            return com.straycat.vo.GeoPointVO.notConfigured();
+        }
+        String key = address.trim();
+        long now = System.currentTimeMillis();
+        CacheEntry2 hit = geocodeCache.get(key);
+        if (hit != null && hit.expireAt() > now) {
+            return hit.value();
+        }
+        com.straycat.vo.GeoPointVO result = callTencentGeocode(key);
+        if (geocodeCache.size() > CACHE_MAX) {
+            geocodeCache.clear();
+        }
+        geocodeCache.put(key, new CacheEntry2(result, now + (result.isSuccess() ? POSITIVE_TTL_MS : NEGATIVE_TTL_MS)));
+        return result;
+    }
+
+    private com.straycat.vo.GeoPointVO callTencentGeocode(String address) {
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofMillis(3000))
+                .build();
+        String encoded = java.net.URLEncoder.encode(address, java.nio.charset.StandardCharsets.UTF_8);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(String.format(GEOCODE_ADDRESS_URL, encoded, properties.getKey())))
+                .timeout(Duration.ofMillis(5000))
+                .GET()
+                .build();
+        try {
+            HttpResponse<String> resp = client.send(request, HttpResponse.BodyHandlers.ofString());
+            JsonNode body = objectMapper.readTree(resp.body());
+            if (body.path("status").asInt(-1) != 0) {
+                log.warn("正向地理编码失败: status={}, message={}",
+                        body.path("status").asInt(), body.path("message").asText());
+                return com.straycat.vo.GeoPointVO.failed();
+            }
+            JsonNode result = body.path("result");
+            JsonNode loc = result.path("location");
+            double lat = loc.path("lat").asDouble(Double.NaN);
+            double lng = loc.path("lng").asDouble(Double.NaN);
+            com.straycat.vo.GeoPointVO vo = new com.straycat.vo.GeoPointVO();
+            vo.setGeoConfigured(true);
+            vo.setSuccess(!Double.isNaN(lat) && !Double.isNaN(lng));
+            vo.setLatitude(vo.isSuccess() ? lat : null);
+            vo.setLongitude(vo.isSuccess() ? lng : null);
+            vo.setAddress(result.path("address").asText(null));
+            return vo;
+        } catch (java.io.IOException e) {
+            log.warn("正向地理编码调用异常: {}", e.getMessage());
+            return com.straycat.vo.GeoPointVO.failed();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return com.straycat.vo.GeoPointVO.failed();
         }
     }
 

@@ -211,7 +211,9 @@ public class ExternalCatSourceServiceImpl implements ExternalCatSourceService {
 
     private Long reportLost(ExternalCatSource source, Long operatorId,
                             ExternalSourceReportRequest req, String images) {
-        requireText(req.getCatName(), "猫咪名字");
+        // 前端表单统一填 name；老调用方可能只传 catName，二者取其一即可
+        String catName = isBlank(req.getCatName()) ? req.getName() : req.getCatName();
+        requireText(catName, "猫咪名字");
         requireText(req.getCoatDesc(), "毛色花纹");
         requireText(req.getAddressDesc(), "走失地点");
         requireText(req.getProvinceCode(), "省份编码");
@@ -222,7 +224,7 @@ public class ExternalCatSourceServiceImpl implements ExternalCatSourceService {
         requireCoord(req.getLatitude(), req.getLongitude());
 
         LostCatPostRequest postReq = new LostCatPostRequest();
-        postReq.setCatName(req.getCatName());
+        postReq.setCatName(catName.trim());
         postReq.setCoatDesc(req.getCoatDesc());
         postReq.setImages(images);
         postReq.setLostAt(req.getLostAt());
