@@ -191,3 +191,18 @@ export const catSourceApi = {
   delete: (id) => http.delete(`/admin/cat-source/${id}`),
   batchDelete: (ids) => http.delete('/admin/cat-source/batch', { data: ids })
 };
+
+// 链接采集管理工作台：集中管理外部猫咪线索链接（后端 @RequireRole(3)）
+export const catSourceLinkApi = {
+  importLinks: (rawText, platform) => http.post('/admin/cat-source-link/import', { rawText, platform }),
+  list: (params) => http.get('/admin/cat-source-link/list', { params }),
+  stats: () => http.get('/admin/cat-source-link/stats'),
+  detail: (id) => http.get(`/admin/cat-source-link/${id}`),
+  check: (id) => http.post(`/admin/cat-source-link/${id}/check`),
+  checkBatch: (ids) => http.post('/admin/cat-source-link/check-batch', ids),
+  save: (data) => http.post('/admin/cat-source-link/save', data),
+  backfill: (data) => http.post('/admin/cat-source-link/backfill', data),
+  exportLink: (platform) => http.get('/admin/cat-source-link/export', { params: { platform } }),
+  delete: (id) => http.delete(`/admin/cat-source-link/${id}`),
+  batchDelete: (ids) => http.delete('/admin/cat-source-link/batch', { data: ids })
+};

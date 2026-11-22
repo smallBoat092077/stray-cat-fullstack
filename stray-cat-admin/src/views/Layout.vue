@@ -57,6 +57,7 @@
             <el-menu-item index="/home-content">首页内容</el-menu-item>
             <el-menu-item index="/wiki-manage">猫咪百科</el-menu-item>
             <el-menu-item index="/cat-source">猫咪数据来源</el-menu-item>
+            <el-menu-item index="/cat-source-link">链接采集管理</el-menu-item>
             <el-menu-item index="/about-config">关于我们</el-menu-item>
           </el-sub-menu>
         </el-menu>
@@ -104,6 +105,7 @@ const GROUP_OF = {
   '/home-content': 'g-content',
   '/wiki-manage': 'g-content',
   '/cat-source': 'g-content',
+  '/cat-source-link': 'g-content',
   '/about-config': 'g-content',
 };
 

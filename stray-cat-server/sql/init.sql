@@ -569,3 +569,24 @@ CREATE TABLE IF NOT EXISTS external_cat_source (
     INDEX idx_category (category_ai),
     INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部猫咪线索表';
+
+-- 链接采集管理工作台（集中管理外部猫咪线索链接，替代本地脚本 + CSV 手工流程）
+CREATE TABLE IF NOT EXISTS cat_source_link (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '链接ID',
+    platform VARCHAR(50) DEFAULT '小红书' COMMENT '来源平台',
+    source_post_id VARCHAR(100) COMMENT '平台帖子ID',
+    title VARCHAR(300) COMMENT '标题',
+    source_url VARCHAR(1000) COMMENT '当前链接（含token）',
+    legacy_url VARCHAR(1000) COMMENT '原始失效链接',
+    has_token TINYINT DEFAULT 0 COMMENT '是否含有效token 0否1是',
+    link_status TINYINT DEFAULT 0 COMMENT '0待采集1有效2失效3已回填',
+    note VARCHAR(500) COMMENT '备注',
+    source_clue_id BIGINT COMMENT '回填到的线索ID',
+    last_check_at DATETIME COMMENT '最后检测时间',
+    created_by BIGINT COMMENT '导入管理员',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_platform_post (platform, source_post_id),
+    INDEX idx_link_status (link_status),
+    INDEX idx_has_token (has_token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部猫咪链接采集表';

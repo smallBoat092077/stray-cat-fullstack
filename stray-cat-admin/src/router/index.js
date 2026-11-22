@@ -27,6 +27,7 @@ const routes = [
       { path: 'volunteer-review', name: 'volunteer-review', component: () => import('../views/VolunteerReview.vue'), meta: { title: '志愿者申请审核' } },
       { path: 'recognizer-sample', name: 'recognizer-sample', component: () => import('../views/RecognizerSample.vue'), meta: { title: '花纹样本' } },
       { path: 'cat-source', name: 'cat-source', component: () => import('../views/CatSourceList.vue'), meta: { title: '猫咪数据来源' } },
+      { path: 'cat-source-link', name: 'cat-source-link', component: () => import('../views/CatSourceLinkManage.vue'), meta: { title: '链接采集管理' } },
       { path: 'region-data', name: 'region-data', component: () => import('../views/RegionData.vue'), meta: { title: '区域数据' } },
       { path: 'about-config', name: 'about-config', component: () => import('../views/AboutConfig.vue'), meta: { title: '关于我们' } },
       { path: 'operation-log', name: 'OperationLog', component: () => import('../views/OperationLog.vue'), meta: { title: '操作日志' } },
