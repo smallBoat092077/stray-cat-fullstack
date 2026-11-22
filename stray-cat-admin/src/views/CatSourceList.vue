@@ -130,7 +130,8 @@
             <el-tag v-for="tag in sourceTags" :key="tag" size="small" type="info">{{ tag }}</el-tag>
           </div>
           <div class="source-link" v-if="detail.sourceUrl">
-            <a :href="detail.sourceUrl" target="_blank" rel="noopener">查看原帖 ↗</a>
+            <el-button link type="primary" size="small" @click="openSource">查看原帖 ↗</el-button>
+            <el-button link size="small" @click="copySource">复制链接</el-button>
           </div>
         </div>
 
@@ -207,8 +208,9 @@
               <div class="coord-row">
                 <el-input-number v-model="reportForm.latitude" :precision="6" :controls="false" placeholder="纬度" />
                 <el-input-number v-model="reportForm.longitude" :precision="6" :controls="false" placeholder="经度" />
-                <span class="muted">可在地图选点后填入</span>
+                <el-button size="small" :loading="geoBusy" @click="resolveCoords">按地点解析</el-button>
               </div>
+              <div class="muted small">按上方省市区 + 地点描述解析坐标，结果仅供参考，请核对后上报。</div>
             </el-form-item>
 
             <el-form-item label="猫咪照片（必须上传到本系统）">
@@ -313,7 +315,7 @@ import { ElMessage } from 'element-plus';
 import http from '../api/http';
 import { catSourceApi } from '../api';
 import { formatTime } from '../utils/dict';
-import { loadRegionTree } from '../utils/region';
+import { loadRegionTree, regionNames } from '../utils/region';
 
 const CATEGORY_MAP = {
   adoption: '领养信息',
@@ -342,6 +344,7 @@ const pageNum = ref(1);
 const pageSize = ref(20);
 const loading = ref(false);
 const busy = ref(false);
+const geoBusy = ref(false);
 
 const importVisible = ref(false);
 const importRaw = ref('');
@@ -531,6 +534,65 @@ function toDateTime(value) {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-');
 }
 
+function openSource() {
+  const url = detail.value?.sourceUrl;
+  if (!url) return;
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    ElMessage.warning('浏览器拦截了新窗口，请点「复制链接」后自行打开');
+  }
+}
+
+async function copySource() {
+  const url = detail.value?.sourceUrl;
+  if (!url) return;
+  try {
+    await navigator.clipboard.writeText(url);
+    ElMessage.success('链接已复制');
+  } catch (e) {
+    // 非 https / 老浏览器降级：用隐藏 textarea + execCommand
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    ElMessage[ok ? 'success' : 'warning'](ok ? '链接已复制' : '复制失败，请手动选择链接');
+  }
+}
+
+async function resolveCoords() {
+  const prefix = regionNames({
+    provinceCode: reportForm.provinceCode,
+    cityCode: reportForm.cityCode,
+    districtCode: reportForm.districtCode
+  });
+  const parts = [prefix, reportForm.addressDesc].filter(Boolean);
+  if (!parts.length) {
+    ElMessage.warning('请先选择省市区并填写地点描述');
+    return;
+  }
+  geoBusy.value = true;
+  try {
+    const res = await catSourceApi.geocode(parts.join(''));
+    if (res?.success && res.latitude != null && res.longitude != null) {
+      reportForm.latitude = Number(res.latitude);
+      reportForm.longitude = Number(res.longitude);
+      ElMessage.success('已填入坐标，请核对后上报');
+    } else if (res && res.geoConfigured === false) {
+      ElMessage.warning('后端未配置腾讯地图 key，请手动填写或地图选点');
+    } else {
+      ElMessage.warning('未能解析出坐标，请手动填写或地图选点');
+    }
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  } finally {
+    geoBusy.value = false;
+  }
+}
+
 function onRegionChange(path) {
   reportForm.provinceCode = path?.[0] || '';
   reportForm.cityCode = path?.[1] || '';
@@ -654,7 +716,7 @@ onMounted(async () => {
 .raw-title { font-weight: 500; margin: 10px 0 6px; }
 .raw-content { font-size: 13px; line-height: 1.7; color: #606266; white-space: pre-wrap; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.source-link { margin-top: 8px; }
+.source-link { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
 .source-link a { font-size: 13px; color: #409eff; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }
 .coord-row { display: flex; gap: 8px; align-items: center; }

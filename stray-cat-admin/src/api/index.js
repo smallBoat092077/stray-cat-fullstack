@@ -185,5 +185,6 @@ export const catSourceApi = {
   list: (params) => http.get('/admin/cat-source/list', { params }),
   detail: (id) => http.get(`/admin/cat-source/${id}`),
   review: (id, data) => http.post(`/admin/cat-source/${id}/review`, data),
-  report: (id, data) => http.post(`/admin/cat-source/${id}/report`, data)
+  report: (id, data) => http.post(`/admin/cat-source/${id}/report`, data),
+  geocode: (address) => http.get('/admin/cat-source/geocode', { params: { address } })
 };
