@@ -173,6 +173,9 @@
         </div>
       </template>
       <div v-if="detail" class="drawer-body">
+        <div class="drawer-back-bar">
+          <el-button size="small" @click="drawerVisible = false">← 返回列表</el-button>
+        </div>
         <div class="section">
           <div class="section-title">来源信息（只读）</div>
           <div class="kv-grid">
@@ -887,6 +890,7 @@ onMounted(async () => {
 .drawer-header { display: flex; align-items: center; gap: 14px; }
 .drawer-header-title { font-size: 16px; font-weight: 600; }
 .drawer-body { padding-right: 8px; }
+.drawer-back-bar { display: flex; justify-content: flex-start; margin-bottom: 16px; }
 .section { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #ebeef5; }
 .section:last-child { border-bottom: none; }
 .section-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
