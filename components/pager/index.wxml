@@ -1,5 +1,41 @@
 <view class="pager" wx:if="{{pages > 1}}">
-  <view class="pager-btn {{current <= 1 ? 'disabled' : ''}}" bindtap="onPrev">上一页</view>
-  <view class="pager-info">第 {{current}} / {{pages}} 页{{total > 0 ? ' · 共 ' + total + ' 条' : ''}}</view>
-  <view class="pager-btn {{current >= pages ? 'disabled' : ''}}" bindtap="onNext">下一页</view>
+  <view class="pager-row">
+    <view class="pager-btn {{current <= 1 ? 'disabled' : ''}}" bindtap="onPrev">上一页</view>
+
+    <view class="pager-nums">
+      <block wx:for="{{pageItems}}" wx:key="index">
+        <view
+          wx:if="{{item.type === 'num'}}"
+          class="pager-num {{item.value === current ? 'active' : ''}}"
+          data-page="{{item.value}}"
+          bindtap="onSelect"
+        >{{item.value}}</view>
+        <picker
+          wx:else
+          class="pager-dots"
+          range="{{allPages}}"
+          bindchange="onPickerChange"
+        >
+          <view class="pager-num pager-more">…</view>
+        </picker>
+      </block>
+    </view>
+
+    <view class="pager-btn {{current >= pages ? 'disabled' : ''}}" bindtap="onNext">下一页</view>
+  </view>
+
+  <view class="pager-jump" wx:if="{{pages > 3}}">
+    <text class="pager-jump-label">跳至</text>
+    <input
+      class="pager-input"
+      type="number"
+      value="{{jumpValue}}"
+      placeholder="页码"
+      bindinput="onJumpInput"
+      bindconfirm="onJump"
+    />
+    <text class="pager-jump-label">/ {{pages}} 页</text>
+    <view class="pager-jump-btn" bindtap="onJump">确定</view>
+    <text class="pager-total" wx:if="{{total > 0}}">共 {{total}} 条</text>
+  </view>
 </view>

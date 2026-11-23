@@ -1,18 +1,28 @@
 .pager {
+  padding: 20rpx 0 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.pager-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20rpx;
-  padding: 24rpx 0 36rpx;
+  gap: 12rpx;
+  width: 100%;
 }
 
 .pager-btn {
-  padding: 12rpx 30rpx;
-  font-size: 26rpx;
+  flex-shrink: 0;
+  padding: 10rpx 20rpx;
+  font-size: 24rpx;
   color: var(--gold-deep, #B8860B);
   background: #FFFDF7;
   border: 1rpx solid var(--gold-mist, #E8DCC0);
   border-radius: 999rpx;
+  line-height: 1.4;
 }
 
 .pager-btn.disabled {
@@ -20,7 +30,82 @@
   border-color: #E5E2DA;
 }
 
-.pager-info {
+.pager-nums {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  flex-wrap: wrap;
+}
+
+.pager-num {
+  min-width: 52rpx;
+  height: 52rpx;
+  padding: 0 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  color: #6B6455;
+  background: #FFFDF7;
+  border: 1rpx solid #EFE8D8;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+}
+
+.pager-num.active {
+  color: #FFFFFF;
+  background: var(--gold-deep, #B8860B);
+  border-color: var(--gold-deep, #B8860B);
+  font-weight: 600;
+}
+
+.pager-num.pager-more {
+  color: #A9A192;
+  border-style: dashed;
+}
+
+.pager-dots {
+  display: block;
+}
+
+.pager-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
   font-size: 24rpx;
   color: #9E9B90;
+}
+
+.pager-jump-label {
+  font-size: 24rpx;
+  color: #9E9B90;
+}
+
+.pager-input {
+  width: 76rpx;
+  height: 48rpx;
+  padding: 0 8rpx;
+  font-size: 24rpx;
+  color: #6B6455;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1rpx solid #E8DCC0;
+  border-radius: 10rpx;
+  box-sizing: border-box;
+}
+
+.pager-jump-btn {
+  padding: 6rpx 18rpx;
+  font-size: 24rpx;
+  color: var(--gold-deep, #B8860B);
+  border: 1rpx solid var(--gold-mist, #E8DCC0);
+  border-radius: 999rpx;
+}
+
+.pager-total {
+  margin-left: 6rpx;
+  font-size: 22rpx;
+  color: #B4AFA2;
 }
