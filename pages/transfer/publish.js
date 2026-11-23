@@ -149,8 +149,8 @@ Page({
     }
     const app = getApp();
     if (!app.globalData.token || !app.globalData.userInfo) {
-      wx.showToast({ title: '请先登录', icon: 'none' });
-      setTimeout(() => wx.navigateTo({ url: '/pages/login/index' }), 600);
+      wx.showToast({ title: '发布需先登录或注册', icon: 'none' });
+      setTimeout(() => app.goLogin(), 600);
       return;
     }
     this.setData({ submitting: true });

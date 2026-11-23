@@ -307,6 +307,19 @@ App({
               reject(res.data);
               return;
             }
+            // 公开浏览类接口（爱猫搬家 / 寻找爱猫的列表与详情等）标记 allowGuest：
+            // token 失效时清掉失效会话并按游客重试一次，保证「查看」永远不被登录拦截；
+            // 发布 / 申请 / 我的等需要身份的操作不标记，仍走下方登录引导。
+            if (options.allowGuest) {
+              this.clearSession();
+              if (!options.guestRetried) {
+                this.request(Object.assign({}, options, { guestRetried: true }))
+                  .then(resolve).catch(reject);
+                return;
+              }
+              reject(res.data);
+              return;
+            }
             // 不能在这里自动改走微信登录：账号密码注册的用户没有 openid，静默重登会把 TA 登成另一个账号
             this.clearSession();
             wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' });

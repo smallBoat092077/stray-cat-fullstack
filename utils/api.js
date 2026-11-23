@@ -274,9 +274,10 @@ const homeApi = {
 };
 
 // 寻猫启事：列表 / 详情免登，发布 / 我的 / 标记已找到需登录。
+// 寻找爱猫：列表 / 详情免登浏览（allowGuest：token 失效时按游客静默重试，不弹登录）
 const lostCatApi = {
-  list: (params) => request({ url: '/lost-cat/list', data: params }),
-  detail: (id) => request({ url: `/lost-cat/detail/${id}` }),
+  list: (params) => request({ url: '/lost-cat/list', data: params, allowGuest: true }),
+  detail: (id) => request({ url: `/lost-cat/detail/${id}`, allowGuest: true }),
   create: (data) => request({ url: '/lost-cat/create', method: 'POST', data }),
   mine: () => request({ url: '/lost-cat/mine' }),
   found: (id) => request({ url: `/lost-cat/${id}/found`, method: 'POST' }),
@@ -289,10 +290,10 @@ const lostCatApi = {
 // 爱猫搬家：列表 / 详情免登，发布 / 我的 / 申请 / 管理需登录。
 // 手机号只出现在受控接口；公开列表与详情由服务端过滤，不在前端处理。
 const transferApi = {
-  // 列表（在架）：省 / 市 / 区 + 品种 + 关键词
-  list: (params) => request({ url: '/transfer/posts', data: params }),
-  // 详情：浏览量 +1，不含手机号
-  detail: (id) => request({ url: `/transfer/post/${id}` }),
+  // 列表（在架）：省 / 市 / 区 + 品种 + 关键词（免登浏览）
+  list: (params) => request({ url: '/transfer/posts', data: params, allowGuest: true }),
+  // 详情：浏览量 +1，不含手机号（免登浏览）
+  detail: (id) => request({ url: `/transfer/post/${id}`, allowGuest: true }),
   // 发布转让
   create: (data) => request({ url: '/transfer/post', method: 'POST', data }),
   // 我发布的（全部状态）

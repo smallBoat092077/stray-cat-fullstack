@@ -145,6 +145,13 @@ Page({
   },
 
   goPublish() {
+    // 浏览免登，发布需登录/注册：入口处就拦住，避免填完表单才被打断
+    const app = getApp();
+    if (!app.globalData.token || !app.globalData.userInfo) {
+      wx.showToast({ title: '发布需先登录或注册', icon: 'none' });
+      setTimeout(() => app.goLogin(), 600);
+      return;
+    }
     wx.navigateTo({ url: '/pages/transfer/publish' });
   }
 });

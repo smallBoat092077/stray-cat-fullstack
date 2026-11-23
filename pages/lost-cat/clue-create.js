@@ -91,8 +91,9 @@ Page({
 
   async onSubmit() {
     const app = getApp();
-    if (!app.globalData.userInfo) {
+    if (!app.globalData.token || !app.globalData.userInfo) {
       wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(() => app.goLogin(), 600);
       return;
     }
     const {
