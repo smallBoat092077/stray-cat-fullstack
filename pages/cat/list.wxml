@@ -92,7 +92,7 @@
   <view class="loading" wx:if="{{loading}}">
     <text>加载中...</text>
   </view>
-  <view class="loading" wx:if="{{!hasMore && displayList.length > 0}}">
-    <text>没有更多了</text>
-  </view>
+
+  <!-- 页码翻页：每页固定 10 条 -->
+  <pager current="{{pageNum}}" pages="{{totalPages}}" total="{{total}}" bind:change="onPagerChange" />
 </view>

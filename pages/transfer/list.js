@@ -56,29 +56,32 @@ Page({
     error: false,
     pageNum: 1,
     pageSize: 10,
-    hasMore: true
+    totalPages: 1,
+    total: 0
   },
 
   onLoad() {
-    this.loadList(true);
+    this.loadList(1);
   },
 
   onPullDownRefresh() {
-    this.loadList(true).then(() => wx.stopPullDownRefresh());
+    this.loadList(1).then(() => wx.stopPullDownRefresh());
   },
 
-  onReachBottom() {
-    if (this.data.hasMore && !this.data.loading && !this.data.error) {
-      this.loadList(false);
-    }
+  // 页码翻页：每次固定请求 pageSize 条，不累积
+  onPagerChange(e) {
+    const page = (e.detail && e.detail.page) || 1;
+    if (page === this.data.pageNum || this.data.loading) return;
+    this.loadList(page);
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
 
-  async loadList(reset) {
+  async loadList(page) {
+    const targetPage = page || 1;
     if (this.data.loading) return;
-    const pageNum = reset ? 1 : this.data.pageNum;
     this.setData({ loading: true, error: false });
     try {
-      const params = { pageNum, pageSize: this.data.pageSize };
+      const params = { pageNum: targetPage, pageSize: this.data.pageSize };
       if (this.data.breed) params.breed = this.data.breed;
       if (this.data.keyword) params.keyword = this.data.keyword;
       const rf = this.data.regionFilter || {};
@@ -89,13 +92,19 @@ Page({
       const res = await transferApi.list(params);
       const rows = Array.isArray(res) ? res : ((res && res.records) || []);
       const items = rows.map(decorate);
-      const hasMore = res && typeof res.current === 'number' && typeof res.pages === 'number'
-        ? res.current < res.pages
-        : rows.length >= this.data.pageSize;
+      let totalPages = 1;
+      let total = 0;
+      if (res && typeof res.pages === 'number') {
+        totalPages = res.pages || 1;
+        total = res.total || 0;
+      } else {
+        totalPages = rows.length >= this.data.pageSize ? targetPage + 1 : targetPage;
+      }
       this.setData({
-        list: reset ? items : this.data.list.concat(items),
-        pageNum: pageNum + 1,
-        hasMore,
+        list: items,
+        pageNum: targetPage,
+        totalPages,
+        total,
         loading: false,
         error: false
       });
@@ -105,17 +114,17 @@ Page({
   },
 
   onRetry() {
-    this.loadList(true);
+    this.loadList(1);
   },
 
   onRegionChange(e) {
     this.setData({
       regionFilter: e.detail || {},
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       list: []
     });
-    this.loadList(true);
+    this.loadList(1);
   },
 
   onBreedTap(e) {
@@ -125,10 +134,10 @@ Page({
       breedIndex: index,
       breed: this.data.breeds[index],
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       list: []
     });
-    this.loadList(true);
+    this.loadList(1);
   },
 
   onKeywordInput(e) {
@@ -136,8 +145,8 @@ Page({
   },
 
   onSearch() {
-    this.setData({ pageNum: 1, hasMore: true, list: [] });
-    this.loadList(true);
+    this.setData({ pageNum: 1, totalPages: 1, list: [] });
+    this.loadList(1);
   },
 
   goDetail(e) {

@@ -50,7 +50,8 @@
     <text>这里还没有等待新家的猫，去发布一只吧</text>
     <view class="empty-link" bindtap="goPublish">我要转让 ›</view>
   </view>
-  <view class="loading" wx:if="{{!loading && !hasMore && list.length > 0}}">没有更多了</view>
+  <!-- 页码翻页：每页固定 10 条 -->
+  <pager current="{{pageNum}}" pages="{{totalPages}}" total="{{total}}" bind:change="onPagerChange" />
 </view>
 
 <!-- 底部固定安全提示 -->

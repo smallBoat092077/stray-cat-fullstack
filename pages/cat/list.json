@@ -2,7 +2,8 @@
   "navigationBarTitleText": "流浪猫",
   "usingComponents": {
     "brand-nav": "/components/brand-nav/index",
-    "region-picker": "/components/region-picker/index"
+    "region-picker": "/components/region-picker/index",
+    "pager": "/components/pager/index"
   },
   "navigationStyle": "custom"
 }

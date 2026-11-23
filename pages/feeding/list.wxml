@@ -76,4 +76,7 @@
       <text>暂无投喂任务</text>
     </block>
   </view>
+
+  <!-- 页码翻页：每页固定 10 条 -->
+  <pager current="{{pageNum}}" pages="{{totalPages}}" total="{{total}}" bind:change="onPagerChange" />
 </view>

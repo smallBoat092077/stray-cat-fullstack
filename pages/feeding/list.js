@@ -10,7 +10,8 @@ Page({
     searchKeyword: '',
     pageNum: 1,
     pageSize: 10,
-    hasMore: true,
+    totalPages: 1,
+    total: 0,
     loading: false,
     // 区域过滤（区域划分需求 R4/D7：按猫的归属区域），空对象 = 全部口径
     regionFilter: {},
@@ -23,20 +24,23 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.setData({ pageNum: 1, hasMore: true, taskList: [], searchKeyword: '' });
+    this.setData({ pageNum: 1, totalPages: 1, taskList: [], searchKeyword: '' });
     this.loadTasks().then(() => wx.stopPullDownRefresh());
   },
 
-  onReachBottom() {
-    if (this.data.hasMore && !this.data.loading) {
-      this.loadTasks();
-    }
+  // 页码翻页：每次固定请求 pageSize 条，不累积
+  onPagerChange(e) {
+    const page = (e.detail && e.detail.page) || 1;
+    if (page === this.data.pageNum || this.data.loading) return;
+    this.loadTasks(page);
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
 
-  async loadTasks() {
+  async loadTasks(page) {
+    const targetPage = page || this.data.pageNum || 1;
     this.setData({ loading: true });
     try {
-      const params = { pageNum: this.data.pageNum, pageSize: this.data.pageSize };
+      const params = { pageNum: targetPage, pageSize: this.data.pageSize };
       if (this.data.currentStatus !== '') {
         params.status = this.data.currentStatus;
       }
@@ -61,9 +65,10 @@ Page({
         volunteerText: volunteerLine(task)
       }));
       this.setData({
-        taskList: this.data.pageNum === 1 ? tasks : [...this.data.taskList, ...tasks],
-        hasMore: result.current < result.pages,
-        pageNum: this.data.pageNum + 1
+        taskList: tasks,
+        pageNum: targetPage,
+        totalPages: result.pages || 1,
+        total: result.total || 0
       });
     } catch (err) {
       console.error('加载任务失败:', err);
@@ -74,7 +79,7 @@ Page({
 
   onFilter(e) {
     const status = e.currentTarget.dataset.status;
-    this.setData({ currentStatus: status, pageNum: 1, hasMore: true, taskList: [] });
+    this.setData({ currentStatus: status, pageNum: 1, totalPages: 1, taskList: [] });
     this.loadTasks();
   },
 
@@ -87,7 +92,7 @@ Page({
       regionHasFilter: hasFilter,
       regionLabel: hasFilter ? (d.label || '') : '',
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       taskList: []
     });
     this.loadTasks();
@@ -107,7 +112,7 @@ Page({
       wx.showToast({ title: '请先登录', icon: 'none' });
       return;
     }
-    this.setData({ onlyMine: !this.data.onlyMine, pageNum: 1, hasMore: true, taskList: [] });
+    this.setData({ onlyMine: !this.data.onlyMine, pageNum: 1, totalPages: 1, taskList: [] });
     this.loadTasks();
   },
 
@@ -127,7 +132,7 @@ Page({
   },
 
   performSearch(keyword) {
-    this.setData({ searchKeyword: keyword, pageNum: 1, hasMore: true, taskList: [] });
+    this.setData({ searchKeyword: keyword, pageNum: 1, totalPages: 1, taskList: [] });
     this.loadTasks();
   },
 
@@ -141,7 +146,7 @@ Page({
     try {
       await feedingApi.acceptTask(taskId);
       wx.showToast({ title: '接单成功', icon: 'success' });
-      this.setData({ pageNum: 1, hasMore: true, taskList: [] });
+      this.setData({ pageNum: 1, totalPages: 1, taskList: [] });
       this.loadTasks();
     } catch (err) {
       wx.showToast({ title: err.message || '接单失败', icon: 'none' });

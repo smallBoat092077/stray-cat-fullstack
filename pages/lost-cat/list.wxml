@@ -47,5 +47,6 @@
       <text>这里还没有寻猫启事</text>
     </block>
   </view>
-  <view class="loading" wx:if="{{!loading && !hasMore && list.length > 0}}">没有更多了</view>
+  <!-- 页码翻页：每页固定 10 条 -->
+  <pager current="{{pageNum}}" pages="{{totalPages}}" total="{{total}}" bind:change="onPagerChange" />
 </view>

@@ -44,7 +44,8 @@ Page({
     loading: false,
     pageNum: 1,
     pageSize: 10,
-    hasMore: true,
+    totalPages: 1,
+    total: 0,
     // 区域过滤（区域划分需求 R4），空对象 = 全部口径
     regionFilter: {},
     regionHasFilter: false,
@@ -52,27 +53,29 @@ Page({
   },
 
   onLoad() {
-    this.loadList(true);
+    this.loadList(1);
   },
 
   onPullDownRefresh() {
-    this.loadList(true).then(() => wx.stopPullDownRefresh());
+    this.loadList(1).then(() => wx.stopPullDownRefresh());
   },
 
-  onReachBottom() {
-    if (this.data.hasMore && !this.data.loading) {
-      this.loadList(false);
-    }
+  // 页码翻页：每次固定请求 pageSize 条，不累积
+  onPagerChange(e) {
+    const page = (e.detail && e.detail.page) || 1;
+    if (page === this.data.pageNum || this.data.loading) return;
+    this.loadList(page);
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
 
-  async loadList(reset) {
+  async loadList(page) {
+    const targetPage = page || 1;
     if (this.data.loading) {
       return;
     }
-    const pageNum = reset ? 1 : this.data.pageNum;
     this.setData({ loading: true });
     try {
-      const params = { pageNum, pageSize: this.data.pageSize };
+      const params = { pageNum: targetPage, pageSize: this.data.pageSize };
       if (this.data.status !== '') {
         params.status = this.data.status;
       }
@@ -84,16 +87,20 @@ Page({
       const res = await lostCatApi.list(params);
       const rows = Array.isArray(res) ? res : ((res && res.records) || []);
       const items = rows.map(decorate);
-      let hasMore;
-      if (res && typeof res.current === 'number' && typeof res.pages === 'number') {
-        hasMore = res.current < res.pages;
+      // 后端返回 MyBatis-Plus 分页对象；兜底：返回数组时按条数估算总页数
+      let totalPages = 1;
+      let total = 0;
+      if (res && typeof res.pages === 'number') {
+        totalPages = res.pages || 1;
+        total = res.total || 0;
       } else {
-        hasMore = rows.length >= this.data.pageSize;
+        totalPages = rows.length >= this.data.pageSize ? targetPage + 1 : targetPage;
       }
       this.setData({
-        list: reset ? items : [...this.data.list, ...items],
-        pageNum: pageNum + 1,
-        hasMore,
+        list: items,
+        pageNum: targetPage,
+        totalPages,
+        total,
         loading: false
       });
     } catch (err) {
@@ -108,8 +115,8 @@ Page({
     if (status === this.data.status) {
       return;
     }
-    this.setData({ status, pageNum: 1, hasMore: true, list: [] });
-    this.loadList(true);
+    this.setData({ status, pageNum: 1, totalPages: 1, list: [] });
+    this.loadList(1);
   },
 
   // 区域筛选变化（区域划分需求 R4）：重置分页重查
@@ -121,10 +128,10 @@ Page({
       regionHasFilter: hasFilter,
       regionLabel: hasFilter ? (d.label || '') : '',
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       list: []
     });
-    this.loadList(true);
+    this.loadList(1);
   },
 
   // 空态「看看全市的猫」：调用组件提升到市级重查（不覆盖手选记忆）

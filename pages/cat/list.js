@@ -11,7 +11,8 @@ Page({
     currentStatus: '',
     pageNum: 1,
     pageSize: 10,
-    hasMore: true,
+    totalPages: 1,
+    total: 0,
     loading: false,
     // 区域过滤（区域划分需求 R4）：组件 change 事件下发，空对象 = 全部口径
     regionFilter: {},
@@ -41,14 +42,16 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.setData({ pageNum: 1, hasMore: true, catList: [], focusedCat: null, searchKeyword: '' });
+    this.setData({ pageNum: 1, totalPages: 1, catList: [], focusedCat: null, searchKeyword: '' });
     this.loadCatList().then(() => wx.stopPullDownRefresh());
   },
 
-  onReachBottom() {
-    if (!this.data.searchKeyword && this.data.hasMore && !this.data.loading) {
-      this.loadCatList();
-    }
+  // 页码翻页：每次固定请求 pageSize 条，不累积
+  onPagerChange(e) {
+    const page = (e.detail && e.detail.page) || 1;
+    if (page === this.data.pageNum || this.data.loading) return;
+    this.loadCatList(this.data.searchKeyword, page);
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 });
   },
 
   // ---- 猫咪统计（去轮播改造） ----
@@ -73,7 +76,7 @@ Page({
     this.setData({
       currentStatus: 2,
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       catList: [],
       focusedCat: null
     });
@@ -99,7 +102,7 @@ Page({
     this.setData({
       searchKeyword: keyword,
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       catList: [],
       focusedCat: null
     });
@@ -136,11 +139,12 @@ Page({
     }
   },
 
-  async loadCatList(keyword) {
+  async loadCatList(keyword, page) {
+    const targetPage = page || this.data.pageNum || 1;
     this.setData({ loading: true });
     try {
       const params = {
-        pageNum: this.data.pageNum,
+        pageNum: targetPage,
         pageSize: this.data.pageSize
       };
       if (this.data.currentStatus !== '') {
@@ -157,9 +161,10 @@ Page({
       const result = await catApi.getList(params);
       const cats = (result.records || []).map(cat => this.decorate(cat));
       this.setData({
-        catList: this.data.pageNum === 1 ? cats : [...this.data.catList, ...cats],
-        hasMore: result.current < result.pages,
-        pageNum: this.data.pageNum + 1
+        catList: cats,
+        pageNum: targetPage,
+        totalPages: result.pages || 1,
+        total: result.total || 0
       });
       this.refreshDisplay();
     } catch (err) {
@@ -174,7 +179,7 @@ Page({
     this.setData({
       currentStatus: status,
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       catList: [],
       focusedCat: null
     });
@@ -190,7 +195,7 @@ Page({
       regionHasFilter: hasFilter,
       regionLabel: hasFilter ? (d.label || '') : '',
       pageNum: 1,
-      hasMore: true,
+      totalPages: 1,
       catList: [],
       focusedCat: null
     });
