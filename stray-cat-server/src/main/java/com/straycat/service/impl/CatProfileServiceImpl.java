@@ -1,13 +1,37 @@
 package com.straycat.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.straycat.client.RecognizerClient;
+import com.straycat.common.HomeCache;
 import com.straycat.common.ResultCode;
+import com.straycat.entity.AdoptionApplication;
+import com.straycat.entity.AdoptionCoAdopter;
+import com.straycat.entity.AdoptionFollowUp;
 import com.straycat.entity.CatLike;
 import com.straycat.entity.CatProfile;
+import com.straycat.entity.CatTip;
+import com.straycat.entity.ExternalCatSource;
+import com.straycat.entity.FeedingRecord;
+import com.straycat.entity.FeedingTask;
+import com.straycat.entity.HomeContent;
+import com.straycat.entity.ShareLink;
 import com.straycat.exception.BusinessException;
+import com.straycat.mapper.AdoptionApplicationMapper;
+import com.straycat.mapper.AdoptionCoAdopterMapper;
+import com.straycat.mapper.AdoptionFollowUpMapper;
+import com.straycat.mapper.CatCommentMapper;
+import com.straycat.mapper.CatFeatureMapper;
 import com.straycat.mapper.CatLikeMapper;
 import com.straycat.mapper.CatProfileMapper;
+import com.straycat.mapper.CatTipMapper;
+import com.straycat.mapper.ExternalCatSourceMapper;
+import com.straycat.mapper.FeedingRecordMapper;
+import com.straycat.mapper.FeedingTaskMapper;
+import com.straycat.mapper.HomeContentMapper;
+import com.straycat.mapper.ShareLinkMapper;
 import com.straycat.service.CatProfileService;
 import com.straycat.service.CoinService;
 import com.straycat.service.ContentSecurityService;
@@ -22,6 +46,7 @@ import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 import java.io.File;
@@ -46,6 +71,45 @@ public class CatProfileServiceImpl extends ServiceImpl<CatProfileMapper, CatProf
     @Resource
     private CatLikeMapper catLikeMapper;
 
+    @Resource
+    private CatCommentMapper catCommentMapper;
+
+    @Resource
+    private CatTipMapper catTipMapper;
+
+    @Resource
+    private FeedingTaskMapper feedingTaskMapper;
+
+    @Resource
+    private FeedingRecordMapper feedingRecordMapper;
+
+    @Resource
+    private AdoptionApplicationMapper adoptionApplicationMapper;
+
+    @Resource
+    private AdoptionFollowUpMapper adoptionFollowUpMapper;
+
+    @Resource
+    private AdoptionCoAdopterMapper adoptionCoAdopterMapper;
+
+    @Resource
+    private ShareLinkMapper shareLinkMapper;
+
+    @Resource
+    private HomeContentMapper homeContentMapper;
+
+    @Resource
+    private ExternalCatSourceMapper externalCatSourceMapper;
+
+    @Resource
+    private CatFeatureMapper catFeatureMapper;
+
+    @Resource
+    private RecognizerClient recognizerClient;
+
+    @Resource
+    private HomeCache homeCache;
+
     @Value("${file.upload-path:./uploads}")
     private String uploadPath;
 
@@ -62,6 +126,74 @@ public class CatProfileServiceImpl extends ServiceImpl<CatProfileMapper, CatProf
     private static final int ENV_DESC_MIN = 10;
 
     private static final int ENV_DESC_MAX = 200;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCatCascade(Long id) {
+        if (id == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "缺少猫咪 id");
+        }
+        CatProfile cat = getById(id);
+        if (cat == null) {
+            throw new BusinessException(ResultCode.CAT_NOT_FOUND);
+        }
+
+        // 花纹样本必须先从识别服务移除（Python 会删行并重建 FAISS），否则识别还会匹配到已删猫。
+        // 识别服务不可用时兜底删库内样本，下次预热会重建索引；可用但删除失败则整体回滚，不删猫。
+        java.util.List<java.util.Map<String, Object>> samples = catFeatureMapper.samples(id);
+        if (recognizerClient.isEnabled()) {
+            for (java.util.Map<String, Object> sample : samples) {
+                Object featureId = sample.get("feature_id");
+                if (featureId == null) continue;
+                JsonNode res = recognizerClient.deleteFeature(((Number) featureId).longValue());
+                boolean ok = res != null && res.path("success").asBoolean(false);
+                if (!ok) {
+                    throw new BusinessException("花纹样本删除失败，已取消删除猫咪，请稍后重试");
+                }
+            }
+        } else {
+            log.warn("识别服务不可用，直接清理猫 #{} 的库内花纹样本（共 {} 条）", id, samples.size());
+        }
+        catFeatureMapper.deleteByCatId(id);
+
+        // 直接依附猫咪的业务数据：硬删
+        catLikeMapper.delete(new LambdaQueryWrapper<com.straycat.entity.CatLike>().eq(com.straycat.entity.CatLike::getCatId, id));
+        catCommentMapper.delete(new LambdaQueryWrapper<com.straycat.entity.CatComment>().eq(com.straycat.entity.CatComment::getCatId, id));
+        feedingTaskMapper.delete(new LambdaQueryWrapper<FeedingTask>().eq(FeedingTask::getCatId, id));
+        feedingRecordMapper.delete(new LambdaQueryWrapper<FeedingRecord>().eq(FeedingRecord::getCatId, id));
+        adoptionApplicationMapper.delete(new LambdaQueryWrapper<AdoptionApplication>().eq(AdoptionApplication::getCatId, id));
+        adoptionFollowUpMapper.delete(new LambdaQueryWrapper<AdoptionFollowUp>().eq(AdoptionFollowUp::getCatId, id));
+        adoptionCoAdopterMapper.delete(new LambdaQueryWrapper<AdoptionCoAdopter>().eq(AdoptionCoAdopter::getCatId, id));
+        catTipMapper.delete(new LambdaQueryWrapper<CatTip>().eq(CatTip::getCatId, id));
+        shareLinkMapper.delete(new LambdaQueryWrapper<ShareLink>()
+                .eq(ShareLink::getBizType, "cat")
+                .eq(ShareLink::getBizId, id));
+
+        // 识别候选 / 外来线索 / 首页内容：保留记录但解绑或下线
+        feedingRecordMapper.update(null, new LambdaUpdateWrapper<FeedingRecord>()
+                .eq(FeedingRecord::getMatchedCatId, id)
+                .set(FeedingRecord::getMatchedCatId, null));
+        externalCatSourceMapper.update(null, new LambdaUpdateWrapper<ExternalCatSource>()
+                .eq(ExternalCatSource::getReportType, 3)
+                .eq(ExternalCatSource::getTargetId, id)
+                .set(ExternalCatSource::getTargetId, null));
+        homeContentMapper.update(null, new LambdaUpdateWrapper<HomeContent>()
+                .eq(HomeContent::getLinkType, "cat")
+                .like(HomeContent::getLinkUrl, "id=" + id)
+                .set(HomeContent::getStatus, 0));
+
+        // 缓存与附近的幽灵点
+        try {
+            redisTemplate.opsForGeo().remove(CAT_GEO_KEY, String.valueOf(id));
+        } catch (Exception e) {
+            log.warn("清理猫咪 GEO 缓存失败: id={}, err={}", id, e.getMessage());
+        }
+        homeCache.evictByPrefix("cat:stats:");
+        homeCache.evictByPrefix(HomeCache.BOOTSTRAP_PREFIX);
+
+        removeById(id);
+        log.info("管理员删除猫咪 #{}（{}）完成", id, cat.getName());
+    }
 
     @Override
     public List<CatProfile> getNearbyCats(double latitude, double longitude, double radius) {

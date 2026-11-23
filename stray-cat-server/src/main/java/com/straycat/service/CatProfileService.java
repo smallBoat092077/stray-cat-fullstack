@@ -8,6 +8,11 @@ import java.util.List;
 public interface CatProfileService extends IService<CatProfile> {
 
     /**
+     * 管理员删除猫咪，并级联清理该猫关联的业务数据与缓存。
+     */
+    void deleteCatCascade(Long id);
+
+    /**
      * 查询附近猫咪
      */
     List<CatProfile> getNearbyCats(double latitude, double longitude, double radius);

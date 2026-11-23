@@ -55,11 +55,12 @@
       <el-table-column label="累计猫粮" width="100">
         <template #default="{ row }">{{ row.coinTotal || 0 }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="240" fixed="right">
+      <el-table-column label="操作" width="290" fixed="right">
         <template #default="{ row }">
           <el-button size="small" @click="openEdit(row)">编辑</el-button>
           <el-button size="small" @click="openRegion(row)">改区域</el-button>
           <el-button size="small" type="primary" @click="openStatus(row)">改状态</el-button>
+          <el-button size="small" type="danger" @click="onDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -177,7 +178,7 @@
 
 <script setup>
 import { onMounted, ref, computed, reactive } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { catApi } from '../api';
 import { invalidateLookups } from '../utils/lookups';
 import { loadRegionTree, regionNames } from '../utils/region';
@@ -308,6 +309,32 @@ async function load() {
 function onFilterChange() {
   pageNum.value = 1;
   load();
+}
+
+async function onDelete(row) {
+  try {
+    await ElMessageBox.confirm(
+      '删除后不可恢复！该猫的投喂打卡/任务、领养申请、打赏、点赞评论、花纹样本与分享短码会一并删除；猫粮流水与历史消息保留作审计。',
+      `确认删除猫咪「${row.name || row.id}」？`,
+      {
+        type: 'warning',
+        confirmButtonText: '继续',
+        cancelButtonText: '取消',
+        inputPlaceholder: '请输入猫咪名称确认',
+        inputValidator: (value) => value === (row.name || String(row.id)) || '猫咪名称输入不一致',
+        showInput: true
+      }
+    );
+  } catch (e) {
+    return;
+  }
+  try {
+    await catApi.delete(row.id);
+    ElMessage.success('猫咪及关联信息已删除');
+    load();
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  }
 }
 
 function openEdit(row) {

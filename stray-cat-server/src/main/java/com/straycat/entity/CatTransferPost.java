@@ -1,10 +1,12 @@
 package com.straycat.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -50,6 +52,24 @@ public class CatTransferPost {
 
     /** 模糊地点，如「洪山区」，不到门牌 */
     private String addressHint;
+
+    /** 发布位置经纬度：优先用户选点，缺失时后端按省市区+地点描述解析参考点 */
+    private BigDecimal latitude;
+
+    private BigDecimal longitude;
+
+    /** 选点 POI 名称（用户手动选点时填写） */
+    private String locationName;
+
+    /** 省市区名称，仅接口下发，不落库 */
+    @TableField(exist = false)
+    private String provinceName;
+
+    @TableField(exist = false)
+    private String cityName;
+
+    @TableField(exist = false)
+    private String districtName;
 
     /** 转让原因 */
     private String reason;

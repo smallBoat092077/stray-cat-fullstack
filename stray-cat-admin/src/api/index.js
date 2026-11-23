@@ -33,7 +33,8 @@ export const catApi = {
     return http.post(`/cat/${id}/cover/upload`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
   },
   // 归属区域修正（区域划分需求 R5/D4），body 传 provinceCode/cityCode/districtCode，空串 = 清除
-  updateRegion: (id, data) => http.post(`/cat/${id}/region`, data)
+  updateRegion: (id, data) => http.post(`/cat/${id}/region`, data),
+  delete: (id) => http.delete(`/admin/cat/${id}`)
 };
 
 // 行政区域字典（区域划分需求 R1，只读）

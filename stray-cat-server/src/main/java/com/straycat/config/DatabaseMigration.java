@@ -829,6 +829,19 @@ public class DatabaseMigration implements ApplicationRunner {
         } catch (Exception e) {
             log.warn("cat_source_link 建表异常: {}", e.getMessage());
         }
+
+        // 爱猫搬家：转让帖位置坐标（用于详情页展示"距你多远"），老数据为 NULL
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            execQuietly(stmt, "ALTER TABLE cat_transfer_post ADD COLUMN latitude DECIMAL(10,7) COMMENT '发布位置纬度'");
+            execQuietly(stmt, "ALTER TABLE cat_transfer_post ADD COLUMN longitude DECIMAL(10,7) COMMENT '发布位置经度'");
+            execQuietly(stmt, "ALTER TABLE cat_transfer_post ADD COLUMN location_name VARCHAR(120) COMMENT '选点POI名称'");
+            log.info("迁移: cat_transfer_post 位置字段已就绪");
+
+        } catch (Exception e) {
+            log.warn("cat_transfer_post 位置字段迁移异常: {}", e.getMessage());
+        }
     }
 
     private void execQuietly(Statement stmt, String sql) {

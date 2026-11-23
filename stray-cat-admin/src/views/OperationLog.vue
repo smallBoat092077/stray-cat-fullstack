@@ -148,7 +148,8 @@ import { formatTime } from '../utils/dict';
 const ACTION_MAP = {
   CREATE_USER: { text: '新增用户', type: 'success' },
   RESET_PASSWORD: { text: '重置密码', type: 'danger' },
-  RESET_REQUEST_HANDLE: { text: '找回处理', type: 'warning' }
+  RESET_REQUEST_HANDLE: { text: '找回处理', type: 'warning' },
+  DELETE_CAT: { text: '删除猫咪', type: 'danger' }
 };
 const ACTION_OPTIONS = Object.entries(ACTION_MAP).map(([value, item]) => ({ value, text: item.text }));
 

@@ -13,7 +13,10 @@ import com.straycat.mapper.CatTransferApplyMapper;
 import com.straycat.mapper.CatTransferPostMapper;
 import com.straycat.mapper.SysUserMapper;
 import com.straycat.service.CatTransferService;
+import com.straycat.service.GeoService;
 import com.straycat.service.NotifyService;
+import com.straycat.service.RegionService;
+import com.straycat.vo.GeoPointVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -44,6 +47,8 @@ public class CatTransferServiceImpl extends ServiceImpl<CatTransferPostMapper, C
     private final CatTransferApplyMapper applyMapper;
     private final NotifyService notifyService;
     private final SysUserMapper sysUserMapper;
+    private final GeoService geoService;
+    private final RegionService regionService;
 
     @Override
     public Page<CatTransferPost> publicPosts(Integer pageNum, Integer pageSize, String provinceCode,
@@ -104,7 +109,25 @@ public class CatTransferServiceImpl extends ServiceImpl<CatTransferPostMapper, C
         // 隐私字段：任何公开接口都不下发
         copy.setContactPhone(null);
         copy.setContactName(null);
+        fillRegionNames(copy);
         return copy;
+    }
+
+    /** 省市区编码 -> 名称，供小程序详情页展示，不再只靠 addressHint */
+    private void fillRegionNames(CatTransferPost post) {
+        Map<String, String> names = regionNames(post);
+        post.setProvinceName(names.get(post.getProvinceCode()));
+        post.setCityName(names.get(post.getCityCode()));
+        post.setDistrictName(names.get(post.getDistrictCode()));
+    }
+
+    private Map<String, String> regionNames(CatTransferPost post) {
+        List<String> codes = java.util.stream.Stream.of(
+                        post.getProvinceCode(), post.getCityCode(), post.getDistrictCode())
+                .filter(s -> s != null && !s.isBlank())
+                .distinct()
+                .toList();
+        return regionService.namesOf(codes);
     }
 
     @Override
@@ -115,6 +138,32 @@ public class CatTransferServiceImpl extends ServiceImpl<CatTransferPostMapper, C
                 .in(CatTransferPost::getStatus, STATUS_PENDING, STATUS_ONLINE));
         if (count != null && count >= MAX_ONLINE_POSTS) {
             throw new BusinessException("最多同时发布 3 条");
+        }
+        // 用户没选点时，用省市区名称 + 地点描述解析一个参考坐标，供详情页算距离；
+        // 解析失败不阻断发布，详情页会提示「该信息未填写坐标」。
+        if (post.getLatitude() == null || post.getLongitude() == null) {
+            Map<String, String> names = regionNames(post);
+            String address = java.util.stream.Stream.of(
+                            names.get(post.getProvinceCode()),
+                            names.get(post.getCityCode()),
+                            names.get(post.getDistrictCode()),
+                            post.getAddressHint())
+                    .filter(s -> s != null && !s.isBlank())
+                    .distinct()
+                    .reduce((a, b) -> a + b)
+                    .orElse("");
+            if (!address.isBlank()) {
+                try {
+                    GeoPointVO point = geoService.geocode(address);
+                    if (point != null && point.isSuccess()
+                            && point.getLatitude() != null && point.getLongitude() != null) {
+                        post.setLatitude(java.math.BigDecimal.valueOf(point.getLatitude()));
+                        post.setLongitude(java.math.BigDecimal.valueOf(point.getLongitude()));
+                    }
+                } catch (Exception e) {
+                    log.warn("转让帖坐标解析失败，保持空坐标: address={}, err={}", address, e.getMessage());
+                }
+            }
         }
         post.setUserId(userId);
         post.setStatus(STATUS_PENDING);

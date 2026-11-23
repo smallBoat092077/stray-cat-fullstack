@@ -1,5 +1,6 @@
 package com.straycat.mapper;
 
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -23,4 +24,8 @@ public interface CatFeatureMapper {
 
     @Select("SELECT COUNT(*) FROM cat_feature")
     int countAll();
+
+    /** 删除猫咪时兜底清理：识别服务不可用时至少移除库内样本，下次预热会重建 FAISS */
+    @Delete("DELETE FROM cat_feature WHERE cat_id = #{catId}")
+    int deleteByCatId(@Param("catId") Long catId);
 }
