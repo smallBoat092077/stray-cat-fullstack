@@ -70,7 +70,7 @@ echo '### E. 未登录看搬家详情'
 js "function(){ wx.reLaunch({url:${Q}/pages/transfer/detail?id=15${Q}}); return 1 }" >/dev/null
 sleep 6
 O=$(run automation_page_action --project "$PROJ" --action getData --data-path post.catName)
-ck '未登录搬家详情可查看' "$O" 'catName'
+ck '未登录搬家详情可查看' "$O" '"data": "UI距离测试猫"'
 show "$O"
 run simulator_screenshot --project "$PROJ" --path "$SHOTS/uat_guest_transfer_detail.png" --optimize false >/dev/null 2>&1
 
