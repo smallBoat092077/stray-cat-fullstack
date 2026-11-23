@@ -55,9 +55,10 @@ const posterApi = {
 const geoApi = {
   getRoute: (catId, fromLatitude, fromLongitude) =>
     request({ url: '/geo/route', data: { catId, fromLatitude, fromLongitude } }),
-  // 坐标 -> 行政区（区域划分需求 R3/D2/D5）；未登录或后端未配 key 时返回降级结构
+  // 坐标 -> 行政区（区域划分需求 R3/D2/D5）；未登录或后端未配 key 时返回降级结构。
+  // 区域选择器初始化会静默调用：游客 1006 只静默降级为"不过滤"，绝不踢登录（silentAuth）
   reverse: (latitude, longitude) =>
-    request({ url: '/geo/reverse', data: { latitude, longitude } })
+    request({ url: '/geo/reverse', data: { latitude, longitude }, silentAuth: true })
 };
 
 // 行政区域字典（区域划分需求 R1，region 为只读字典，免登 GET）
