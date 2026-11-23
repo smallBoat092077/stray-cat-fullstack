@@ -313,7 +313,7 @@ function onFilterChange() {
 
 async function onDelete(row) {
   try {
-    await ElMessageBox.confirm(
+    await ElMessageBox.prompt(
       '删除后不可恢复！该猫的投喂打卡/任务、领养申请、打赏、点赞评论、花纹样本与分享短码会一并删除；猫粮流水与历史消息保留作审计。',
       `确认删除猫咪「${row.name || row.id}」？`,
       {
@@ -321,8 +321,7 @@ async function onDelete(row) {
         confirmButtonText: '继续',
         cancelButtonText: '取消',
         inputPlaceholder: '请输入猫咪名称确认',
-        inputValidator: (value) => value === (row.name || String(row.id)) || '猫咪名称输入不一致',
-        showInput: true
+        inputValidator: (value) => (value || '').trim() === (row.name || String(row.id)) || '猫咪名称输入不一致'
       }
     );
   } catch (e) {
