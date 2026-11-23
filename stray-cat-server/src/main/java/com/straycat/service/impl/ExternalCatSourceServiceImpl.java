@@ -1,6 +1,7 @@
 package com.straycat.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,6 +15,7 @@ import com.straycat.mapper.CatTransferPostMapper;
 import com.straycat.mapper.ExternalCatSourceMapper;
 import com.straycat.mapper.LostCatPostMapper;
 import com.straycat.mapper.SysUserMapper;
+import com.straycat.request.ExternalSourceBackfillRequest;
 import com.straycat.request.ExternalSourceReportRequest;
 import com.straycat.request.LostCatPostRequest;
 import com.straycat.service.CatProfileService;
@@ -264,6 +266,38 @@ public class ExternalCatSourceServiceImpl implements ExternalCatSourceService {
         entity.setUpdatedAt(now);
         sourceMapper.updateById(entity);
         return entity.getId();
+    }
+
+    @Override
+    public void backfillSourceFields(Long id, ExternalSourceBackfillRequest req) {
+        if (id == null || req == null) {
+            throw new BusinessException(ResultCode.PARAM_MISSING.getCode(), "缺少回填参数");
+        }
+        ExternalCatSource entity = sourceMapper.selectById(id);
+        if (entity == null) {
+            throw new BusinessException("线索不存在");
+        }
+        if (entity.getStatus() == STATUS_REPORTED) {
+            throw new BusinessException("该线索已上报，不能回填来源信息");
+        }
+
+        LocalDateTime publishTime = null;
+        String rawPublishTime = req.getPublishTime();
+        if (!isBlank(rawPublishTime)) {
+            publishTime = parseTime(rawPublishTime);
+            if (publishTime == null) {
+                throw new BusinessException(ResultCode.PARAM_ERROR.getCode(),
+                        "发布时间格式不正确，请使用 yyyy-MM-dd HH:mm:ss");
+            }
+        }
+
+        // 用 UpdateWrapper 显式 set(null)，支持把错误采集的字段清空
+        sourceMapper.update(new LambdaUpdateWrapper<ExternalCatSource>()
+                .eq(ExternalCatSource::getId, id)
+                .set(ExternalCatSource::getAuthor, trimToNull(req.getAuthor()))
+                .set(ExternalCatSource::getSourceLocation, trimToNull(req.getSourceLocation()))
+                .set(ExternalCatSource::getPublishTime, publishTime)
+                .set(ExternalCatSource::getUpdatedAt, LocalDateTime.now()));
     }
 
     private void applySaveFields(ExternalCatSource entity, com.straycat.request.ExternalSourceSaveRequest req) {

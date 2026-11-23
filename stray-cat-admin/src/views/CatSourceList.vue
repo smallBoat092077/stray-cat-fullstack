@@ -177,9 +177,28 @@
           <el-button size="small" @click="drawerVisible = false">← 返回列表</el-button>
         </div>
         <div class="section">
-          <div class="section-title">来源信息（只读）</div>
+          <div class="section-title">来源信息（可回填）</div>
           <div class="kv-grid">
             <div><span class="k">平台</span><span class="v">{{ detail.platform || '—' }}</span></div>
+          </div>
+          <el-form v-if="detail.status !== 4" label-position="top" size="small" class="source-backfill-form">
+            <div class="source-backfill-grid">
+              <el-form-item label="作者">
+                <el-input v-model="backfillForm.author" placeholder="按原帖人工核对后填写" clearable />
+              </el-form-item>
+              <el-form-item label="原文地点">
+                <el-input v-model="backfillForm.sourceLocation" placeholder="如：湖北武汉" clearable />
+              </el-form-item>
+              <el-form-item label="发布时间">
+                <el-date-picker v-model="backfillForm.publishTime" type="datetime"
+                  value-format="YYYY-MM-DD HH:mm:ss" placeholder="选择发布时间" style="width: 100%" clearable />
+              </el-form-item>
+            </div>
+            <div class="actions">
+              <el-button size="small" type="primary" :loading="backfillBusy" @click="submitBackfill">保存来源信息</el-button>
+            </div>
+          </el-form>
+          <div v-else class="kv-grid">
             <div><span class="k">作者</span><span class="v">{{ detail.author || '—' }}</span></div>
             <div><span class="k">发布时间</span><span class="v">{{ formatTime(detail.publishTime) || '—' }}</span></div>
             <div><span class="k">原文地点</span><span class="v">{{ detail.sourceLocation || '—' }}</span></div>
@@ -404,6 +423,7 @@ const pageNum = ref(1);
 const pageSize = ref(20);
 const loading = ref(false);
 const busy = ref(false);
+const backfillBusy = ref(false);
 const geoBusy = ref(false);
 const tableRef = ref();
 const selectedRows = ref([]);
@@ -419,6 +439,7 @@ const fileRef = ref();
 
 const drawerVisible = ref(false);
 const detail = ref(null);
+const backfillForm = reactive({ author: '', sourceLocation: '', publishTime: '' });
 const reviewForm = reactive({ categoryFinal: '', reviewNote: '' });
 const regionOptions = ref([]);
 const regionPath = ref([]);
@@ -683,6 +704,11 @@ async function openDetail(row) {
   try {
     const data = await catSourceApi.detail(row.id);
     detail.value = data;
+    Object.assign(backfillForm, {
+      author: data.author || '',
+      sourceLocation: data.sourceLocation || '',
+      publishTime: toDateTime(data.publishTime)
+    });
     reviewForm.categoryFinal = data.categoryFinal || data.categoryAi || 'other';
     reviewForm.reviewNote = data.reviewNote || '';
     resetReportForm(data);
@@ -691,6 +717,41 @@ async function openDetail(row) {
     // 提示由 http 拦截器统一给
   } finally {
     busy.value = false;
+  }
+}
+
+async function submitBackfill() {
+  if (!detail.value || detail.value.status === 4) return;
+  backfillBusy.value = true;
+  try {
+    const payload = {
+      author: String(backfillForm.author || '').trim(),
+      sourceLocation: String(backfillForm.sourceLocation || '').trim(),
+      publishTime: backfillForm.publishTime || ''
+    };
+    await catSourceApi.backfill(detail.value.id, payload);
+    detail.value.author = payload.author || null;
+    detail.value.sourceLocation = payload.sourceLocation || null;
+    detail.value.publishTime = payload.publishTime || null;
+    let hint = '来源信息已保存';
+    if (detail.value.status === 1) {
+      if (!reportForm.addressDesc.trim() && payload.sourceLocation) {
+        reportForm.addressDesc = payload.sourceLocation;
+      }
+      if (!reportForm.locationName && payload.sourceLocation) {
+        reportForm.locationName = payload.sourceLocation;
+      }
+      if (!reportForm.lostAt && payload.publishTime) {
+        reportForm.lostAt = payload.publishTime;
+      }
+      hint += '，上报表单空值已补入，请核对地点与时间';
+    }
+    ElMessage.success(hint);
+    load();
+  } catch (e) {
+    // 提示由 http 拦截器统一给
+  } finally {
+    backfillBusy.value = false;
   }
 }
 
@@ -897,6 +958,8 @@ onMounted(async () => {
 .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-bottom: 10px; }
 .kv-grid .k { color: #909399; font-size: 12px; margin-right: 8px; }
 .kv-grid .v { font-size: 13px; }
+.source-backfill-form { margin-bottom: 10px; }
+.source-backfill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 .raw-title { font-weight: 500; margin: 10px 0 6px; }
 .raw-content { font-size: 13px; line-height: 1.7; color: #606266; white-space: pre-wrap; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }

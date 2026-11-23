@@ -188,6 +188,7 @@ export const catSourceApi = {
   report: (id, data) => http.post(`/admin/cat-source/${id}/report`, data),
   geocode: (address) => http.get('/admin/cat-source/geocode', { params: { address } }),
   save: (data) => http.post('/admin/cat-source/save', data),
+  backfill: (id, data) => http.post(`/admin/cat-source/${id}/backfill`, data),
   delete: (id) => http.delete(`/admin/cat-source/${id}`),
   batchDelete: (ids) => http.delete('/admin/cat-source/batch', { data: ids })
 };

@@ -2,6 +2,7 @@ package com.straycat.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.straycat.entity.ExternalCatSource;
+import com.straycat.request.ExternalSourceBackfillRequest;
 import com.straycat.request.ExternalSourceReportRequest;
 import com.straycat.request.ExternalSourceSaveRequest;
 
@@ -28,6 +29,9 @@ public interface ExternalCatSourceService {
 
     /** 手工新增或编辑线索，返回线索 id */
     Long save(Long userId, ExternalSourceSaveRequest request);
+
+    /** 详情页手工回填来源字段（作者 / 原文地点 / 发布时间），不改审核状态 */
+    void backfillSourceFields(Long id, ExternalSourceBackfillRequest request);
 
     /** 单条删除线索 */
     void delete(Long id);

@@ -9,6 +9,7 @@ import com.straycat.entity.SysUser;
 import com.straycat.interceptor.AuthInterceptor;
 import com.straycat.mapper.AdminOperationLogMapper;
 import com.straycat.mapper.SysUserMapper;
+import com.straycat.request.ExternalSourceBackfillRequest;
 import com.straycat.request.ExternalSourceImportRequest;
 import com.straycat.request.ExternalSourceReportRequest;
 import com.straycat.request.ExternalSourceReviewRequest;
@@ -122,6 +123,22 @@ public class ExternalCatSourceController {
         return Result.success(id);
     }
 
+    @Operation(summary = "详情页手工回填来源字段（作者 / 原文地点 / 发布时间）")
+    @PostMapping("/{id}/backfill")
+    @RequireRole(3)
+    public Result<Void> backfill(@PathVariable Long id,
+                                 @RequestBody ExternalSourceBackfillRequest request,
+                                 HttpServletRequest httpRequest) {
+        Long userId = requireUserId(httpRequest);
+        sourceService.backfillSourceFields(id, request);
+        ExternalSourceBackfillRequest req = request == null ? new ExternalSourceBackfillRequest() : request;
+        writeLog(httpRequest, userId, "CAT_SOURCE_BACKFILL", id,
+                "回填来源信息：作者=" + (isFilled(req.getAuthor()) ? "有" : "空")
+                        + "，原文地点=" + (isFilled(req.getSourceLocation()) ? "有" : "空")
+                        + "，发布时间=" + (isFilled(req.getPublishTime()) ? "有" : "空"));
+        return Result.success(null);
+    }
+
     @Operation(summary = "单条删除线索（已上报的禁止删除）")
     @DeleteMapping("/{id}")
     @RequireRole(3)
@@ -141,6 +158,10 @@ public class ExternalCatSourceController {
         writeLog(httpRequest, userId, "CAT_SOURCE_BATCH_DELETE", null,
                 "批量删除线索 " + deleted + " 条，勾选 " + (ids == null ? 0 : ids.size()) + " 条");
         return Result.success(deleted);
+    }
+
+    private boolean isFilled(String value) {
+        return value != null && !value.trim().isEmpty();
     }
 
     private Long requireUserId(HttpServletRequest request) {
