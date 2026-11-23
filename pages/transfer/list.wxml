@@ -31,9 +31,9 @@
     <view class="post-body">
       <view class="post-head">
         <text class="post-name">{{item.catName}}</text>
-        <text class="tag tag-success">免费领养</text>
+        <text class="tag tag-success post-status">免费领养</text>
       </view>
-      <text class="post-meta">{{item.breed || '中华田园猫'}} · {{item.ageText}} · {{item.genderText}}</text>
+      <text class="post-meta">{{item.metaText}}</text>
       <text class="post-meta" wx:if="{{item.traitText}}">{{item.traitText}}</text>
       <text class="post-meta">📍 {{item.regionText}}</text>
       <view class="post-foot">

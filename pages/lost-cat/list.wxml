@@ -27,9 +27,9 @@
     <view class="post-body">
       <view class="post-head">
         <text class="post-name">{{item.catName}}</text>
-        <text class="tag tag-{{item.statusClass}}">{{item.statusText}}</text>
+        <text class="tag tag-{{item.statusClass}} post-status">{{item.statusText}}</text>
       </view>
-      <text class="post-coat">{{item.coatDesc}}</text>
+      <text class="post-coat" wx:if="{{item.coatDesc}}">{{item.coatDesc}}</text>
       <text class="post-meta">📍 {{item.addressDesc || '未填写地点'}}</text>
       <text class="post-meta">🕒 {{item.lostAtText}}</text>
     </view>

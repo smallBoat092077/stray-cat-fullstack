@@ -111,12 +111,17 @@ Page({
 
   // ---- 猫咪列表 ----
   decorate(cat) {
+    // 元信息：过滤掉空值与「未知」，避免出现「未知 · null · null」这类脏文案
+    const genderText = GENDER_MAP[cat.gender] || '';
+    const metaParts = [genderText, cat.ageEstimate, cat.color, cat.breed]
+      .filter(v => v && v !== '未知');
     return {
       ...cat,
       coverImage: resolveImageUrl(cat.coverImage),
       lifeStatusText: LIFE_STATUS_MAP[cat.lifeStatus] ? LIFE_STATUS_MAP[cat.lifeStatus].text : '未知',
       lifeStatusClass: LIFE_STATUS_MAP[cat.lifeStatus] ? LIFE_STATUS_MAP[cat.lifeStatus].class : 'info',
-      genderText: GENDER_MAP[cat.gender] || '未知'
+      genderText: genderText || '未知',
+      metaText: metaParts.length ? metaParts.join(' · ') : '基础信息待完善'
     };
   },
 

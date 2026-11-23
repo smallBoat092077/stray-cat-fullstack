@@ -53,6 +53,7 @@
   display: flex;
   align-items: stretch;
   padding: 20rpx;
+  position: relative;
 }
 
 .post-cover {
@@ -82,9 +83,7 @@
 }
 
 .post-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: block;
 }
 
 .post-name {
@@ -94,6 +93,16 @@
   color: var(--brand);
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 170rpx;
+}
+
+/* 状态标签：固定钉在卡片右上角 */
+.post-status {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  margin-right: 0;
   white-space: nowrap;
 }
 

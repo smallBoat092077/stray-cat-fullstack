@@ -101,6 +101,7 @@
 .cat-item {
   display: flex;
   padding: 24rpx;
+  position: relative;
 }
 
 .cat-img {
@@ -120,17 +121,34 @@
 }
 
 .cat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: block;
 }
 
+/* 名称过长：最多两行自动换行，超出省略；右侧给状态标签留出固定位置 */
 .cat-name {
   font-family: 'Songti SC', 'STSong', 'SimSun', serif;
   font-size: 34rpx;
   font-weight: 600;
   letter-spacing: 2rpx;
+  line-height: 1.35;
   color: var(--brand);
+  padding-right: 170rpx;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 猫咪状态标签：固定钉在卡片右上角，不随名称换行拉伸 */
+.cat-status {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  margin-right: 0;
+  white-space: nowrap;
+  max-width: 180rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cat-detail {

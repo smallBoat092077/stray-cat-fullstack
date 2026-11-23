@@ -49,20 +49,20 @@
     >
       <image class="cat-img" src="{{item.coverImage || '/images/default-cat.png'}}" mode="aspectFill" />
       <view class="cat-content">
-        <view class="cat-header">
-          <text class="cat-name">{{item.name}}</text>
-          <text class="tag tag-{{item.lifeStatusClass}}">{{item.lifeStatusText}}</text>
-        </view>
-        <view class="focus-hint" wx:if="{{focusedCat && item.id === focusedCat.id}}">刚在地图上选中</view>
-        <view class="cat-detail">
-          <text>{{item.genderText}} · {{item.ageEstimate}} · {{item.color}}<text wx:if="{{item.breed}}"> · {{item.breed}}</text></text>
-        </view>
-        <view class="cat-detail">
-          <text wx:if="{{item.locationName && item.locationDesc}}">📍 {{item.locationName}} · {{item.locationDesc}}</text>
-          <text wx:elif="{{item.locationName}}">📍 {{item.locationName}}</text>
-          <text wx:else>📍 {{item.locationDesc}}</text>
-        </view>
-        <view class="cat-desc">{{item.description}}</view>
+      <view class="cat-header">
+        <text class="cat-name">{{item.name}}</text>
+      </view>
+      <text class="tag tag-{{item.lifeStatusClass}} cat-status">{{item.lifeStatusText}}</text>
+      <view class="focus-hint" wx:if="{{focusedCat && item.id === focusedCat.id}}">刚在地图上选中</view>
+      <view class="cat-detail">
+        <text>{{item.metaText}}</text>
+      </view>
+      <view class="cat-detail" wx:if="{{item.locationName || item.locationDesc}}">
+        <text wx:if="{{item.locationName && item.locationDesc}}">📍 {{item.locationName}} · {{item.locationDesc}}</text>
+        <text wx:elif="{{item.locationName}}">📍 {{item.locationName}}</text>
+        <text wx:else>📍 {{item.locationDesc}}</text>
+      </view>
+      <view class="cat-desc" wx:if="{{item.description}}">{{item.description}}</view>
         <view class="cat-footer">
           <text class="cat-views">👁 {{item.viewCount}}</text>
           <text class="cat-likes">❤ {{item.likeCount}}</text>

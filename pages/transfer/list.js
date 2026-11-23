@@ -38,6 +38,10 @@ function decorate(post) {
     ageText: formatAge(post.ageMonths),
     genderText: genderText(post.gender),
     traitText: traits.join(' · '),
+    // 元信息：过滤「未知」，避免出现「XX · 未知 · 未知」的脏文案
+    metaText: [post.breed, formatAge(post.ageMonths), genderText(post.gender)]
+      .filter(v => v && v !== '未知' && v !== '年龄未知')
+      .join(' · ') || '信息待补充',
     regionText: [post.provinceName, post.cityName, post.districtName].filter(Boolean).join(' ')
       || post.addressHint
       || '地点待补充'

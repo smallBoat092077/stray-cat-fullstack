@@ -28,6 +28,8 @@ function decorate(post) {
     cover: imagesList[0] || '',
     statusText: st.text,
     statusClass: st.cls,
+    // 毛色为空时不渲染该行，避免列表出现 null 文案
+    coatDesc: post.coatDesc || '',
     lostAtText: formatTime(post.lostAt)
   };
 }
