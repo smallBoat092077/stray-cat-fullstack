@@ -77,6 +77,16 @@
   </view>
 
   <view class="form-item">
+    <label class="form-label">地图选点（选填，用于接猫人查看距离）</label>
+    <view class="spot-row">
+      <button class="btn-outline spot-btn" bindtap="chooseSpot">{{locationLabel ? '重新选点' : '选择位置'}}</button>
+      <text class="spot-label" wx:if="{{locationLabel}}">{{locationLabel}}</text>
+      <text class="spot-tip" wx:else>不选也可以，系统会按区域和地点描述自动解析</text>
+      <text class="spot-clear" wx:if="{{locationLabel}}" bindtap="clearSpot">清除</text>
+    </view>
+  </view>
+
+  <view class="form-item">
     <label class="form-label">转让原因</label>
     <textarea class="form-textarea" placeholder="为什么需要为它找新家？" data-field="reason" value="{{reason}}" bindinput="onInput" />
   </view>

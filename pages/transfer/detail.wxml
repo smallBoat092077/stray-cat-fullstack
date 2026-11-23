@@ -33,6 +33,13 @@
       <view class="kv-item">性格<text class="kv-val">{{post.personality || '温顺亲人'}}</text></view>
     </view>
 
+    <view class="section-title">位置</view>
+    <view class="card location-card" bindtap="onShowDistance">
+      <text class="location-text">📍 {{post.locationText}}</text>
+      <text class="location-link">点击看距离 ›</text>
+    </view>
+    <view class="distance-line" wx:if="{{distanceText}}">📏 {{distanceText}}</view>
+
     <view class="section-title">转让原因</view>
     <view class="card text-block">{{post.reason || '—'}}</view>
 

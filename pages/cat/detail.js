@@ -2,6 +2,8 @@ const { catApi, tipApi, feedingApi, resolveImageUrl } = require('../../utils/api
 const { LIFE_STATUS_MAP, GENDER_MAP } = require('../../utils/constants');
 const attribution = require('../../utils/attribution');
 const photoTopic = require('../../utils/photoTopic');
+const distance = require('../../utils/distance');
+const locationUtils = require('../../utils/location');
 
 const HEALTH_TAGS_MAP = {
   0: [],
@@ -50,7 +52,10 @@ Page({
     // onShareAppMessage 必须同步返回，短码在 onLoad 预生成好放这里
     shareSid: '',
     // 贴图话题入口（话题未配置/基础库过低时自动隐藏）
-    topicEnabled: photoTopic.topicAvailable()
+    topicEnabled: photoTopic.topicAvailable(),
+    // 点击位置行后显示的直线距离
+    distanceText: '',
+    distanceBusy: false
   },
 
   async onLoad(options) {
@@ -130,7 +135,12 @@ Page({
       this.loadSupporters(id);
       this.loadFeedRecords(id);
     } catch (err) {
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      if (err && err.code === 3001) {
+        wx.showToast({ title: '这只猫咪已下架', icon: 'none', duration: 2000 });
+        setTimeout(() => wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/cat/list' }) }), 1200);
+      } else {
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      }
     }
   },
 
@@ -404,6 +414,26 @@ Page({
       return;
     }
     wx.navigateTo({ url: `/pages/cat/navigate?id=${this.catId}` });
+  },
+
+  // 点击位置行：取当前坐标算直线距离；「导航 ›」用 catchtap 单独跳导航页
+  async onShowDistance() {
+    const cat = this.data.cat;
+    if (!cat || !cat.latitude || !cat.longitude) {
+      wx.showToast({ title: '这只猫还没有上报坐标', icon: 'none' });
+      return;
+    }
+    if (this.data.distanceBusy) return;
+    this.setData({ distanceBusy: true });
+    try {
+      const result = await distance.measureTo(cat.latitude, cat.longitude);
+      this.setData({ distanceText: `距你直线${result.text}` });
+    } catch (err) {
+      locationUtils.notifyError(err);
+      this.setData({ distanceText: '暂时无法获取距离，可点「导航」查看路线' });
+    } finally {
+      this.setData({ distanceBusy: false });
+    }
   },
 
   onAdopt() {

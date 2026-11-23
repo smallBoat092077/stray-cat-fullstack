@@ -1,4 +1,6 @@
 const { transferApi, resolveImageUrl } = require('../../utils/api.js');
+const distance = require('../../utils/distance');
+const locationUtils = require('../../utils/location');
 
 function formatAge(months) {
   if (months == null || months === '') return '年龄未知';
@@ -29,6 +31,9 @@ function decorate(post) {
     regionText: [post.provinceName, post.cityName, post.districtName].filter(Boolean).join(' ')
       || post.addressHint
       || '地点待补充',
+    locationText: [post.locationName, post.addressHint].filter(Boolean).join(' · ')
+      || [post.provinceName, post.cityName, post.districtName].filter(Boolean).join(' ')
+      || '地点待补充',
     current: 1
   };
 }
@@ -39,7 +44,9 @@ Page({
     post: null,
     loading: true,
     error: false,
-    closed: false
+    closed: false,
+    distanceText: '',
+    distanceBusy: false
   },
 
   onLoad(options) {
@@ -63,6 +70,7 @@ Page({
       this.setData({
         post,
         closed: post.status === 2 || post.status === 3,
+        distanceText: '',
         loading: false,
         error: false
       });
@@ -73,6 +81,26 @@ Page({
 
   onRetry() {
     this.loadDetail();
+  },
+
+  // 位置卡片：点击后用当前坐标算直线距离
+  async onShowDistance() {
+    const post = this.data.post;
+    if (!post || !post.latitude || !post.longitude) {
+      wx.showToast({ title: '该信息未填写坐标', icon: 'none' });
+      return;
+    }
+    if (this.data.distanceBusy) return;
+    this.setData({ distanceBusy: true });
+    try {
+      const result = await distance.measureTo(post.latitude, post.longitude);
+      this.setData({ distanceText: `距你直线${result.text}` });
+    } catch (err) {
+      locationUtils.notifyError(err);
+      this.setData({ distanceText: '暂时无法获取距离，请检查定位授权' });
+    } finally {
+      this.setData({ distanceBusy: false });
+    }
   },
 
   onSwiperChange(e) {

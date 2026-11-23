@@ -137,3 +137,30 @@
   border: 1rpx dashed var(--gold-mist);
   border-radius: 12rpx;
 }
+
+.spot-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.spot-btn {
+  flex-shrink: 0;
+  padding: 12rpx 20rpx;
+  margin: 0;
+  font-size: 24rpx;
+}
+
+.spot-label,
+.spot-tip {
+  flex: 1;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.spot-clear {
+  font-size: 22rpx;
+  color: var(--brick);
+}

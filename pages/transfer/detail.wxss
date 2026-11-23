@@ -159,3 +159,27 @@
   margin: 0;
   font-size: 28rpx;
 }
+
+.location-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: var(--ink);
+}
+
+.location-link {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--gold-deep);
+}
+
+.distance-line {
+  margin: 10rpx 4rpx 0;
+  font-size: 24rpx;
+  color: var(--gold-deep);
+}

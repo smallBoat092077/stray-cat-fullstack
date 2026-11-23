@@ -26,6 +26,11 @@ Page({
     regionFilter: {},
     regionLabel: '',
     addressHint: '',
+    // 地图选点（可选）：不选时后端按省市区 + 地点描述自动解析参考坐标
+    latitude: null,
+    longitude: null,
+    locationName: '',
+    locationLabel: '',
     reason: '',
     requirement: '',
     contactName: '',
@@ -66,6 +71,28 @@ Page({
 
   previewImage(e) {
     wx.previewImage({ current: e.currentTarget.dataset.src, urls: this.data.photos });
+  },
+
+  // 选点用于详情页「距你多远」；不是精确门牌，只保留 POI 名称与坐标
+  chooseSpot() {
+    wx.chooseLocation({
+      success: (res) => {
+        this.setData({
+          latitude: res.latitude,
+          longitude: res.longitude,
+          locationName: res.name || '',
+          locationLabel: [res.name, res.address].filter(Boolean).join(' · ')
+        });
+      },
+      fail: (err) => {
+        if (err && /cancel/i.test(err.errMsg || '')) return;
+        wx.showToast({ title: '选点失败，可跳过让系统自动解析', icon: 'none' });
+      }
+    });
+  },
+
+  clearSpot() {
+    this.setData({ latitude: null, longitude: null, locationName: '', locationLabel: '' });
   },
 
   onInput(e) {
@@ -144,6 +171,9 @@ Page({
         cityCode: rf.cityCode || '',
         districtCode: rf.districtCode || '',
         addressHint: d.addressHint.trim(),
+        latitude: d.latitude,
+        longitude: d.longitude,
+        locationName: d.locationName,
         reason: d.reason.trim(),
         requirement: d.requirement.trim(),
         contactName: d.contactName.trim(),
