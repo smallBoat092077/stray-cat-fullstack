@@ -70,7 +70,7 @@
     <button class="btn-primary pr-btn" bindtap="goAgain">开始测试</button>
   </view>
 
-  <!-- 养猫人格 3D 卡：仿地图页猫卡，猫咪图做背景 -->
+  <!-- 养猫人格 3D 卡：正反面，点击翻转；背面为身份核验特效 -->
   <view
     class="pcard3d-mask {{cardVisible ? 'show' : ''}}"
     wx:if="{{cardVisible}}"
@@ -78,37 +78,76 @@
     catchtouchmove="noop"
   >
     <view class="pcard3d-stage">
-      <view class="pcard3d" catchtap="noop">
-        <view class="pcard3d-back"></view>
-        <view class="pcard3d-shine"></view>
-        <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" />
-        <view class="pcard3d-veil"></view>
-        <view class="pcard3d-body">
-          <view class="pcard3d-head">
-            <text class="pcard3d-kicker">CAT PERSONALITY CARD</text>
-            <view class="pcard3d-close" catchtap="closeCard">×</view>
-          </view>
-          <view class="pcard3d-title">
-            <text class="pcard3d-name">{{name}}</text>
-            <text class="pcard3d-en" wx:if="{{enName}}">{{enName}}</text>
-          </view>
-          <view class="pcard3d-match">
-            <text class="pcard3d-match-num">{{matchPercent}}</text><text class="pcard3d-match-unit">% 匹配</text>
-          </view>
-          <view class="pcard3d-breed" wx:if="{{breed}}">🐈 {{breed}}</view>
-          <view class="pcard3d-tags" wx:if="{{tags.length > 0}}">
-            <text class="pcard3d-tag" wx:for="{{tags}}" wx:key="index">#{{item}}</text>
-          </view>
-          <view class="pcard3d-oneliner" wx:if="{{oneLiner}}">「{{oneLiner}}」</view>
-          <view class="pcard3d-bars">
-            <view class="pcard3d-bar" wx:for="{{bars}}" wx:key="key">
-              <text class="pcard3d-bar-name">{{item.name}}</text>
-              <view class="pcard3d-bar-track"><view class="pcard3d-bar-fill" style="{{item.barStyle}}"></view></view>
+      <view class="pcard3d" catchtap="flipCard">
+        <view class="pcard3d-flipper {{cardFlipped ? 'flipped' : ''}}">
+
+          <!-- 正面：猫咪图人格卡 -->
+          <view class="pcard3d-face pcard3d-front">
+            <view class="pcard3d-cardback"></view>
+            <view class="pcard3d-shine"></view>
+            <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" />
+            <view class="pcard3d-veil"></view>
+            <view class="pcard3d-body">
+              <view class="pcard3d-head">
+                <text class="pcard3d-kicker">CAT PERSONALITY CARD</text>
+                <view class="pcard3d-close" catchtap="closeCard">×</view>
+              </view>
+              <view class="pcard3d-title">
+                <text class="pcard3d-name">{{name}}</text>
+                <text class="pcard3d-en" wx:if="{{enName}}">{{enName}}</text>
+              </view>
+              <view class="pcard3d-match">
+                <text class="pcard3d-match-num">{{matchPercent}}</text><text class="pcard3d-match-unit">% 匹配</text>
+              </view>
+              <view class="pcard3d-breed" wx:if="{{breed}}">🐈 {{breed}}</view>
+              <view class="pcard3d-tags" wx:if="{{tags.length > 0}}">
+                <text class="pcard3d-tag" wx:for="{{tags}}" wx:key="index">#{{item}}</text>
+              </view>
+              <view class="pcard3d-oneliner" wx:if="{{oneLiner}}">「{{oneLiner}}」</view>
+              <view class="pcard3d-bars">
+                <view class="pcard3d-bar" wx:for="{{bars}}" wx:key="key">
+                  <text class="pcard3d-bar-name">{{item.name}}</text>
+                  <view class="pcard3d-bar-track"><view class="pcard3d-bar-fill" style="{{item.barStyle}}"></view></view>
+                </view>
+              </view>
+              <view class="pcard3d-flip-hint">轻点卡片 · 翻面查看身份核验 ↻</view>
             </view>
           </view>
+
+          <!-- 背面：身份核验特效 -->
+          <view class="pcard3d-face pcard3d-verify">
+            <view class="vf-grid"></view>
+            <view class="vf-scanline"></view>
+            <view class="vf-corner vf-tl"></view>
+            <view class="vf-corner vf-tr"></view>
+            <view class="vf-corner vf-bl"></view>
+            <view class="vf-corner vf-br"></view>
+            <view class="vf-head">
+              <text class="vf-kicker">CAT IDENTITY VERIFICATION</text>
+              <view class="vf-close" catchtap="closeCard">×</view>
+            </view>
+            <view class="vf-emblem">
+              <view class="vf-ring vf-ring-a"></view>
+              <view class="vf-ring vf-ring-b"></view>
+              <view class="vf-check">✓</view>
+            </view>
+            <view class="vf-status">身份核验通过</view>
+            <view class="vf-status-en">IDENTITY VERIFIED</view>
+            <view class="vf-divider"></view>
+            <view class="vf-rows">
+              <view class="vf-row"><text class="vf-label">档案编号</text><text class="vf-value vf-mono">{{verifyNo}}</text></view>
+              <view class="vf-row"><text class="vf-label">持证猫友</text><text class="vf-value">{{name}}</text></view>
+              <view class="vf-row"><text class="vf-label">认证品种</text><text class="vf-value">{{breed || '神秘猫种'}}</text></view>
+              <view class="vf-row"><text class="vf-label">人猫契合</text><text class="vf-value vf-gold">{{matchPercent}}%</text></view>
+              <view class="vf-row"><text class="vf-label">签发日期</text><text class="vf-value vf-mono">{{verifyDate}}</text></view>
+            </view>
+            <view class="vf-stamp">猫遇猫舍<br />专属认证</view>
+            <view class="vf-back-hint">轻点卡片翻回正面 ↺</view>
+          </view>
+
         </view>
       </view>
-      <view class="pcard3d-tip">轻点空白处关闭</view>
+      <view class="pcard3d-tip">轻点卡片翻面 · 轻点空白处关闭</view>
     </view>
   </view>
 </view>

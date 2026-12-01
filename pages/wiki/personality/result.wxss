@@ -161,7 +161,7 @@
   margin-left: 8rpx;
 }
 
-/* ============ 养猫人格 3D 卡（仿地图页猫卡） ============ */
+/* ============ 养猫人格 3D 翻面卡 ============ */
 .pcard3d-mask {
   position: fixed;
   left: 0;
@@ -183,22 +183,15 @@
 
 .pcard3d-stage {
   width: 600rpx;
-  perspective: 1400rpx;
+  perspective: 1600rpx;
+  perspective-origin: 50% 50%;
 }
 
+/* 外层只做入场/漂浮倾斜；翻面交给内层 flipper，两者互不覆盖 transform */
 .pcard3d {
   position: relative;
   width: 100%;
   height: 960rpx;
-  box-sizing: border-box;
-  border-radius: 32rpx;
-  overflow: hidden;
-  background: #3B2557;
-  border: 2rpx solid rgba(255, 255, 255, 0.5);
-  box-shadow:
-    0 36rpx 72rpx rgba(20, 10, 35, 0.55),
-    0 8rpx 22rpx rgba(20, 10, 35, 0.38),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
   transform-style: preserve-3d;
   transform-origin: 50% 50%;
   transform: rotateX(-14deg) rotateY(14deg) translateZ(-120rpx) scale(0.9);
@@ -211,7 +204,51 @@
     pcard3d-float 6s ease-in-out 0.42s infinite;
 }
 
-.pcard3d-back {
+.pcard3d-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transition: transform 0.72s cubic-bezier(0.2, 0.78, 0.22, 1);
+}
+
+.pcard3d-flipper.flipped {
+  transform: rotateY(180deg);
+}
+
+.pcard3d-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 32rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pcard3d-front {
+  background: #3B2557;
+  box-shadow:
+    0 36rpx 72rpx rgba(20, 10, 35, 0.55),
+    0 8rpx 22rpx rgba(20, 10, 35, 0.38),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
+}
+
+.pcard3d-verify {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #0B2320 0%, #0C332D 48%, #071A19 100%);
+  box-shadow:
+    0 36rpx 72rpx rgba(6, 24, 20, 0.6),
+    0 8rpx 22rpx rgba(6, 24, 20, 0.42),
+    inset 0 1rpx 0 rgba(120, 255, 210, 0.4);
+}
+
+.pcard3d-cardback {
   position: absolute;
   z-index: -1;
   left: 18rpx;
@@ -400,6 +437,255 @@
   background: linear-gradient(90deg, #E9B7D6 0%, #F4D58A 100%);
 }
 
+.pcard3d-flip-hint {
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- 背面：身份核验特效 ---------- */
+.vf-grid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.32;
+  background-image:
+    linear-gradient(rgba(122, 255, 211, 0.22) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(122, 255, 211, 0.22) 1rpx, transparent 1rpx);
+  background-size: 48rpx 48rpx;
+}
+
+.vf-scanline {
+  position: absolute;
+  left: 0;
+  top: -30%;
+  width: 100%;
+  height: 26%;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(110, 255, 206, 0) 0%,
+    rgba(110, 255, 206, 0.05) 40%,
+    rgba(150, 255, 224, 0.28) 92%,
+    rgba(190, 255, 235, 0.45) 100%);
+  animation: vf-scan 3.6s linear infinite;
+  pointer-events: none;
+}
+
+.vf-corner {
+  position: absolute;
+  z-index: 2;
+  width: 54rpx;
+  height: 54rpx;
+  border-color: rgba(126, 255, 214, 0.85);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 8rpx rgba(110, 255, 206, 0.6));
+}
+
+.vf-tl { left: 26rpx; top: 26rpx; border-left-width: 4rpx; border-top-width: 4rpx; border-top-left-radius: 12rpx; }
+.vf-tr { right: 26rpx; top: 26rpx; border-right-width: 4rpx; border-top-width: 4rpx; border-top-right-radius: 12rpx; }
+.vf-bl { left: 26rpx; bottom: 26rpx; border-left-width: 4rpx; border-bottom-width: 4rpx; border-bottom-left-radius: 12rpx; }
+.vf-br { right: 26rpx; bottom: 26rpx; border-right-width: 4rpx; border-bottom-width: 4rpx; border-bottom-right-radius: 12rpx; }
+
+.vf-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46rpx;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 52rpx;
+}
+
+.vf-kicker {
+  font-size: 18rpx;
+  letter-spacing: 3rpx;
+  color: rgba(160, 255, 220, 0.82);
+}
+
+.vf-close {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 48rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(126, 255, 214, 0.12);
+  border: 1rpx solid rgba(126, 255, 214, 0.42);
+  color: #DFFFF3;
+  font-size: 34rpx;
+}
+
+.vf-emblem {
+  position: absolute;
+  left: 50%;
+  top: 152rpx;
+  z-index: 3;
+  width: 214rpx;
+  height: 214rpx;
+  margin-left: -107rpx;
+}
+
+.vf-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.vf-ring-a {
+  border: 3rpx solid rgba(126, 255, 214, 0.28);
+  border-top-color: #8CFFD8;
+  border-right-color: #8CFFD8;
+  box-shadow: 0 0 28rpx rgba(126, 255, 214, 0.3), inset 0 0 24rpx rgba(126, 255, 214, 0.18);
+  animation: vf-spin 4.5s linear infinite;
+}
+
+.vf-ring-b {
+  left: 18rpx;
+  top: 18rpx;
+  width: 178rpx;
+  height: 178rpx;
+  border: 2rpx dashed rgba(244, 213, 138, 0.68);
+  animation: vf-spin-rev 9s linear infinite;
+}
+
+.vf-check {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 116rpx;
+  height: 116rpx;
+  margin-left: -58rpx;
+  margin-top: -58rpx;
+  line-height: 116rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 62rpx;
+  font-weight: 700;
+  color: #0B2320;
+  background: linear-gradient(145deg, #B9FFE5 0%, #6EF0C4 100%);
+  box-shadow: 0 0 40rpx rgba(110, 240, 196, 0.55);
+  animation: vf-pulse 2.4s ease-in-out infinite;
+}
+
+.vf-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 396rpx;
+  z-index: 3;
+  text-align: center;
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: 6rpx;
+  color: #DFFFF3;
+  text-shadow: 0 0 20rpx rgba(126, 255, 214, 0.5);
+}
+
+.vf-status-en {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 452rpx;
+  z-index: 3;
+  text-align: center;
+  font-size: 18rpx;
+  letter-spacing: 5rpx;
+  color: rgba(160, 255, 220, 0.72);
+}
+
+.vf-divider {
+  position: absolute;
+  left: 84rpx;
+  right: 84rpx;
+  top: 498rpx;
+  z-index: 3;
+  height: 1rpx;
+  background: linear-gradient(90deg, transparent, rgba(126, 255, 214, 0.65), transparent);
+}
+
+.vf-rows {
+  position: absolute;
+  left: 84rpx;
+  right: 84rpx;
+  top: 528rpx;
+  z-index: 3;
+}
+
+.vf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.vf-label {
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  color: rgba(190, 255, 232, 0.66);
+}
+
+.vf-value {
+  max-width: 340rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #EFFFF8;
+  text-align: right;
+}
+
+.vf-mono {
+  font-family: 'Menlo', 'Courier New', monospace;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+}
+
+.vf-gold {
+  color: #F4D58A;
+  font-size: 32rpx;
+}
+
+.vf-stamp {
+  position: absolute;
+  right: 74rpx;
+  bottom: 118rpx;
+  z-index: 3;
+  padding: 12rpx 20rpx;
+  border: 3rpx solid rgba(244, 213, 138, 0.72);
+  border-radius: 10rpx;
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 24rpx;
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: 3rpx;
+  color: rgba(244, 213, 138, 0.9);
+  transform: rotate(-12deg);
+  opacity: 0.86;
+  box-shadow: 0 0 18rpx rgba(244, 213, 138, 0.22);
+}
+
+.vf-back-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 56rpx;
+  z-index: 3;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: rgba(160, 255, 220, 0.7);
+}
+
 .pcard3d-tip {
   margin-top: 24rpx;
   text-align: center;
@@ -444,6 +730,26 @@
     transform: translateZ(30rpx) rotate(12deg) translateX(300%);
     opacity: 0;
   }
+}
+
+@keyframes vf-scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(560%); }
+}
+
+@keyframes vf-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vf-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes vf-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 40rpx rgba(110, 240, 196, 0.55); }
+  50% { transform: scale(1.06); box-shadow: 0 0 60rpx rgba(110, 240, 196, 0.8); }
 }
 
 .pr-card-title {

@@ -51,6 +51,19 @@ function formatViews(n) {
   return String(n);
 }
 
+function pad2(n) { return n < 10 ? `0${n}` : String(n); }
+
+// 身份核验卡编号 / 签发日期（趣味展示，前端按当天生成）
+function buildVerifyInfo(typeCode) {
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+  const date = `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+  return {
+    verifyNo: `MY-${String(typeCode || 'CAT').toUpperCase()}-${ymd}`,
+    verifyDate: date
+  };
+}
+
 Page({
   data: {
     result: null,
@@ -68,7 +81,10 @@ Page({
     recommended: [],
     cover: '',
     accent: '#7B5EA7',
-    cardVisible: false
+    cardVisible: false,
+    cardFlipped: false,
+    verifyNo: '',
+    verifyDate: ''
   },
 
   onLoad() {
@@ -123,16 +139,21 @@ Page({
       recommended,
       cover,
       accent: result.color || '#7B5EA7',
+      ...buildVerifyInfo(result.typeCode),
       loading: false
     });
   },
 
   openCard() {
-    this.setData({ cardVisible: true });
+    this.setData({ cardVisible: true, cardFlipped: false });
   },
 
   closeCard() {
-    this.setData({ cardVisible: false });
+    this.setData({ cardVisible: false, cardFlipped: false });
+  },
+
+  flipCard() {
+    this.setData({ cardFlipped: !this.data.cardFlipped });
   },
 
   noop() {},
