@@ -1,0 +1,114 @@
+<brand-nav back="{{true}}" />
+<view class="container personality-result-page">
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+
+  <block wx:if="{{!loading && result}}">
+    <view class="pr-card" style="border-color: {{accent}}">
+      <view class="pr-kicker">我的养猫人格</view>
+      <view class="pr-between">
+        <view class="pr-name">{{name}}</view>
+        <view class="pr-match">
+          <view class="pr-match-line"><text class="pr-match-num">{{matchPercent}}</text><text class="pr-match-unit">%</text></view>
+          <view class="pr-match-label">匹配度</view>
+        </view>
+      </view>
+      <view class="pr-en" wx:if="{{enName}}">{{enName}}</view>
+      <image class="pr-cover" src="{{cover}}" mode="aspectFill" wx:if="{{cover}}"></image>
+      <view class="pr-breed" wx:if="{{breed}}">🐈 {{breed}}<text wx:if="{{breedDesc}}"> · {{breedDesc}}</text></view>
+      <view class="pr-tags" wx:if="{{tags.length > 0}}">
+        <text class="pr-tag" wx:for="{{tags}}" wx:key="index">#{{item}}</text>
+      </view>
+      <view class="pr-oneliner" wx:if="{{oneLiner}}">「{{oneLiner}}」</view>
+      <view class="pr-open-card" bindtap="openCard" hover-class="pr-open-card-hover">
+        <text class="pr-open-icon">✦</text>
+        <text class="pr-open-text">点我 unfold · 查看我的养猫人格卡</text>
+        <text class="pr-open-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="card pr-bars-card">
+      <view class="pr-card-title">五维人格画像</view>
+      <view class="pr-bar" wx:for="{{bars}}" wx:key="key">
+        <text class="pr-bar-name">{{item.name}}</text>
+        <view class="pr-bar-track"><view class="pr-bar-fill" style="{{item.barStyle}}"></view></view>
+        <text class="pr-bar-val">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card pr-read-card" wx:if="{{readings.length > 0}}">
+      <view class="pr-card-title">养猫人设解读</view>
+      <view class="pr-reading" wx:for="{{readings}}" wx:key="index">{{item}}</view>
+    </view>
+
+    <view class="card pr-tip-card" wx:if="{{survivalTip}}">
+      <view class="pr-card-title">同款猫友生存指南</view>
+      <view class="pr-tip-text">{{survivalTip}}</view>
+    </view>
+
+    <block wx:if="{{recommended.length > 0}}">
+      <view class="section-title">为你推荐</view>
+      <view class="art-card" wx:for="{{recommended}}" wx:key="id" data-id="{{item.id}}" bindtap="goArticle">
+        <image class="art-img" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}" />
+        <view class="art-img art-img-empty" wx:else>卷</view>
+        <view class="art-body">
+          <view class="art-title">{{item.title}}</view>
+          <view class="art-meta">{{item.categoryName || '百科'}} · {{item.readText}} · {{item.viewsText}} 阅读</view>
+        </view>
+      </view>
+    </block>
+
+    <button class="btn-primary pr-btn" open-type="share">分享我的养猫人格</button>
+    <button class="btn-outline pr-btn pr-again" bindtap="goAgain">再测一次</button>
+
+    <view class="pr-disclaimer">趣味测试，非心理诊断。本测试为趣味互动，不构成心理学诊断或建议。品种性格为群体倾向，每只猫都是独立个体。</view>
+  </block>
+
+  <view class="empty" wx:if="{{!loading && !result}}">
+    <text class="empty-icon">猫</text>
+    <text>还没有人格测试结果</text>
+    <button class="btn-primary pr-btn" bindtap="goAgain">开始测试</button>
+  </view>
+
+  <!-- 养猫人格 3D 卡：仿地图页猫卡，猫咪图做背景 -->
+  <view
+    class="pcard3d-mask {{cardVisible ? 'show' : ''}}"
+    wx:if="{{cardVisible}}"
+    bindtap="closeCard"
+    catchtouchmove="noop"
+  >
+    <view class="pcard3d-stage">
+      <view class="pcard3d" catchtap="noop">
+        <view class="pcard3d-back"></view>
+        <view class="pcard3d-shine"></view>
+        <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" />
+        <view class="pcard3d-veil"></view>
+        <view class="pcard3d-body">
+          <view class="pcard3d-head">
+            <text class="pcard3d-kicker">CAT PERSONALITY CARD</text>
+            <view class="pcard3d-close" catchtap="closeCard">×</view>
+          </view>
+          <view class="pcard3d-title">
+            <text class="pcard3d-name">{{name}}</text>
+            <text class="pcard3d-en" wx:if="{{enName}}">{{enName}}</text>
+          </view>
+          <view class="pcard3d-match">
+            <text class="pcard3d-match-num">{{matchPercent}}</text><text class="pcard3d-match-unit">% 匹配</text>
+          </view>
+          <view class="pcard3d-breed" wx:if="{{breed}}">🐈 {{breed}}</view>
+          <view class="pcard3d-tags" wx:if="{{tags.length > 0}}">
+            <text class="pcard3d-tag" wx:for="{{tags}}" wx:key="index">#{{item}}</text>
+          </view>
+          <view class="pcard3d-oneliner" wx:if="{{oneLiner}}">「{{oneLiner}}」</view>
+          <view class="pcard3d-bars">
+            <view class="pcard3d-bar" wx:for="{{bars}}" wx:key="key">
+              <text class="pcard3d-bar-name">{{item.name}}</text>
+              <view class="pcard3d-bar-track"><view class="pcard3d-bar-fill" style="{{item.barStyle}}"></view></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="pcard3d-tip">轻点空白处关闭</view>
+    </view>
+  </view>
+</view>

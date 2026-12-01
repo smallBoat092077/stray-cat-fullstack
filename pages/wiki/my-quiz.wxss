@@ -1,3 +1,14 @@
+.my-quiz-page {
+  --mq-primary: #7B5EA7;
+  --mq-light: #F3E8F7;
+}
+
+.my-quiz-page .filter-item.active {
+  color: var(--mq-primary);
+  background: #EADCF3;
+  box-shadow: 0 8rpx 20rpx rgba(123, 94, 167, 0.24), inset 0 0 0 1rpx rgba(123, 94, 167, 0.32);
+}
+
 .quiz-card {
   display: flex;
   align-items: center;
@@ -69,6 +80,65 @@
 
 .quiz-btn {
   margin-top: 16rpx;
+}
+
+/* 人格测试历史项 */
+.personality-card {
+  background: linear-gradient(120deg, var(--paper) 0%, var(--mq-light) 100%);
+  border-color: rgba(123, 94, 167, 0.28);
+}
+
+.p-quiz-match {
+  width: 120rpx;
+  height: 120rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, var(--mq-light) 100%);
+  border: 2rpx solid rgba(123, 94, 167, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-quiz-num {
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--mq-primary);
+  line-height: 1;
+}
+
+.p-quiz-unit {
+  font-size: 20rpx;
+}
+
+.p-quiz-unit-label {
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  color: #8A7A99;
+}
+
+.p-quiz-name {
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--mq-primary);
+}
+
+.p-quiz-breed {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--ink-soft);
+}
+
+.personality-card .quiz-hint {
+  color: var(--mq-primary);
+}
+
+.p-quiz-btn.btn-primary {
+  background: linear-gradient(135deg, var(--mq-primary) 0%, #9B7CBE 100%);
+  box-shadow: 0 6rpx 18rpx rgba(123, 94, 167, 0.26);
 }
 
 .error-tip {

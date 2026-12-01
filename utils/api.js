@@ -330,10 +330,26 @@ const wikiApi = {
   myQuiz: () => request({ url: '/wiki/my-quiz' })
 };
 
+// 养猫人格测试：抽题 / 提交计分 / 8 型预览免登；我的历史需登录（走默认登录拦截）。
+// 前端只提交 {questionId, optionIndex}，不下发权重；近期题目排除由前端本地存储提供。
+const personalityApi = {
+  questions: (limit = 12, excludeIds) => {
+    const data = { limit };
+    const ids = Array.isArray(excludeIds) ? excludeIds.join(',') : excludeIds;
+    if (ids) data.excludeIds = ids;
+    return request({ url: '/wiki/personality/questions', data });
+  },
+  submit: (answers, durationMs) =>
+    request({ url: '/wiki/personality/submit', method: 'POST', data: { answers, durationMs } }),
+  types: () => request({ url: '/wiki/personality/types' }),
+  my: () => request({ url: '/wiki/personality/my' })
+};
+
 module.exports = {
   resolveImageUrl,
   transferApi,
   wikiApi,
+  personalityApi,
   aboutApi,
   userApi,
   shareApi,

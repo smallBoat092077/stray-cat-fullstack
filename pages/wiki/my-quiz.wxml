@@ -1,33 +1,62 @@
 <brand-nav back="{{true}}" />
 <view class="container my-quiz-page">
 
+  <view class="filter-bar">
+    <view class="filter-item {{activeTab === 'knowledge' ? 'active' : ''}}" data-tab="knowledge" bindtap="onTabChange">知识测评</view>
+    <view class="filter-item {{activeTab === 'personality' ? 'active' : ''}}" data-tab="personality" bindtap="onTabChange">人格测试</view>
+  </view>
+
   <view class="need-login" wx:if="{{needLogin}}">
     <view class="empty-icon">卷</view>
     <view class="login-text">登录后查看你的测评历史</view>
     <button class="btn-primary" bindtap="goLogin">去登录</button>
-    <button class="btn-outline quiz-btn" bindtap="goQuiz">先去测一测</button>
+    <button class="btn-outline quiz-btn" bindtap="goQuiz" wx:if="{{activeTab === 'knowledge'}}">先去测一测</button>
+    <button class="btn-outline quiz-btn" bindtap="goPersonality" wx:else>先去测一测</button>
   </view>
 
   <block wx:else>
     <view class="loading" wx:if="{{loading}}">加载中...</view>
     <view class="error-tip" wx:if="{{error}}" bindtap="onRetry">加载失败，点击重试</view>
 
-    <view class="quiz-card card" wx:for="{{list}}" wx:key="id" data-index="{{index}}" bindtap="onItemTap">
-      <view class="quiz-score">
-        <view class="score-num">{{item.score}}</view>
-        <view class="score-unit">知识指数</view>
+    <block wx:if="{{activeTab === 'knowledge'}}">
+      <view class="quiz-card card" wx:for="{{list}}" wx:key="id" data-index="{{index}}" bindtap="onItemTap">
+        <view class="quiz-score">
+          <view class="score-num">{{item.score}}</view>
+          <view class="score-unit">知识指数</view>
+        </view>
+        <view class="quiz-info">
+          <view class="quiz-portrait">{{item.portrait || '稳扎稳打型铲屎官'}}</view>
+          <view class="quiz-time">{{item.createdText}}</view>
+          <view class="quiz-hint">查看测评报告 ›</view>
+        </view>
       </view>
-      <view class="quiz-info">
-        <view class="quiz-portrait">{{item.portrait || '稳扎稳打型铲屎官'}}</view>
-        <view class="quiz-time">{{item.createdText}}</view>
-        <view class="quiz-hint">查看测评报告 ›</view>
-      </view>
-    </view>
 
-    <view class="empty" wx:if="{{!loading && !error && list.length === 0}}">
-      <text class="empty-icon">卷</text>
-      <text>你还没有测评记录</text>
-      <button class="btn-primary quiz-btn" bindtap="goQuiz">开始测评</button>
-    </view>
+      <view class="empty" wx:if="{{!loading && !error && list.length === 0}}">
+        <text class="empty-icon">卷</text>
+        <text>你还没有测评记录</text>
+        <button class="btn-primary quiz-btn" bindtap="goQuiz">开始测评</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="quiz-card card personality-card" wx:for="{{personalityList}}" wx:key="id" data-index="{{index}}" bindtap="onItemTap">
+        <view class="p-quiz-match">
+          <view class="p-quiz-num">{{item.matchPercent}}<text class="p-quiz-unit">%</text></view>
+          <view class="p-quiz-unit-label">匹配度</view>
+        </view>
+        <view class="quiz-info">
+          <view class="p-quiz-name">{{item.name}}</view>
+          <view class="p-quiz-breed">🐈 {{item.breed}}</view>
+          <view class="quiz-time">{{item.createdText}}</view>
+          <view class="quiz-hint">查看人格卡 ›</view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{!loading && !error && personalityList.length === 0}}">
+        <text class="empty-icon">猫</text>
+        <text>你还没有人格测试记录</text>
+        <button class="btn-primary quiz-btn p-quiz-btn" bindtap="goPersonality">开始测试</button>
+      </view>
+    </block>
   </block>
 </view>

@@ -98,6 +98,10 @@ Page({
     wx.navigateTo({ url: '/pages/wiki/quiz' });
   },
 
+  goPersonality() {
+    wx.navigateTo({ url: '/pages/wiki/personality/index' });
+  },
+
   goMyQuiz() {
     wx.navigateTo({ url: '/pages/wiki/my-quiz' });
   },

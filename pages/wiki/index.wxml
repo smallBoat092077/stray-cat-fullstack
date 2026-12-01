@@ -9,6 +9,16 @@
     <button class="hero-btn" bindtap="goQuiz">开始测评 ›</button>
   </view>
 
+  <!-- 养猫人格测试入口 -->
+  <view class="personality-entry" bindtap="goPersonality">
+    <view class="personality-entry-icon">🐈</view>
+    <view class="personality-entry-body">
+      <view class="personality-entry-title">养猫人格测试</view>
+      <view class="personality-entry-sub">12 题，测出你的养猫人格（题库 75 题，次次不重样）</view>
+    </view>
+    <view class="entry-arrow">›</view>
+  </view>
+
   <!-- 我的测评入口 -->
   <view class="my-quiz-entry" bindtap="goMyQuiz">
     <text>我的测评记录</text>

@@ -1,0 +1,43 @@
+<brand-nav back="{{true}}" />
+<view class="container personality-page">
+
+  <view class="p-hero">
+    <view class="p-hero-deco"></view>
+    <view class="p-hero-kicker">CAT PERSONALITY</view>
+    <view class="p-hero-title">你养的猫，</view>
+    <view class="p-hero-title">也许就是你的镜子</view>
+    <view class="p-hero-sub">12 道题 · 约 3 分钟 · 趣味测试</view>
+  </view>
+
+  <view class="card p-card">
+    <view class="section-title">怎么玩</view>
+    <view class="p-step">
+      <text class="p-step-no">1</text>
+      <text class="p-step-text">从 75 题题库随机抽 12 道养猫场景选择题，没有对错。</text>
+    </view>
+    <view class="p-step">
+      <text class="p-step-no">2</text>
+      <text class="p-step-text">按第一直觉作答，近期做过的题目会自动避开。</text>
+    </view>
+    <view class="p-step">
+      <text class="p-step-no">3</text>
+      <text class="p-step-text">提交后生成你的养猫人格卡，可分享给猫友。</text>
+    </view>
+  </view>
+
+  <view class="section-title">8 种养猫人格 · 待解锁</view>
+  <view class="p-mystery-hint">先别偷看，测完才知道你是哪一型猫 🐾</view>
+  <view class="mystery-grid">
+    <view class="mystery-card" wx:for="{{mysteryTypes}}" wx:key="index">
+      <view class="mystery-mark">?</view>
+      <view class="mystery-label">神秘人格 {{index + 1}}</view>
+    </view>
+  </view>
+
+  <view class="p-disclaimer">
+    <text class="p-disclaimer-title">趣味测试，非心理诊断</text>
+    本测试为趣味互动，不构成心理学诊断或建议。品种性格仅为群体倾向，每只猫都是独立个体。
+  </view>
+
+  <button class="btn-primary p-start" bindtap="startQuiz">开始测试 ›</button>
+</view>

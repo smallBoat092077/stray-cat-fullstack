@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "养猫人格测试",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index"
+  },
+  "navigationStyle": "custom"
+}
