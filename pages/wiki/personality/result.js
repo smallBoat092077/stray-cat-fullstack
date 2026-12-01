@@ -1,15 +1,15 @@
 const { resolveImageUrl } = require('../../../utils/api.js');
 
-// 8 型人格 typeCode -> 本地猫咪背景图（WebP，按 typeCode 命名）
+// 8 型人格 typeCode -> 本地猫咪背景图（JPG，按 typeCode 命名；不用 WebP 以兼容真机）
 const TYPE_COVERS = {
-  EO: '/images/personality/EO.webp',
-  EA: '/images/personality/EA.webp',
-  EC: '/images/personality/EC.webp',
-  EN: '/images/personality/EN.webp',
-  OC: '/images/personality/OC.webp',
-  OA: '/images/personality/OA.webp',
-  CA: '/images/personality/CA.webp',
-  NA: '/images/personality/NA.webp'
+  EO: '/images/personality/EO.jpg',
+  EA: '/images/personality/EA.jpg',
+  EC: '/images/personality/EC.jpg',
+  EN: '/images/personality/EN.jpg',
+  OC: '/images/personality/OC.jpg',
+  OA: '/images/personality/OA.jpg',
+  CA: '/images/personality/CA.jpg',
+  NA: '/images/personality/NA.jpg'
 };
 
 // 后台学术字段 -> 对用户展示的网感维度名
@@ -112,7 +112,7 @@ Page({
       return { ...d, value, barStyle: `width: ${value}%` };
     });
     const matchPercent = Math.max(0, Math.min(100, Number(result.matchPercent) || 0));
-    // 本地按 typeCode 映射猫咪背景图（WebP），后台若配了 coverUrl 则优先
+    // 本地按 typeCode 映射猫咪背景图（JPG），后台若配了 coverUrl 则优先
     const cover = TYPE_COVERS[result.typeCode]
       || resolveImageUrl(result.coverUrl || result.cover || '');
     const recommended = toArray(result.recommendArticles).map((a) => {
