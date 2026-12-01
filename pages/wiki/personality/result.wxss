@@ -187,12 +187,12 @@
   perspective-origin: 50% 50%;
 }
 
-/* 外层只做入场/漂浮倾斜；翻面交给内层 flipper，两者互不覆盖 transform */
+/* 外层只做入场/漂浮倾斜；翻面交给内层 flipper
+   （两段 2D 动画 + 中点换面，不依赖 backface-visibility，真机不会出现镜像文字） */
 .pcard3d {
   position: relative;
   width: 100%;
   height: 960rpx;
-  transform-style: preserve-3d;
   transform-origin: 50% 50%;
   transform: rotateX(-14deg) rotateY(14deg) translateZ(-120rpx) scale(0.9);
   opacity: 0;
@@ -208,13 +208,17 @@
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
   transform-origin: 50% 50%;
-  transition: transform 0.72s cubic-bezier(0.2, 0.78, 0.22, 1);
 }
 
-.pcard3d-flipper.flipped {
-  transform: rotateY(180deg);
+/* 翻出：当前面绕 Y 轴转到接近侧面并压扁；到中点由 JS 换面 */
+.pcard3d-flipper.flip-out {
+  animation: pcard3d-flip-out 0.34s cubic-bezier(0.42, 0, 0.72, 0.42) both;
+}
+
+/* 翻入：目标面从另一侧转回正面 */
+.pcard3d-flipper.flip-in {
+  animation: pcard3d-flip-in 0.38s cubic-bezier(0.18, 0.62, 0.3, 1) both;
 }
 
 .pcard3d-face {
@@ -227,8 +231,8 @@
   border-radius: 32rpx;
   overflow: hidden;
   border: 2rpx solid rgba(255, 255, 255, 0.5);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  /* 不用 backface-visibility：真机 WebView 不生效，会导致正面镜像叠到背面。
+     改由 wx:if 保证任一时刻只渲染一个面。 */
 }
 
 .pcard3d-front {
@@ -240,7 +244,6 @@
 }
 
 .pcard3d-verify {
-  transform: rotateY(180deg);
   background: linear-gradient(155deg, #0B2320 0%, #0C332D 48%, #071A19 100%);
   box-shadow:
     0 36rpx 72rpx rgba(6, 24, 20, 0.6),
@@ -692,6 +695,28 @@
   font-size: 22rpx;
   color: rgba(255, 255, 255, 0.62);
   letter-spacing: 2rpx;
+}
+
+@keyframes pcard3d-flip-out {
+  0% {
+    transform: rotateY(0deg) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(88deg) scaleX(0.06);
+    opacity: 0.3;
+  }
+}
+
+@keyframes pcard3d-flip-in {
+  0% {
+    transform: rotateY(-88deg) scaleX(0.06);
+    opacity: 0.3;
+  }
+  100% {
+    transform: rotateY(0deg) scaleX(1);
+    opacity: 1;
+  }
 }
 
 @keyframes pcard3d-in {

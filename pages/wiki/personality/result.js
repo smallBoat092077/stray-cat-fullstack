@@ -83,6 +83,11 @@ Page({
     accent: '#7B5EA7',
     cardVisible: false,
     cardFlipped: false,
+    // 真机 WebView 的 backface-visibility 不生效：任一时刻只渲染一个面，
+    // 用两段动画在中点换面，避免正面镜像叠到背面。
+    cardFace: 'front',
+    flipPhase: '',
+    flipping: false,
     verifyNo: '',
     verifyDate: ''
   },
@@ -144,16 +149,42 @@ Page({
     });
   },
 
+  clearFlipTimers() {
+    if (this._flipOutTimer) { clearTimeout(this._flipOutTimer); this._flipOutTimer = null; }
+    if (this._flipInTimer) { clearTimeout(this._flipInTimer); this._flipInTimer = null; }
+  },
+
+  resetCardState() {
+    this.clearFlipTimers();
+    return {
+      cardFlipped: false,
+      cardFace: 'front',
+      flipPhase: '',
+      flipping: false
+    };
+  },
+
   openCard() {
-    this.setData({ cardVisible: true, cardFlipped: false });
+    this.setData({ cardVisible: true, ...this.resetCardState() });
   },
 
   closeCard() {
-    this.setData({ cardVisible: false, cardFlipped: false });
+    this.setData({ cardVisible: false, ...this.resetCardState() });
   },
 
+  // 不用 rotateY(180deg)+backface 隐藏：真机上正面会被镜像绘制并叠在背面。
+  // 改为当前面转出 88° → 中点只渲染目标面 → 目标面转入 0°，文字始终正向。
   flipCard() {
-    this.setData({ cardFlipped: !this.data.cardFlipped });
+    if (this.data.flipping) return;
+    const toVerify = !this.data.cardFlipped;
+    this.clearFlipTimers();
+    this.setData({ flipping: true, cardFlipped: toVerify, flipPhase: 'out' });
+    this._flipOutTimer = setTimeout(() => {
+      this.setData({ cardFace: toVerify ? 'verify' : 'front', flipPhase: 'in' });
+      this._flipInTimer = setTimeout(() => {
+        this.setData({ flipping: false, flipPhase: '' });
+      }, 380);
+    }, 340);
   },
 
   noop() {},

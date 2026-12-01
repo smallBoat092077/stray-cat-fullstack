@@ -79,10 +79,10 @@
   >
     <view class="pcard3d-stage">
       <view class="pcard3d" catchtap="flipCard">
-        <view class="pcard3d-flipper {{cardFlipped ? 'flipped' : ''}}">
+        <view class="pcard3d-flipper {{flipPhase === 'out' ? 'flip-out' : ''}} {{flipPhase === 'in' ? 'flip-in' : ''}}">
 
-          <!-- 正面：猫咪图人格卡 -->
-          <view class="pcard3d-face pcard3d-front">
+          <!-- 正面：猫咪图人格卡（任一时刻只渲染一个面，杜绝真机镜像透出） -->
+          <view class="pcard3d-face pcard3d-front" wx:if="{{cardFace === 'front'}}">
             <view class="pcard3d-cardback"></view>
             <view class="pcard3d-shine"></view>
             <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" />
@@ -115,7 +115,7 @@
           </view>
 
           <!-- 背面：身份核验特效 -->
-          <view class="pcard3d-face pcard3d-verify">
+          <view class="pcard3d-face pcard3d-verify" wx:if="{{cardFace === 'verify'}}">
             <view class="vf-grid"></view>
             <view class="vf-scanline"></view>
             <view class="vf-corner vf-tl"></view>
