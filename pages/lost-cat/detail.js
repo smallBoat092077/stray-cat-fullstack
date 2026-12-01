@@ -18,7 +18,15 @@ function normImages(images) {
   return arr.map((p) => resolveImageUrl(p)).filter(Boolean);
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '寻猫启事 · 帮忙转发，让毛孩子早点回家',
+    path: '/pages/lost-cat/detail',
+    query: share.idQuery
+  }),
+
   data: {
     post: null,
     loading: true,

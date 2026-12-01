@@ -5,7 +5,15 @@ const { prefetchTemplates, requestSubscribe, SUBSCRIBE_KEYS } = require('../../u
 const { getCurrentLocation, describeError } = require('../../utils/location');
 const photoTopic = require('../../utils/photoTopic');
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 一起来喂猫',
+    path: '/pages/feeding/detail',
+    query: share.idQuery
+  }),
+
   data: {
     task: null,
     images: [],

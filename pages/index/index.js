@@ -27,7 +27,14 @@ function distanceMeters(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 看看身边的流浪猫',
+    path: '/pages/index/index'
+  }),
+
   data: {
     // 上海人民广场：仅作定位成功前的占位，失败时必须让用户看见提示，不能假装已定位
     latitude: 31.230416,

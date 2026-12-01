@@ -34,7 +34,14 @@ function decorate(post) {
   };
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '寻猫广场 · 一起帮毛孩子回家',
+    path: '/pages/lost-cat/list'
+  }),
+
   data: {
     filters: [
       { key: '', label: '全部' },

@@ -5,7 +5,14 @@ function formatTime(v) {
   return String(v).replace('T', ' ').slice(0, 16);
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 最新公告',
+    path: '/pages/home/notice-list'
+  }),
+
   data: {
     list: [],
     loading: false,

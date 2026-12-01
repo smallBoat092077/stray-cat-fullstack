@@ -13,7 +13,14 @@ const FALLBACK = {
   copyright: '猫遇猫舍 · 用心善待每一只小猫\n© 2026 CatMeet Cattery'
 };
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 关于我们',
+    path: '/pages/about/index'
+  }),
+
   data: {
     about: FALLBACK,
     mottoLines: FALLBACK.mottoMain.split('\n'),

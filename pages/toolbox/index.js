@@ -1,6 +1,13 @@
 const care = require('../../utils/care.js');
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫咪工具箱 · 养猫好帮手',
+    path: '/pages/toolbox/index'
+  }),
+
   data: {
     cat: null,
     cats: [],

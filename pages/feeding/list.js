@@ -2,7 +2,14 @@ const { feedingApi } = require('../../utils/api');
 const { TASK_TYPE_MAP, TASK_STATUS_MAP } = require('../../utils/constants');
 const { volunteerLine, prettyTime } = require('../../utils/format');
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 附近的投喂任务',
+    path: '/pages/feeding/list'
+  }),
+
   data: {
     taskList: [],
     currentStatus: '',

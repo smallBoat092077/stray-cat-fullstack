@@ -38,7 +38,15 @@ function decorate(post) {
   };
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '爱猫搬家 · 来看看这只猫',
+    path: '/pages/transfer/detail',
+    query: share.idQuery
+  }),
+
   data: {
     id: null,
     post: null,

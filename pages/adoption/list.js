@@ -5,7 +5,14 @@ const { ADOPTION_STATUS_MAP, CO_ADOPTION_STATUS_MAP } = require('../../utils/con
 // 这几种状态下申请还活着，可以继续邀请共同领养人
 const INVITABLE_STATUS = [0, 1, 2, 4];
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 给猫咪一个家',
+    path: '/pages/adoption/list'
+  }),
+
   data: {
     adoptionList: [],
     pendingInvites: [],

@@ -48,7 +48,14 @@ function decorate(post) {
   };
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '爱猫搬家 · 遇见想带回家的猫',
+    path: '/pages/transfer/list'
+  }),
+
   data: {
     breeds: BREEDS,
     breedIndex: 0,

@@ -3,7 +3,14 @@ const { LIFE_STATUS_MAP, GENDER_MAP } = require('../../utils/constants.js');
 
 const SEARCH_DEBOUNCE_MS = 350;
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫遇猫舍 · 附近的流浪猫档案',
+    path: '/pages/cat/list'
+  }),
+
   data: {
     catList: [],
     displayList: [],

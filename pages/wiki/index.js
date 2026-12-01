@@ -27,7 +27,14 @@ function decorateArticle(a) {
   };
 }
 
+const share = require('../../utils/share');
+
 Page({
+  onShareAppMessage: share.appMessage({
+    title: '猫咪百科 · 科学养猫小知识',
+    path: '/pages/wiki/index'
+  }),
+
   data: {
     categories: [],
     activeCategory: '',
