@@ -6,7 +6,7 @@ const share = require('../../utils/share');
 
 Page({
   onShareAppMessage: share.appMessage({
-    title: '猫遇猫舍 · 附近的投喂任务',
+    title: '猫遇猫舍 · 猫咪投喂任务，一起喂流浪猫',
     path: '/pages/feeding/list'
   }),
 

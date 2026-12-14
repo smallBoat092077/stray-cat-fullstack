@@ -1,9 +1,41 @@
 {
-  "desc": "关于本文件的更多信息，请参考文档",
+  "desc": "只允许微信索引公开内容页（游客可看），登录页、个人中心、发布页、后台页不参与索引；规则自上而下匹配，先命中先生效",
   "rules": [
-    {
-      "action": "allow",
-      "page": "*"
-    }
+    { "action": "disallow", "page": "pages/profile/index" },
+    { "action": "disallow", "page": "pages/home-feeding/publish" },
+    { "action": "disallow", "page": "pages/home-feeding/permission" },
+    { "action": "disallow", "page": "pages/home-feeding/detail" },
+    { "action": "disallow", "page": "pages/home-feeding/review" },
+    { "action": "disallow", "page": "pages/home-feeding/admin" },
+    { "action": "disallow", "page": "pages/home-feeding/admin-review" },
+    { "action": "disallow", "page": "pages/home-feeding/permission-review" },
+    { "action": "disallow", "page": "pages/cat/report" },
+    { "action": "disallow", "page": "pages/lost-cat/create" },
+    { "action": "disallow", "page": "pages/lost-cat/mine" },
+    { "action": "disallow", "page": "pages/lost-cat/clue-create" },
+    { "action": "disallow", "page": "pages/transfer/publish" },
+    { "action": "disallow", "page": "pages/transfer/apply" },
+    { "action": "disallow", "page": "pages/transfer/mine" },
+    { "action": "disallow", "page": "pages/transfer/my-apply" },
+    { "action": "disallow", "page": "pages/adoption/apply" },
+    { "action": "disallow", "page": "pages/login/index" },
+    { "action": "disallow", "page": "pages/login/forgot-password" },
+    { "action": "disallow", "page": "pages/account/security" },
+    { "action": "disallow", "page": "pages/account/change-password" },
+    { "action": "disallow", "page": "pages/account/bind-email" },
+    { "action": "disallow", "page": "pages/account/reset-by-code" },
+    { "action": "disallow", "page": "pages/message/index" },
+    { "action": "disallow", "page": "pages/admin/review" },
+    { "action": "disallow", "page": "pages/admin/feedback" },
+    { "action": "disallow", "page": "pages/tip/create" },
+    { "action": "disallow", "page": "pages/recharge/index" },
+    { "action": "disallow", "page": "pages/recharge/history" },
+    { "action": "disallow", "page": "pages/feedback/index" },
+    { "action": "disallow", "page": "pages/volunteer/apply" },
+    { "action": "disallow", "page": "pages/wiki/my-quiz" },
+    { "action": "disallow", "page": "pages/toolbox/records" },
+    { "action": "disallow", "page": "pages/toolbox/record-edit" },
+    { "action": "disallow", "page": "pages/toolbox/cat-manage" },
+    { "action": "allow", "page": "*" }
   ]
 }

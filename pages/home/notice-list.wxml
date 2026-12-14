@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}">
   <text class="section-title">系统通告</text>
 
   <view class="notice-item card" wx:for="{{list}}" wx:key="id"

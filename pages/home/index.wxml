@@ -55,7 +55,7 @@
     <view class="func-card" bindtap="onRecognize">
       <view class="func-icon func-icon-gold">◈</view>
       <text class="func-title">识别流浪猫</text>
-      <text class="func-desc">花纹对比 · 内测中</text>
+      <text class="func-desc">拍照识猫 · 比对花纹</text>
     </view>
     <view wx:if="{{modules.lostCat}}" class="func-card" bindtap="onFindCat">
       <view class="func-icon func-icon-mint">⌕</view>
@@ -80,6 +80,37 @@
       <text class="func-title">猫咪工具箱</text>
       <text class="func-desc">记录·健康·娱乐</text>
     </view>
+  </view>
+
+  <!-- ② 上门喂养入口：人不在家时由持证志愿者上门照顾猫咪 -->
+  <view wx:if="{{modules.homeFeeding}}" class="community-entry home-feeding-entry" bindtap="onHomeFeeding" hover-class="community-entry-hover">
+    <view class="community-entry-icon home-feeding-entry-icon">🏠</view>
+    <view class="community-entry-body">
+      <view class="community-entry-title">上门喂养</view>
+      <view class="community-entry-desc">出差旅行 · 志愿者上门照顾猫咪</view>
+    </view>
+    <view class="home-feeding-entry-tag">新</view>
+    <view class="community-entry-arrow">›</view>
+  </view>
+
+  <!-- ②' 猫友互助入口：公益信息说明页 -->
+  <view class="community-entry" bindtap="goCommunity" hover-class="community-entry-hover">
+    <view class="community-entry-icon">🐾</view>
+    <view class="community-entry-body">
+      <view class="community-entry-title">猫友互助</view>
+      <view class="community-entry-desc">领养对接 · 养猫答疑 · 救助交流</view>
+    </view>
+    <view class="community-entry-arrow">›</view>
+  </view>
+
+  <!-- ②'' C 路线「外观品种推测」独立入口：与 1.4.3 花纹比对并列，游客可用 -->
+  <view class="community-entry breed-entry" bindtap="onBreed" hover-class="community-entry-hover">
+    <view class="community-entry-icon breed-entry-icon">🐈</view>
+    <view class="community-entry-body">
+      <view class="community-entry-title">猜猜猫咪品种</view>
+      <view class="community-entry-desc">外观品种推测 · 趣味识别 · 认不出会直说</view>
+    </view>
+    <view class="community-entry-arrow">›</view>
   </view>
 
   <!-- ③ 志愿者三榜 -->

@@ -1,4 +1,5 @@
 const { transferApi, resolveImageUrl } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
 const distance = require('../../utils/distance');
 const locationUtils = require('../../utils/location');
 
@@ -41,6 +42,11 @@ function decorate(post) {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '猫咪转让信息',
+      query: share.idQuery,
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '爱猫搬家 · 来看看这只猫',
     path: '/pages/transfer/detail',
@@ -48,6 +54,7 @@ Page({
   }),
 
   data: {
+    singlePage: false,
     id: null,
     post: null,
     loading: true,
@@ -58,6 +65,7 @@ Page({
   },
 
   onLoad(options) {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.setData({ id: options.id });
     this.loadDetail();
   },

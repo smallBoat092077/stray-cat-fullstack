@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "我的养猫人格",
+  "navigationBarTitleText": "养猫人格卡",
   "usingComponents": {
     "brand-nav": "/components/brand-nav/index"
   },

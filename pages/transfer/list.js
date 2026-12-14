@@ -1,4 +1,5 @@
 const { transferApi, resolveImageUrl } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
 
 const BREEDS = ['', '橘猫', '英短', '布偶', '狸花', '中华田园', '渐层', '暹罗'];
 
@@ -51,12 +52,17 @@ function decorate(post) {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '爱猫搬家 · 给猫找个家',
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '爱猫搬家 · 遇见想带回家的猫',
     path: '/pages/transfer/list'
   }),
 
   data: {
+    singlePage: false,
     breeds: BREEDS,
     breedIndex: 0,
     breed: '',
@@ -72,6 +78,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.loadList(1);
   },
 

@@ -1,4 +1,5 @@
 const { lostCatApi, resolveImageUrl } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
 
 const STATUS_MAP = {
   0: { text: '寻找中', cls: 'warning' },
@@ -37,12 +38,17 @@ function decorate(post) {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '寻猫广场 · 帮忙让毛孩子回家',
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '寻猫广场 · 一起帮毛孩子回家',
     path: '/pages/lost-cat/list'
   }),
 
   data: {
+    singlePage: false,
     filters: [
       { key: '', label: '全部' },
       { key: '0', label: '寻找中' },
@@ -62,6 +68,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.loadList(1);
   },
 

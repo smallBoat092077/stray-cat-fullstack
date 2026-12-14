@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}">
 
   <!-- 榜单类型分段切换 -->
   <view class="filter-bar board-types">
@@ -62,7 +62,7 @@
       <text class="rank-count-label">名</text>
     </view>
   </view>
-  <view class="login-hint card" wx:if="{{!mine && !loading}}" bindtap="goLogin">
+  <view class="login-hint card" wx:if="{{!singlePage && !mine && !loading}}" bindtap="goLogin">
     登录后查看你的名次 ›
   </view>
 
@@ -70,7 +70,7 @@
   <view class="empty card" wx:if="{{!loading && ranks.length === 0}}">
     <text class="empty-title">还没有喂猫人上榜</text>
     <text class="empty-desc">完成一次投喂打卡，就是这份榜单的第一位</text>
-    <button class="btn-primary empty-btn" bindtap="goFeeding">去投喂</button>
+    <button class="btn-primary empty-btn" bindtap="goFeeding" wx:if="{{!singlePage}}">去投喂</button>
   </view>
 
   <view class="loadmore" wx:if="{{loading}}">加载中...</view>

@@ -96,6 +96,12 @@
   margin-top: 24rpx;
 }
 
+/* 开局前「看视频先记一遍」入口：仅第二/三关、未翻牌时展示 */
+.preview-btn {
+  width: 100%;
+  margin-bottom: 20rpx;
+}
+
 .tip-box {
   margin-top: 20rpx;
   padding: 18rpx 20rpx;
@@ -113,3 +119,6 @@
   border-style: solid;
   border-color: var(--gold-mist);
 }
+
+/* 朋友圈单页模式：底部留白避开微信固定操作栏 */
+.sp-page { padding-bottom: 180rpx; }

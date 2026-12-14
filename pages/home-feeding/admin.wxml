@@ -1,0 +1,35 @@
+<brand-nav back="{{true}}" />
+<view class="page">
+  <view class="hint">猫主已同意的接单申请，审核通过后接单志愿者才能看到联系方式。</view>
+
+  <view class="entry" bindtap="onOpenPermissionReview">
+    <text class="entry-text">接单权限申请审核</text>
+    <text class="entry-arrow">></text>
+  </view>
+
+  <view class="entry" bindtap="onOpenReviewAudit">
+    <text class="entry-text">服务评价审核</text>
+    <text class="entry-arrow">></text>
+  </view>
+
+  <view class="list" wx:if="{{list.length > 0}}">
+    <view class="card item" wx:for="{{list}}" wx:key="id">
+      <view class="item-head">
+        <image class="avatar" src="{{item.volunteerAvatar || '/images/default-avatar.png'}}" />
+        <view class="info">
+          <text class="name">{{item.volunteerNickname || '志愿者'}}</text>
+          <text class="stat">上门 {{item.volunteerDoneCount}} 次 · 信用 {{item.volunteerCreditScore || 100}} · {{item.ratingText}}</text>
+        </view>
+      </view>
+      <view class="order-line">订单 #{{item.orderId}}</view>
+      <view class="msg" wx:if="{{item.message}}">“{{item.message}}”</view>
+      <view class="actions">
+        <view class="btn-reject" data-id="{{item.id}}" bindtap="onReject">驳回</view>
+        <view class="btn-approve" data-id="{{item.id}}" data-order="{{item.orderId}}" bindtap="onApprove">通过</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{loaded && list.length === 0}}">暂无待审核申请</view>
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+</view>

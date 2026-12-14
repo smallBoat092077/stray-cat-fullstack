@@ -1,0 +1,52 @@
+<brand-nav back="{{true}}" />
+<view class="container recognize-page">
+
+  <view class="rz-hero">
+    <view class="rz-hero-kicker">CAT IDENTITY</view>
+    <view class="rz-hero-title">拍一张，认认它</view>
+    <view class="rz-hero-sub">用花纹比对已登记的猫咪档案 · 游客也能用</view>
+  </view>
+
+  <block wx:if="{{phase === 'idle' || phase === 'error'}}">
+    <view class="card rz-upload" bindtap="onChooseImage">
+      <image wx:if="{{imagePath}}" class="rz-preview" src="{{imagePath}}" mode="aspectFill" />
+      <view wx:else class="rz-plus">＋</view>
+      <text class="rz-upload-title">{{phase === 'error' ? '重新拍照 / 选图' : '拍照 / 选图'}}</text>
+      <text class="rz-upload-sub">{{phase === 'error' ? errorMsg : '选择一张清晰、完整的猫咪照片'}}</text>
+    </view>
+    <view class="rz-tip">建议：光线充足、正面全身、不要逆光或遮挡</view>
+  </block>
+
+  <view wx:if="{{phase === 'loading'}}" class="card rz-loading">
+    <view class="rz-spinner"></view>
+    <text class="rz-loading-text">正在比对花纹…</text>
+    <text class="rz-loading-sub">照片只在本次识别中使用，不会保存</text>
+  </view>
+
+  <block wx:if="{{phase === 'result'}}">
+    <view class="card rz-result">
+      <view class="rz-result-head">
+        <text class="rz-result-title">{{resultTitle}}</text>
+        <text class="tag {{confidenceClass}}">{{confidenceText}}</text>
+      </view>
+      <view class="rz-result-desc">{{resultDesc}}</view>
+
+      <view wx:if="{{topMatch}}" class="rz-cat" bindtap="onCatTap" data-id="{{topMatch.catId}}">
+        <image class="rz-cat-cover" src="{{topMatch.coverImage}}" mode="aspectFill" />
+        <view class="rz-cat-info">
+          <view class="rz-cat-name">{{topMatch.catName}}</view>
+          <view class="rz-cat-meta">{{topMatch.color}} · 相似度 {{topMatch.similarityText}}</view>
+          <view class="rz-cat-link">查看猫咪档案 ›</view>
+        </view>
+      </view>
+
+      <button wx:if="{{!topMatch}}" class="btn-outline rz-wiki" bindtap="goWiki">去看看猫咪百科 ›</button>
+      <button class="btn-outline rz-again" bindtap="onChooseImage">再拍一张</button>
+    </view>
+  </block>
+
+  <view class="rz-disclaimer">
+    <text class="rz-disclaimer-title">温馨提示</text>
+    AI 识别仅供参考，流浪猫多为混血，不作为领养或救助决策依据；照片不会保存、不生成历史记录。
+  </view>
+</view>

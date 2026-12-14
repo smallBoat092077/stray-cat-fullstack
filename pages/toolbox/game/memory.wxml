@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container game-page">
+<brand-nav back="{{true}}" wx:if="{{!singlePage}}" />
+<view class="container game-page {{singlePage ? 'sp-page' : ''}}">
 
   <view class="between">
     <view class="muted">翻开两张相同的图案即可配对</view>
@@ -11,6 +11,8 @@
           class="level-btn {{levelIdx === index ? 'active' : ''}}"
           data-level="{{index}}" bindtap="switchLevel">{{item}}</view>
   </view>
+
+  <button wx:if="{{previewAvailable}}" class="btn-outline preview-btn" bindtap="previewWithAd">看视频 · 先记一遍牌（3秒）</button>
 
   <view class="game-grid"
         style="grid-template-columns: repeat({{cols}}, 1fr); gap: {{gap}}rpx;">
@@ -28,5 +30,5 @@
 
   <button class="btn-outline restart-btn" bindtap="onRestart">重新开始本关</button>
   <view class="tip-box">{{msg}}</view>
-  <view class="tip-box subtle">纯前端小游戏，无积分、无排行榜、无分享诱导。三关难度递进：热身 12 张、进阶 24 张、魔鬼 48 张；通关后可自愿看广告解锁隐藏大师关或获得记忆加成，不看广告完全不影响游戏。</view>
+  <view class="tip-box subtle">纯前端小游戏，无积分、无排行榜。通关后可在右上角 ··· 自愿分享成绩，无奖励、无强制。三关难度递进：热身 12 张、进阶 24 张、魔鬼 48 张；进阶/魔鬼关开局前可自愿看视频让牌面先亮 3 秒帮助记忆，通关后可自愿看广告解锁隐藏大师关或获得记忆加成，不看广告完全不影响游戏。</view>
 </view>

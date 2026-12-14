@@ -2,6 +2,11 @@
   padding-bottom: 60rpx;
 }
 
+/* 朋友圈单页模式：微信渲染固定顶栏与底部操作栏，正文不与它们重叠 */
+.article-page.sp-article {
+  padding-bottom: 180rpx;
+}
+
 .article-title {
   font-family: 'Songti SC', 'STSong', 'SimSun', serif;
   font-size: 40rpx;

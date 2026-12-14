@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}">
   <view class="loading" wx:if="{{loading}}">加载中...</view>
   <view class="empty" wx:elif="{{notFound}}">
     <text class="empty-icon">🐾</text>
@@ -35,8 +35,8 @@
         <text class="loc-region" wx:if="{{post.regionText}}">{{post.regionText}}</text>
         <text class="loc-address" wx:if="{{post.addressDesc}}">{{post.addressDesc}}</text>
         <view class="loc-actions" wx:if="{{post.hasLocation}}">
-          <button class="loc-btn loc-btn-primary" bindtap="onNavigate">导航到这里</button>
-          <button class="loc-btn loc-btn-copy" bindtap="onCopyAddress">复制地址</button>
+          <button class="loc-btn loc-btn-primary" bindtap="onNavigate" wx:if="{{!singlePage}}">导航到这里</button>
+          <button class="loc-btn loc-btn-copy" bindtap="onCopyAddress" wx:if="{{!singlePage}}">复制地址</button>
         </view>
       </view>
       <view class="detail-row" wx:if="{{!post.hasRegion && !post.hasLocation}}">
@@ -53,9 +53,9 @@
     <view class="card clue-card">
       <text class="section-title">提供线索</text>
       <text class="form-hint">为保护双方隐私，请通过线索与系统通知沟通。</text>
-      <button class="btn-primary clue-btn" bindtap="onProvideClue">我见过这只猫</button>
+      <button class="btn-primary clue-btn" bindtap="onProvideClue" wx:if="{{!singlePage}}">我见过这只猫</button>
     </view>
 
-    <button class="btn-outline plaza-back" bindtap="goPlaza">返回寻猫广场</button>
+    <button class="btn-outline plaza-back" bindtap="goPlaza" wx:if="{{!singlePage}}">返回寻猫广场</button>
   </view>
 </view>

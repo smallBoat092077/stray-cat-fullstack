@@ -1,0 +1,66 @@
+<brand-nav back="{{true}}" />
+
+<view class="container" wx:if="{{order}}">
+  <!-- 评价对象 -->
+  <view class="card vol-card">
+    <image class="avatar" src="{{volunteerAvatar}}" mode="aspectFill" />
+    <view class="vol-info">
+      <text class="vol-name">{{order.volunteerNickname || '接单志愿者'}}</text>
+      <text class="vol-meta">本次服务 · {{order.catName}}</text>
+    </view>
+  </view>
+
+  <view class="notice" wx:if="{{deadlineText}}">
+    服务已完成，请在 {{deadlineText}} 前评价。提交后不可修改。
+  </view>
+
+  <!-- 星级 -->
+  <view class="card">
+    <view class="sec-title">整体评分<text class="required">*</text></view>
+    <view class="stars">
+      <text class="star {{rating >= 1 ? 'on' : ''}}" data-v="1" bindtap="onStar">★</text>
+      <text class="star {{rating >= 2 ? 'on' : ''}}" data-v="2" bindtap="onStar">★</text>
+      <text class="star {{rating >= 3 ? 'on' : ''}}" data-v="3" bindtap="onStar">★</text>
+      <text class="star {{rating >= 4 ? 'on' : ''}}" data-v="4" bindtap="onStar">★</text>
+      <text class="star {{rating >= 5 ? 'on' : ''}}" data-v="5" bindtap="onStar">★</text>
+    </view>
+    <view class="rating-text">{{ratingText || '点击星星打分'}}</view>
+  </view>
+
+  <!-- 标签 -->
+  <view class="card">
+    <view class="sec-title">服务印象<text class="sec-sub">可多选，最多 5 个</text></view>
+    <view class="chips">
+      <view
+        class="chip {{item.on ? 'on' : ''}}"
+        wx:for="{{tags}}"
+        wx:key="name"
+        data-idx="{{index}}"
+        bindtap="onTag"
+      >{{item.name}}</view>
+    </view>
+    <view class="hint">负向感受请写在下方文字里，我们不做差评标签。</view>
+  </view>
+
+  <!-- 文字 -->
+  <view class="card">
+    <view class="sec-title">说点什么<text class="sec-sub">选填</text></view>
+    <textarea
+      class="area"
+      value="{{content}}"
+      maxlength="200"
+      placeholder="猫咪这几天的状态、上门是否准时、有没有需要提醒其他猫主的地方…"
+      bindinput="onContentInput"
+    />
+    <view class="counter">{{contentLength}}/200</view>
+    <view class="hint">提交后需平台审核，通过后才展示在志愿者的服务记录里，不会显示你的昵称和地址。</view>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">加载中…</view>
+
+<view class="bottom" wx:if="{{order}}">
+  <button class="btn-primary" disabled="{{!canSubmit}}" bindtap="onSubmit">
+    {{submitting ? '提交中…' : '提交评价'}}
+  </button>
+</view>

@@ -139,3 +139,6 @@
   width: 100%;
   margin-top: 8rpx;
 }
+
+/* 朋友圈单页模式：底部留白避开微信固定操作栏 */
+.sp-page { padding-bottom: 180rpx; }

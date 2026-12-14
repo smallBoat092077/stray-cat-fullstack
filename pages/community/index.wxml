@@ -1,0 +1,78 @@
+<brand-nav back="{{true}}" />
+<view class="container community-page">
+
+  <!-- 顶部价值说明：纯陈述句，无引导性措辞 -->
+  <view class="cm-hero card">
+    <view class="cm-hero-icon">🐾</view>
+    <view class="cm-hero-title">猫友互助</view>
+    <view class="cm-hero-sub">一起照顾身边的它</view>
+    <view class="cm-hero-desc">这里汇集领养对接、流浪猫求助响应、养猫问题答疑与救助经验交流。愿每一份善意都有回音。</view>
+  </view>
+
+  <!-- 互助方式：全部指向已上线的站内功能，不新增 UGC -->
+  <view class="cm-section-title">能帮你做什么</view>
+  <view class="cm-list">
+    <view class="cm-item card" bindtap="goAdoption" hover-class="cm-item-hover">
+      <view class="cm-item-icon cm-icon-mint">⌂</view>
+      <view class="cm-item-body">
+        <view class="cm-item-title">领养对接</view>
+        <view class="cm-item-desc">查看待领养猫咪，给它们一个家</view>
+      </view>
+      <text class="cm-item-arrow">›</text>
+    </view>
+    <view class="cm-item card" bindtap="goFeeding" hover-class="cm-item-hover">
+      <view class="cm-item-icon cm-icon-gold">✚</view>
+      <view class="cm-item-body">
+        <view class="cm-item-title">流浪猫求助</view>
+        <view class="cm-item-desc">发现需要帮助的猫咪，查看投喂与求助信息</view>
+      </view>
+      <text class="cm-item-arrow">›</text>
+    </view>
+    <view class="cm-item card" bindtap="goWiki" hover-class="cm-item-hover">
+      <view class="cm-item-icon cm-icon-primary">卷</view>
+      <view class="cm-item-body">
+        <view class="cm-item-title">养猫答疑</view>
+        <view class="cm-item-desc">科学养猫不踩坑，百科里找答案</view>
+      </view>
+      <text class="cm-item-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 资料区：仅静态展示，不放 PDF 下载 / 网盘 / 站外链接 -->
+  <view class="cm-section-title">整理的两份资料</view>
+  <view class="cm-docs card">
+    <view class="cm-doc-row">
+      <text class="cm-doc-name">《新手养猫避坑清单》</text>
+      <text class="cm-doc-for">刚接猫回家 · 照着核对</text>
+    </view>
+    <view class="cm-doc-row">
+      <text class="cm-doc-name">《流浪猫救助流程》</text>
+      <text class="cm-doc-for">想帮流浪猫 · 科学救助</text>
+    </view>
+    <view class="cm-doc-tip">需要资料可通过下方方式联系管理员获取</view>
+  </view>
+
+  <!-- 联系方式：唯一的站外承接出口，用户主动发起 -->
+  <view class="cm-section-title">联系我们</view>
+  <view class="cm-contact card">
+    <view class="cm-contact-row" bindtap="callAdmin" hover-class="cm-item-hover" wx:if="{{phone}}">
+      <view class="cm-c-icon">📞</view>
+      <view class="cm-c-body">
+        <view class="cm-c-label">管理员电话</view>
+        <view class="cm-c-value">{{phone}}</view>
+      </view>
+      <view class="cm-c-action">点击拨打</view>
+    </view>
+    <view class="cm-contact-row" bindtap="copyEmail" hover-class="cm-item-hover" wx:if="{{email}}">
+      <view class="cm-c-icon">✉️</view>
+      <view class="cm-c-body">
+        <view class="cm-c-label">联系邮箱</view>
+        <view class="cm-c-value">{{email}}</view>
+      </view>
+      <view class="cm-c-action">点击复制</view>
+    </view>
+    <view class="cm-contact-tip">{{contactTip}}</view>
+  </view>
+
+  <view class="cm-privacy">联系方式仅用于互助沟通，不会用于其他用途。</view>
+</view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "接单权限申请",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index"
+  },
+  "enablePullDownRefresh": true
+}

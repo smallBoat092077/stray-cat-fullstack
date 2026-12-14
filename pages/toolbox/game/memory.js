@@ -1,11 +1,14 @@
-// 图案池：24 个不重复图案（第三关 24 对需要全部用上）
+// 图案池：30 个不重复图案（第三关 24 对 + 隐藏大师关 30 对需要全部用上）
 const ads = require('../../../utils/ads');
+const share = require('../../../utils/share');
+const singlePage = require('../../../utils/single-page');
 
 const PATTERN_POOL = [
   '猫', '鱼', '爪', '铃', '尾', '碗',
   '喵', '肉', '球', '奶', '窝', '罐',
   '线', '毯', '蝶', '雪', '月', '星',
-  '茶', '灯', '伞', '花', '叶', '云'
+  '茶', '灯', '伞', '花', '叶', '云',
+  '风', '竹', '石', '泉', '荷', '帆'
 ];
 
 // 三关配置：pairs 对数（张数=对数×2），cols 网格列数，cardH 卡片高度(rpx)，
@@ -36,6 +39,14 @@ function pickPatterns(pairs) {
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
+// 成绩分享标题：通关后带成绩，未通关回落通用文案。
+// 朋友圈标题限 24 字，share.timeline 会统一截断。
+function shareTitle(page, fallback) {
+  const r = page.data && page.data.clearResult;
+  if (!r) return fallback;
+  return `我用 ${r.steps} 步通关${r.levelName} · 猫遇猫舍`;
+}
+
 // 关卡条上可见的关卡名（大师关解锁后追加）
 function visibleLevelNames(masterUnlocked) {
   return LEVELS
@@ -61,16 +72,33 @@ Page({
     timeText: '00:00',
     msg: '',
     masterUnlocked: false,
-    levels: visibleLevelNames(false)
+    levels: visibleLevelNames(false),
+    singlePage: false,
+    // 第二/三关开局前的「看视频先记一遍」入口：仅广告可用、尚未翻牌时显示
+    previewAvailable: false,
+    // 通关成绩快照（仅内存，不落库；重开/切关时由 reset() 清空）
+    clearResult: null
   },
 
+  onShareAppMessage: share.appMessage({
+    title() { return shareTitle(this, '猫咪记忆翻牌 · 三关挑战'); },
+    path: '/pages/toolbox/game/memory'
+  }),
+
+  onShareTimeline: share.timeline({
+    title() { return shareTitle(this, '猫咪记忆翻牌 · 你能几步通关？'); },
+    cover: '/images/share-cover-square.png'
+  }),
+
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.started = false;
     this.timer = null;
     this.seconds = 0;
     // 广告增益开关：未配置广告位 ID 时为 false，全部广告入口静默隐藏
     this.adEnabled = ads.rewardedAvailable();
     this.previewBonus = false;
+    this.previewing = false;
     this.reset();
   },
 
@@ -110,6 +138,34 @@ Page({
     this.reset();
   },
 
+  // 第二/三关开局前的「看视频先记一遍」入口是否可用：
+  // 广告位可用 + 关卡为进阶/魔鬼 + 本关尚未开始翻牌（避免中途视频后洗掉进度）
+  canPreview() {
+    return !!this.adEnabled && !this.started && !this.previewing
+      && (this.data.levelIdx === 1 || this.data.levelIdx === 2);
+  },
+
+  // 开局前看一段激励视频（约 15 秒，时长由微信控制），看完后牌面亮 3 秒先记一遍再开始。
+  // 沿用游戏位广告（无参调用默认 GAME 广告位），与通关后的广告入口是同一广告位。
+  previewWithAd() {
+    if (this.previewing || !this.canPreview() || this.data.lock) return;
+    this.previewing = true;
+    ads.showRewardedVideo().then((done) => {
+      this.previewing = false;
+      if (!done) {
+        wx.showToast({ title: '视频未看完，未开启记忆预览', icon: 'none' });
+        return;
+      }
+      // 看完 → 重新洗牌并用现有 3 秒预览机制（reset() 内 previewBonus 分支）
+      this.previewBonus = true;
+      this.reset();
+    }).catch(() => {
+      // 兜底：广告异常也必须解除防连点，不卡住界面
+      this.previewing = false;
+      wx.showToast({ title: '广告暂不可用，直接开始', icon: 'none' });
+    });
+  },
+
   levelMsg(level) {
     return `${level.name}：${level.pairs} 对图案，翻错翻回更慢记。翻开两张相同的图案即可配对`;
   },
@@ -140,7 +196,9 @@ Page({
       steps: 0,
       matched: 0,
       timeText: '00:00',
-      msg: this.levelMsg(level)
+      msg: this.levelMsg(level),
+      clearResult: null,
+      previewAvailable: this.canPreview()
     });
 
     // 广告加成：进入关卡时全部图案先亮 3 秒帮助记忆（看完激励视频才有）
@@ -149,11 +207,11 @@ Page({
       const self = this;
       const seq = this.resetSeq; // 预览期间用户切关/重开会推进代次，旧定时器作废
       const revealed = deck.map((c) => Object.assign({}, c, { faceUp: true }));
-      this.setData({ cards: revealed, lock: true });
+      this.setData({ cards: revealed, lock: true, previewAvailable: false });
       setTimeout(() => {
         if (self.resetSeq !== seq) return;
         const hidden = self.data.cards.map((c) => Object.assign({}, c, { faceUp: false }));
-        self.setData({ cards: hidden, lock: false });
+        self.setData({ cards: hidden, lock: false, previewAvailable: self.canPreview() });
       }, 3000);
     }
   },
@@ -167,6 +225,7 @@ Page({
     if (!this.started) {
       this.started = true;
       this.startTimer();
+      this.setData({ previewAvailable: false }); // 开局后隐藏广告预览入口
     }
 
     const next = cards.slice();
@@ -208,6 +267,14 @@ Page({
 
   onLevelClear() {
     this.clearTimer();
+    // 成绩快照：分享标题从这里读取（内存态，不落库、不上传、不排名）
+    this.setData({
+      clearResult: {
+        levelName: this.data.levelName,
+        steps: this.data.steps,
+        timeText: this.data.timeText
+      }
+    });
     const levelIdx = this.data.levelIdx;
     const level = LEVELS[levelIdx];
     const summary = `用时 ${this.data.timeText}，共 ${this.data.steps} 步。`;
@@ -224,27 +291,9 @@ Page({
         cancelText: '留在本关',
         success: (res) => {
           if (!res.confirm) { this.reset(); return; }
-          if (this.adEnabled) {
-            wx.showModal({
-              title: '通关奖励',
-              content: '看一段短视频，进入下一关时图案会先亮 3 秒帮你记忆，要吗？',
-              confirmText: '看视频加成',
-              cancelText: '直接开始',
-              success: (r) => {
-                if (!r.confirm) { this.enterLevel(levelIdx + 1, nextLevel); return; }
-                ads.showRewardedVideo().then((done) => {
-                  if (done) {
-                    this.previewBonus = true;
-                  } else {
-                    wx.showToast({ title: '视频未看完，直接开始', icon: 'none' });
-                  }
-                  this.enterLevel(levelIdx + 1, nextLevel);
-                });
-              }
-            });
-          } else {
-            this.enterLevel(levelIdx + 1, nextLevel);
-          }
+          // 直接进下一关：记忆加成已改为进入第二/三关后开局前的常驻按钮，
+          // 不再这里二次弹窗询问，避免广告位不可用时卡在弹窗导致「点下一关没反应」。
+          this.enterLevel(levelIdx + 1, nextLevel);
         }
       });
     } else if (levelIdx === 2 && this.adEnabled && !this.data.masterUnlocked) {
@@ -264,6 +313,9 @@ Page({
               wx.showToast({ title: '视频未看完，下次再解锁吧', icon: 'none' });
               this.offerReplay(summary);
             }
+          }).catch(() => {
+            wx.showToast({ title: '广告暂不可用，下次再解锁吧', icon: 'none' });
+            this.offerReplay(summary);
           });
         }
       });

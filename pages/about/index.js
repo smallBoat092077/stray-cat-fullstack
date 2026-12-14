@@ -1,4 +1,13 @@
 const { aboutApi } = require('../../utils/api');
+const singlePage = require('../../utils/single-page');
+
+// 客服微信号：固定值，前端展示（不进 app_about 表，避免改数据库/后端）。
+// 如需更换，改这里并重传体验版即可。
+const CONTACT_WECHAT = 'ice_plmm';
+
+// 数据集署名（CC BY-SA 4.0 合规，A 路线：署名 + 相同方式共享）。
+// 外观品种推测所用数据集来自 Kaggle 开源社区，按许可要求在此署名。
+const DATASET_CREDIT = '外观品种推测功能所用的猫品种图片数据集 CatBreedsRefined v2 来自 Kaggle 开源社区（作者 doctrinek），依据 CC BY-SA 4.0 许可使用；基于该数据集训练的识别模型同样遵循此许可。感谢开源社区的共享。';
 
 // 后端配置异常时的兜底展示，保证页面永远有内容
 const FALLBACK = {
@@ -16,18 +25,26 @@ const FALLBACK = {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '猫遇猫舍 · 关于我们',
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '猫遇猫舍 · 关于我们',
     path: '/pages/about/index'
   }),
 
   data: {
+    singlePage: false,
+    wechat: CONTACT_WECHAT,
+    datasetCredit: DATASET_CREDIT,
     about: FALLBACK,
     mottoLines: FALLBACK.mottoMain.split('\n'),
     copyrightLines: FALLBACK.copyright.split('\n')
   },
 
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.loadAbout();
   },
 
@@ -61,6 +78,19 @@ Page({
       data: email,
       success: () => {
         wx.showToast({ title: '邮箱已复制', icon: 'success' });
+      }
+    });
+  },
+
+  copyWechat() {
+    const wechat = this.data.wechat;
+    if (!wechat) {
+      return;
+    }
+    wx.setClipboardData({
+      data: wechat,
+      success: () => {
+        wx.showToast({ title: '微信号已复制', icon: 'success' });
       }
     });
   }

@@ -1,3 +1,5 @@
+const ads = require('../../utils/ads');
+
 const QUALITIES = [
   { value: 40, label: '省空间 40%' },
   { value: 60, label: '均衡 60%' },
@@ -116,22 +118,43 @@ Page({
       wx.showToast({ title: '请先选择图片', icon: 'none' });
       return;
     }
-    wx.saveImageToPhotosAlbum({
-      filePath: path,
-      success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
-      fail: (err) => {
-        const msg = (err && err.errMsg) || '';
-        if (/auth deny|authorize/i.test(msg)) {
-          wx.showModal({
-            title: '需要相册权限',
-            content: '请在设置中允许保存到相册',
-            confirmText: '去设置',
-            success: (r) => { if (r.confirm) wx.openSetting(); }
-          });
-        } else {
-          wx.showToast({ title: '保存失败，请重试', icon: 'none' });
-        }
+    if (this.saving) return;
+    this.saving = true;
+
+    const doSave = () => {
+      wx.saveImageToPhotosAlbum({
+        filePath: path,
+        success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
+        fail: (err) => {
+          const msg = (err && err.errMsg) || '';
+          if (/auth deny|authorize/i.test(msg)) {
+            wx.showModal({
+              title: '需要相册权限',
+              content: '请在设置中允许保存到相册',
+              confirmText: '去设置',
+              success: (r) => { if (r.confirm) wx.openSetting(); }
+            });
+          } else {
+            wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+          }
+        },
+        complete: () => { this.saving = false; }
+      });
+    };
+
+    // 激励视频门槛：完整看完 30s 广告才保存到相册；中途退出或加载失败不保存。
+    // 广告组件本身不可用（未配置/运行期坏掉）时静默降级为直接保存，不阻塞主流程。
+    if (!ads.rewardedAvailable(ads.UTILITY_AD_UNIT_ID)) {
+      doSave();
+      return;
+    }
+    ads.showRewardedVideo(ads.UTILITY_AD_UNIT_ID).then((done) => {
+      if (!done) {
+        this.saving = false;
+        wx.showToast({ title: '需看完视频才能保存', icon: 'none' });
+        return;
       }
+      doSave();
     });
   },
 

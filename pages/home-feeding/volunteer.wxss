@@ -1,0 +1,178 @@
+.container {
+  padding: 24rpx;
+}
+
+.head-card {
+  text-align: center;
+  padding-top: 40rpx;
+}
+
+.avatar {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: #DCE7DC;
+  margin-bottom: 18rpx;
+}
+
+.name {
+  font-size: 32rpx;
+  color: var(--brand-deep);
+  margin-bottom: 10rpx;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 21rpx;
+  color: var(--brand-soft);
+  background: #EAF5EE;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  margin-bottom: 26rpx;
+}
+
+.stats {
+  display: flex;
+  border-top: 1rpx solid var(--gold-mist);
+  padding-top: 24rpx;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat.mid {
+  border-left: 1rpx solid var(--gold-mist);
+  border-right: 1rpx solid var(--gold-mist);
+}
+
+.num {
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 40rpx;
+  color: var(--brand);
+}
+
+.num.gold {
+  color: var(--gold-deep);
+}
+
+.label {
+  font-size: 21rpx;
+  color: var(--ink-mute);
+  margin-top: 6rpx;
+}
+
+.sec-title {
+  font-size: 28rpx;
+  color: var(--gold-deep);
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  margin-bottom: 10rpx;
+}
+
+.rv-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--gold-mist);
+}
+
+.rv-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.rv-user {
+  font-size: 25rpx;
+  color: var(--ink);
+}
+
+.rv-stars {
+  color: var(--gold);
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+}
+
+.rv-content {
+  font-size: 25rpx;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+.rv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.rv-tag {
+  font-size: 21rpx;
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: #F2F6EE;
+  color: var(--brand-soft);
+}
+
+.rv-time {
+  font-size: 21rpx;
+  color: var(--ink-mute);
+  margin-top: 12rpx;
+}
+
+.empty,
+.more {
+  padding: 60rpx 0 40rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--ink-mute);
+}
+
+.foot {
+  margin: 26rpx 0 40rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+.loading {
+  padding: 160rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+}
+
+/* ---------- 服务范围 ---------- */
+.kv {
+  display: flex;
+  align-items: flex-start;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid var(--gold-mist);
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.k {
+  width: 170rpx;
+  flex: none;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+}
+
+.v {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--ink);
+  word-break: break-all;
+}

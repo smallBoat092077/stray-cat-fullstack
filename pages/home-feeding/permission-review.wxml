@@ -1,0 +1,50 @@
+<brand-nav back="{{true}}" />
+
+<view class="page">
+  <view class="hint">首次申请者上门次数为 0、暂无评分属正常，重点是「应急处理」和「养猫经验」。拒绝原因会原样展示给申请人。</view>
+
+  <view class="list" wx:if="{{list.length > 0}}">
+    <view class="card item" wx:for="{{list}}" wx:key="id">
+      <view class="head">
+        <text class="name">{{item.applicantNickname || '用户#' + item.applicantId}}</text>
+        <text class="lv">Lv.{{item.volunteerLevel || 1}}</text>
+      </view>
+      <view class="meta">上门 {{item.doneCount || 0}} 次 · 信用 {{item.creditScore || 100}} · {{item.ratingText}}</view>
+      <view class="meta">提交于 {{item.timeText}}</view>
+
+      <view class="block">
+        <text class="block-label">可服务区域</text>
+        <text class="block-text">{{item.serviceRegions}}</text>
+      </view>
+      <view class="block">
+        <text class="block-label">可服务时段</text>
+        <text class="block-text">{{item.serviceTime}}</text>
+      </view>
+      <view class="block">
+        <text class="block-label">交通方式</text>
+        <text class="block-text">{{item.transport}}</text>
+      </view>
+      <view class="block">
+        <text class="block-label">养猫经验</text>
+        <text class="block-text">{{item.catExperience}}</text>
+      </view>
+      <view class="block">
+        <text class="block-label">上门经验</text>
+        <text class="block-text">{{item.visitExperience || '无（首次申请）'}}</text>
+      </view>
+      <view class="block">
+        <text class="block-label">应急处理</text>
+        <text class="block-text strong">{{item.emergencyPlan}}</text>
+      </view>
+      <view class="meta promise" wx:if="{{item.promiseAccepted}}">已勾选三项承诺（不动财物 / 不泄露地址 / 异常上报）</view>
+
+      <view class="actions">
+        <view class="btn-hide" data-id="{{item.id}}" bindtap="onReject">拒绝</view>
+        <view class="btn-pass" data-id="{{item.id}}" bindtap="onApprove">通过</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{loaded && list.length === 0}}">暂无待审核的权限申请</view>
+  <view class="loading" wx:if="{{loading && !loaded}}">加载中…</view>
+</view>

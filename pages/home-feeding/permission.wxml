@@ -1,0 +1,123 @@
+<brand-nav back="{{true}}" />
+<view class="container" wx:if="{{loaded}}">
+
+  <!-- 不是志愿者：先过第一道门 -->
+  <block wx:if="{{state === 'notVolunteer'}}">
+    <view class="card state-card">
+      <view class="state-title">先成为志愿者</view>
+      <view class="state-desc">上门喂养要进入陌生人家中照顾猫咪，只对已通过审核的志愿者开放。申请接单权限前，请先完成志愿者申请。</view>
+      <button class="btn-primary" bindtap="goVolunteer">去申请志愿者</button>
+    </view>
+  </block>
+
+  <!-- 已开通 -->
+  <block wx:elif="{{state === 'granted'}}">
+    <view class="card state-card">
+      <view class="state-badge ok">已开通</view>
+      <view class="state-title">你已具备上门接单权限</view>
+      <view class="state-desc">可以在「可接单」里申请猫主发布的订单。联系方式仅在猫主同意且平台审核通过后开放。</view>
+      <button class="btn-primary" bindtap="goList">去接单</button>
+    </view>
+  </block>
+
+  <!-- 审核中 -->
+  <block wx:elif="{{state === 'pending'}}">
+    <view class="card state-card">
+      <view class="state-badge pending">审核中</view>
+      <view class="state-title">申请已提交</view>
+      <view class="state-desc">提交于 {{submitText}}，预计 1–3 个工作日出结果。审核结果会通过站内消息通知你。</view>
+      <button class="btn-outline" bindtap="onWithdraw">撤回申请</button>
+    </view>
+  </block>
+
+  <!-- 未通过且在冷却期 -->
+  <block wx:elif="{{state === 'rejected'}}">
+    <view class="card state-card">
+      <view class="state-badge rejected">未通过</view>
+      <view class="state-title">上次申请未通过</view>
+      <view class="reason" wx:if="{{my.latestApply.reviewComment}}">原因：{{my.latestApply.reviewComment}}</view>
+      <view class="state-desc">{{my.reasonText}}</view>
+      <button class="btn-outline disabled" disabled="{{true}}">{{cooldownText}}</button>
+    </view>
+  </block>
+
+  <!-- 信用分不足 -->
+  <block wx:elif="{{state === 'lowCredit'}}">
+    <view class="card state-card">
+      <view class="state-badge rejected">暂不能申请</view>
+      <view class="state-title">信用分不足</view>
+      <view class="state-desc">{{my.reasonText}}。完成投喂任务、按时打卡并保持良好评价可以提升信用分。</view>
+      <button class="btn-outline" bindtap="goList">去看看可接订单</button>
+    </view>
+  </block>
+
+  <!-- 申请表 -->
+  <block wx:else>
+    <view class="card notice" wx:if="{{rejectHint}}">
+      <text class="notice-title">上次未通过</text>
+      <text class="notice-text">{{rejectHint}}</text>
+    </view>
+
+    <view class="card">
+      <view class="group-title">服务能力</view>
+
+      <view class="field">
+        <view class="label">可服务区域<text class="req">*</text></view>
+        <textarea class="input" maxlength="200" auto-height placeholder="如：杭州市拱墅区、西湖区" value="{{form.serviceRegions}}" data-k="serviceRegions" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="label">可服务时段<text class="req">*</text></view>
+        <textarea class="input" maxlength="120" auto-height placeholder="如：工作日 18:00 后 / 周末全天" value="{{form.serviceTime}}" data-k="serviceTime" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="label">交通方式<text class="req">*</text></view>
+        <view class="chips">
+          <view class="chip {{form.transport === item ? 'on' : ''}}" wx:for="{{transports}}" wx:key="*this" data-v="{{item}}" bindtap="onTransport">{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="group-title">经验与应急</view>
+
+      <view class="field">
+        <view class="label">养猫经验<text class="req">*</text></view>
+        <textarea class="input" maxlength="500" auto-height placeholder="养了多少年、是否自有猫、养过几只；会不会看猫的状态" value="{{form.catExperience}}" data-k="catExperience" bindinput="onInput" />
+        <view class="counter">{{catLen}}/500</view>
+      </view>
+
+      <view class="field">
+        <view class="label">上门喂养经验<text class="opt">选填</text></view>
+        <textarea class="input" maxlength="500" auto-height placeholder="做过几次、通过什么平台或熟人；首次申请可填「无」，并说明为什么适合" value="{{form.visitExperience}}" data-k="visitExperience" bindinput="onInput" />
+        <view class="counter">{{visitLen}}/500</view>
+      </view>
+
+      <view class="field">
+        <view class="label">应急处理方案<text class="req">*</text></view>
+        <textarea class="input" maxlength="500" auto-height placeholder="猫跑出门、猫突然不吃不动、家中漏水断电时，你打算怎么处理" value="{{form.emergencyPlan}}" data-k="emergencyPlan" bindinput="onInput" />
+        <view class="counter">{{emergencyLen}}/500</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="group-title">承诺</view>
+      <view class="promise" bindtap="togglePromise">
+        <view class="checkbox {{form.promise ? 'on' : ''}}">{{form.promise ? '✓' : ''}}</view>
+        <view class="promise-text">
+          我承诺：不带走或损坏猫主家中财物；不向任何第三方泄露猫主地址与联系方式；发现猫咪异常第一时间上报平台。我已年满 18 周岁。
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-primary {{canSubmit ? '' : 'disabled'}}" disabled="{{!canSubmit || submitting}}" bindtap="onSubmit">
+      {{submitting ? '提交中…' : '提交申请'}}
+    </button>
+  </block>
+
+  <view class="tip">通过后你可以申请上门喂养订单，但不代表可以私下接单。所有联系方式均由平台在猫主同意并经审核后开放，私下交易不受平台保护，且会被永久取消权限。</view>
+  <view class="tip">平台只做撮合与审核，服务过程中的财产安全由双方自行确认。</view>
+</view>
+
+<view class="loading" wx:if="{{!loaded}}">加载中…</view>

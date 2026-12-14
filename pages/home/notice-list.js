@@ -1,4 +1,5 @@
 const { homeApi } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
 
 function formatTime(v) {
   if (!v) return '';
@@ -8,12 +9,17 @@ function formatTime(v) {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '系统通告 · 猫遇猫舍',
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '猫遇猫舍 · 最新公告',
     path: '/pages/home/notice-list'
   }),
 
   data: {
+    singlePage: false,
     list: [],
     loading: false,
     pageNum: 1,
@@ -22,6 +28,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.loadList(true);
   },
 

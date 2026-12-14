@@ -1,0 +1,352 @@
+.container {
+  padding: 24rpx;
+  padding-bottom: 140rpx;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.cat-name {
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 38rpx;
+  font-weight: 600;
+  color: var(--brand-deep);
+  letter-spacing: 2rpx;
+}
+
+.status {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  background: var(--cream);
+  color: var(--ink-soft);
+}
+
+.status.s0 { color: var(--brand-soft); background: #EAF5EE; }
+.status.s1, .status.s2 { color: #B8860B; background: #FBF3E0; }
+.status.s3, .status.s4 { color: #2C6A48; background: #EAF5EE; }
+.status.s5, .status.s6, .status.s7 { color: var(--ink-mute); background: var(--cream); }
+
+.photos {
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+
+.photo {
+  display: inline-block;
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 12rpx;
+  margin-right: 14rpx;
+}
+
+.kv {
+  display: flex;
+  align-items: flex-start;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid var(--gold-mist);
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.k {
+  width: 150rpx;
+  flex: none;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+}
+
+.v {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.sec-title {
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--brand-deep);
+  letter-spacing: 2rpx;
+  margin-bottom: 10rpx;
+}
+
+.lock-tip {
+  margin-top: 14rpx;
+  padding: 16rpx 20rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border-left: 6rpx solid var(--gold);
+  border-radius: 8rpx;
+}
+
+.contact-actions {
+  display: flex;
+  margin-top: 18rpx;
+}
+
+.small {
+  flex: 1;
+  margin-right: 16rpx;
+  font-size: 26rpx;
+  padding: 16rpx 0;
+}
+
+.small:last-child {
+  margin-right: 0;
+}
+
+.app-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--gold-mist);
+}
+
+.app-item:last-child {
+  border-bottom: none;
+}
+
+.app-head {
+  display: flex;
+  align-items: center;
+}
+
+.app-avatar {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  margin-right: 18rpx;
+  border: 1rpx solid var(--gold-mist);
+}
+
+.app-info {
+  flex: 1;
+}
+
+.app-name {
+  display: block;
+  font-size: 28rpx;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.app-stat {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--ink-mute);
+}
+
+.app-status {
+  font-size: 22rpx;
+  color: var(--gold-deep);
+}
+
+.app-msg {
+  margin-top: 12rpx;
+  padding: 12rpx 16rpx;
+  font-size: 24rpx;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border-radius: 8rpx;
+}
+
+.app-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+}
+
+.btn-reject,
+.btn-agree {
+  padding: 14rpx 36rpx;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  margin-left: 16rpx;
+}
+
+.btn-reject {
+  color: var(--brick);
+  background: #FBECEA;
+  border: 1rpx solid rgba(168, 69, 59, 0.25);
+}
+
+.btn-agree {
+  color: var(--paper);
+  background: linear-gradient(135deg, var(--brand-soft), var(--brand));
+}
+
+.bottom-actions {
+  margin-top: 30rpx;
+}
+
+.bottom-actions .btn-primary,
+.bottom-actions .btn-outline {
+  width: 100%;
+  margin-bottom: 18rpx;
+}
+
+.loading {
+  padding: 160rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+}
+
+/* ---- 接单志愿者 ---- */
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.vol-avatar {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  flex: none;
+  background: #DCE7DC;
+}
+
+.vol-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vol-name {
+  display: block;
+  font-size: 28rpx;
+  color: var(--ink);
+  margin-bottom: 6rpx;
+}
+
+.vol-link {
+  display: block;
+  font-size: 23rpx;
+  color: var(--brand-soft);
+}
+
+/* ---- 我的评价 ---- */
+.rv-box {
+  border-left: 5rpx solid var(--gold);
+  padding-left: 20rpx;
+}
+
+.rv-stars {
+  color: var(--gold);
+  font-size: 30rpx;
+  letter-spacing: 4rpx;
+  margin-bottom: 10rpx;
+}
+
+.rv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+}
+
+.rv-tag {
+  font-size: 21rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: #F2F6EE;
+  color: var(--brand-soft);
+}
+
+.rv-content {
+  font-size: 25rpx;
+  color: var(--ink);
+  line-height: 1.75;
+}
+
+.rv-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  color: var(--ink-mute);
+}
+
+.rv-status {
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FBF3E0;
+  color: #B8860B;
+}
+
+.rv-status.ok {
+  background: #EAF5EE;
+  color: var(--brand-soft);
+}
+
+/* ---- 待评价提醒 ---- */
+.review-tip {
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: #FBF3E0;
+  border: 1rpx dashed rgba(195, 161, 95, 0.5);
+  color: #8A6A24;
+  font-size: 24rpx;
+  line-height: 1.65;
+  margin-bottom: 20rpx;
+}
+
+/* ---------- 地址：距离与导航 ---------- */
+.addr-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.addr-text {
+  flex: 1 1 100%;
+}
+
+.addr-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.addr-dist {
+  font-size: 24rpx;
+  color: var(--brand-deep);
+  margin-right: 16rpx;
+}
+
+.addr-measure {
+  font-size: 24rpx;
+  color: var(--brand);
+  margin-right: 16rpx;
+  border-bottom: 1rpx dashed var(--brand);
+}
+
+.addr-nav {
+  font-size: 24rpx;
+  color: var(--cream);
+  background: var(--brand);
+  border-radius: 999rpx;
+  padding: 6rpx 22rpx;
+}
+
+/* ---------- 申请卡片：服务区域与档案入口 ---------- */
+.app-region {
+  color: var(--brand-deep);
+}
+
+.app-profile-link {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--brand);
+}

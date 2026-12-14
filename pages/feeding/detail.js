@@ -9,7 +9,7 @@ const share = require('../../utils/share');
 
 Page({
   onShareAppMessage: share.appMessage({
-    title: '猫遇猫舍 · 一起来喂猫',
+    title: '猫遇猫舍 · 一起来投喂流浪猫',
     path: '/pages/feeding/detail',
     query: share.idQuery
   }),

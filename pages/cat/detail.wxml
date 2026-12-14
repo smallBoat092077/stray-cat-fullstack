@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container" wx:if="{{cat}}">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}" wx:if="{{cat}}">
   <!-- 图片轮播 -->
   <swiper class="cat-swiper" indicator-dots autoplay circular
           indicator-color="rgba(255,253,247,0.55)" indicator-active-color="#C3A15F">
@@ -28,7 +28,7 @@
       <text wx:if="{{cat.locationName && cat.locationDesc}}">📍 {{cat.locationName}} · {{cat.locationDesc}}</text>
       <text wx:elif="{{cat.locationName}}">📍 {{cat.locationName}}</text>
       <text wx:else>📍 {{cat.locationDesc}}</text>
-      <text class="locate-link" wx:if="{{cat.latitude && cat.longitude}}" catchtap="onLocate">导航 ›</text>
+      <text class="locate-link" wx:if="{{!singlePage && cat.latitude && cat.longitude}}" catchtap="onLocate">导航 ›</text>
     </view>
     <view class="distance-line" wx:if="{{distanceText}}">📏 {{distanceText}}</view>
     <view class="health-tags" wx:if="{{cat.healthTags.length > 0}}">
@@ -40,7 +40,7 @@
         💬 评论 {{cat.commentCount || 0}}
       </view> -->
       <text class="cat-stat">👁 浏览 {{cat.viewCount || 0}}</text>
-      <view class="cat-stat like-btn {{cat.liked ? 'liked' : ''}}" bindtap="onLike">
+      <view class="cat-stat like-btn {{cat.liked ? 'liked' : ''}}" bindtap="onLike" wx:if="{{!singlePage}}">
         ❤ 点赞 {{cat.likeCount || 0}}
       </view>
     </view>
@@ -107,8 +107,8 @@
     </view>
   </view>
 
-  <!-- 操作按钮 -->
-  <view class="action-bar">
+  <!-- 操作按钮：单页模式下全部隐藏（朋友圈不能跳转/登录/授权） -->
+  <view class="action-bar" wx:if="{{!singlePage}}">
     <button class="btn-outline" wx:if="{{cat.lifeStatus === 0 || cat.lifeStatus === 1}}" bindtap="onTip">
       送猫粮
     </button>

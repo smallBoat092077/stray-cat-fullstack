@@ -1,52 +1,93 @@
-.container { padding: 24rpx; }
+.container { padding: 20rpx 28rpx 56rpx; }
 
-/* 用户卡 —— 墨绿茶票 + 描金双框 */
+/* ===== 用户卡 —— 墨绿茶票 + 描金双框（等级进度合并到底部） ===== */
 .user-card {
-  padding: 40rpx 32rpx;
+  padding: 32rpx 32rpx 26rpx;
   background: linear-gradient(150deg, var(--brand) 0%, var(--brand-deep) 100%);
   border: 2rpx solid var(--gold);
   outline: 1rpx solid rgba(195, 161, 95, 0.30);
   outline-offset: -10rpx;
-  border-radius: 16rpx;
+  border-radius: 32rpx;
   box-shadow: 0 10rpx 30rpx rgba(12, 51, 41, 0.28);
 }
 
 .user-header {
   display: flex;
   align-items: center;
-  margin-bottom: 36rpx;
 }
 
 .user-avatar {
-  width: 120rpx;
-  height: 120rpx;
+  width: 108rpx;
+  height: 108rpx;
   border-radius: 50%;
   margin-right: 24rpx;
+  flex-shrink: 0;
   border: 2rpx solid var(--gold);
   box-shadow: 0 0 0 6rpx rgba(195, 161, 95, 0.16);
 }
 
+.user-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .user-name {
   font-family: 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: 600;
   color: #F7F2E6;
   letter-spacing: 3rpx;
-  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-role {
-  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.lv-badge {
+  margin-right: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #F3DFB6;
+  background: rgba(195, 161, 95, 0.22);
+  border: 1rpx solid rgba(195, 161, 95, 0.45);
+  letter-spacing: 1rpx;
+}
+
+.role-text {
+  font-size: 22rpx;
+  color: #E8CFA0;
+  letter-spacing: 2rpx;
+}
+
+.user-role-plain {
+  margin-top: 10rpx;
+  font-size: 22rpx;
   color: var(--gold);
   letter-spacing: 2rpx;
-  margin-top: 10rpx;
-  display: block;
+}
+
+.user-edit {
+  align-self: flex-start;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #E8CFA0;
+  letter-spacing: 2rpx;
 }
 
 .user-stats {
   display: flex;
   justify-content: space-around;
-  padding-top: 28rpx;
+  margin-top: 28rpx;
+  padding-top: 24rpx;
   border-top: 1rpx solid rgba(195, 161, 95, 0.32);
 }
 
@@ -58,237 +99,410 @@
 
 .stat-num {
   font-family: 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: 44rpx;
+  font-size: 40rpx;
   font-weight: 600;
   color: var(--gold);
   letter-spacing: 2rpx;
 }
 
 .stat-label {
-  font-size: 22rpx;
+  font-size: 21rpx;
   color: rgba(247, 242, 230, 0.72);
   letter-spacing: 2rpx;
-  margin-top: 10rpx;
+  margin-top: 8rpx;
 }
 
-.menu-list { margin-top: 32rpx; }
-
-/* 志愿者等级 */
-.level-card {
+.level-line {
   margin-top: 24rpx;
-  padding: 28rpx;
-  border: 1rpx solid var(--gold-mist);
+  padding-top: 22rpx;
+  border-top: 1rpx dashed rgba(195, 161, 95, 0.28);
 }
 
-.level-head {
+.level-top {
   display: flex;
   align-items: center;
-}
-
-.level-badge {
-  min-width: 96rpx;
-  padding: 10rpx 0;
-  text-align: center;
-  border-radius: 8rpx;
-  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: 26rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
-  color: var(--paper);
-  background: linear-gradient(135deg, var(--brand-soft), var(--brand-deep));
-}
-
-.level-main {
-  display: flex;
-  flex-direction: column;
-  margin-left: 24rpx;
-  flex: 1;
-}
-
-.level-rank-link {
-  font-size: 22rpx;
-  color: var(--gold);
-  letter-spacing: 1rpx;
-}
-
-.level-name {
-  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: 32rpx;
-  font-weight: 600;
-  color: var(--brand-deep);
-  letter-spacing: 2rpx;
+  justify-content: space-between;
 }
 
 .level-desc {
-  margin-top: 8rpx;
+  flex: 1;
+  min-width: 0;
   font-size: 22rpx;
-  color: var(--ink-mute);
+  color: rgba(247, 242, 230, 0.78);
   line-height: 1.5;
+  letter-spacing: 1rpx;
+}
+
+.level-link {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 4rpx 0 4rpx 12rpx;
+  font-size: 22rpx;
+  color: #E8CFA0;
+  letter-spacing: 1rpx;
 }
 
 .level-bar {
-  margin-top: 22rpx;
-  height: 12rpx;
-  border-radius: 12rpx;
-  background: var(--cream);
+  margin-top: 14rpx;
+  height: 10rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 253, 247, 0.16);
   overflow: hidden;
 }
 
 .level-bar-fill {
   height: 100%;
-  border-radius: 12rpx;
-  background: linear-gradient(90deg, var(--gold), var(--gold-deep));
+  border-radius: 10rpx;
+  background: linear-gradient(90deg, #E8CFA0, var(--gold));
   transition: width 0.3s ease;
 }
 
-.level-foot {
-  display: block;
-  margin-top: 14rpx;
-  font-size: 22rpx;
-  color: var(--ink-soft);
-  letter-spacing: 1rpx;
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  padding: 30rpx 28rpx;
-}
-
-.menu-icon {
-  width: 40rpx;
-  height: 40rpx;
-  margin-right: 20rpx;
-}
-
-.menu-text {
-  flex: 1;
-  font-size: 30rpx;
-  color: var(--ink);
-  letter-spacing: 2rpx;
-}
-
-.menu-text-wrap {
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-
-.menu-badge {
-  margin-left: 14rpx;
-  min-width: 34rpx;
-  padding: 0 10rpx;
-  border-radius: 34rpx;
-  background: var(--brick);
-  color: #FFFDF7;
-  font-size: 22rpx;
-  line-height: 34rpx;
-  text-align: center;
-}
-
-/* 忘记密码入口旁的柔和标记（自助找回，不抢主菜单视觉） */
-.menu-soft-tag {
-  padding: 4rpx 16rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  color: var(--brand-soft);
-  background: var(--mist);
-  border: 1rpx solid var(--gold-mist);
-  letter-spacing: 1rpx;
-}
-
-.menu-arrow {
-  font-size: 28rpx;
-  color: var(--gold);
-}
-
-/* 志愿者申请状态徽标 */
-.volunteer-status {
-  margin-left: 14rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  letter-spacing: 1rpx;
-}
-.vs-pending { color: #B8860B; background: #FBF3E0; }
-.vs-approved { color: #2C6A48; background: #EAF5EE; }
-.vs-rejected { color: var(--brick); background: #FBECEA; }
-
+/* ===== 猫粮卡 —— 参照「我的积分」：浅金底 + 大数字 + 两枚胶囊按钮 ===== */
 .coin-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin-top: 24rpx;
-  padding: 28rpx 24rpx;
+  padding: 28rpx 28rpx 24rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(160deg, #FFFAEE 0%, #FBF0D8 100%);
+  border: 2rpx solid #EBD6A6;
+  box-shadow: 0 8rpx 28rpx rgba(165, 133, 74, 0.12);
 }
 
-.coin-left {
+.coin-top {
+  display: flex;
+  align-items: center;
+}
+
+.coin-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 22rpx;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #EBC77C, #D2A553);
+  box-shadow: 0 6rpx 16rpx rgba(165, 133, 74, 0.25);
+}
+
+.coin-icon-img {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.coin-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.coin-num {
-  font-size: 48rpx;
+.coin-title {
+  font-size: 31rpx;
   font-weight: 600;
-  color: var(--brand);
+  color: #4A3A16;
+  letter-spacing: 1rpx;
+}
+
+.coin-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #A08B5F;
+  line-height: 1.4;
+}
+
+.coin-hot {
+  color: var(--gold-deep);
+  font-weight: 600;
+}
+
+.coin-right {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.coin-num {
+  font-size: 46rpx;
+  font-weight: 700;
+  color: #3D3010;
+  line-height: 1.1;
 }
 
 .coin-label {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: var(--ink-mute);
-}
-
-/* 连续签到：荣誉展示；≥7 天转金色，不发额外猫粮（避免诱导性审核风险） */
-.coin-streak {
-  margin-top: 8rpx;
-  font-size: 22rpx;
-  color: var(--ink-mute);
-}
-
-.coin-streak.hot {
-  color: var(--gold);
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #A08B5F;
 }
 
 .coin-actions {
   display: flex;
-  align-items: center;
-}
-
-.coin-signin {
-  padding: 14rpx 26rpx;
-  border-radius: 8rpx;
-  font-size: 26rpx;
-  color: var(--paper);
-  background: linear-gradient(135deg, var(--brand-soft), var(--brand));
-}
-
-.coin-signin.done {
-  color: var(--ink-mute);
-  background: var(--cream);
-}
-
-.coin-detail {
-  margin-left: 24rpx;
-  padding: 14rpx 8rpx;
-  font-size: 26rpx;
-  color: var(--gold-deep);
-}
-
-.danger-link {
+  gap: 18rpx;
   margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx dashed #E7D3A5;
+}
+
+.coin-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 18rpx;
+  border-radius: 22rpx;
+  background: #FFFDF7;
+  border: 1rpx solid #E8D4A8;
+  box-sizing: border-box;
+}
+
+.coin-btn.done {
+  background: #F7F2E6;
+  border-color: #EADFC8;
+}
+
+.coin-btn-ic {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+  flex-shrink: 0;
+}
+
+.coin-btn-text {
+  font-size: 25rpx;
+  font-weight: 500;
+  color: #4A3A16;
+  white-space: nowrap;
+}
+
+.coin-btn.done .coin-btn-text {
+  color: #9A8E76;
+}
+
+.coin-btn-plus {
+  margin-left: auto;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #B0853F;
+  white-space: nowrap;
+}
+
+/* ===== 分组标题 & 白色圆角卡片菜单 ===== */
+.sec-title {
+  margin: 32rpx 8rpx 14rpx;
+  font-size: 23rpx;
+  color: #8C897E;
+  letter-spacing: 3rpx;
+}
+
+.group {
+  background: linear-gradient(160deg, var(--paper) 0%, #FCF8EE 100%);
+  border: 1rpx solid rgba(195, 161, 95, 0.22);
+  border-radius: 30rpx;
+  overflow: hidden;
+  box-shadow: 0 6rpx 24rpx rgba(20, 73, 60, 0.05);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 26rpx 28rpx;
+  min-height: 100rpx;
+  box-sizing: border-box;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  left: 94rpx;
+  right: 0;
+  top: 0;
+  height: 1rpx;
+  background: #F0EADC;
+}
+
+.row-hover {
+  background: rgba(195, 161, 95, 0.08);
+}
+
+.row-ic {
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+}
+
+.row-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 29rpx;
+  color: var(--ink);
+  letter-spacing: 1rpx;
+}
+
+.row-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 12rpx;
+}
+
+.row-note {
+  font-size: 22rpx;
+  color: var(--ink-mute);
+  letter-spacing: 1rpx;
+}
+
+.chev {
+  margin-left: 10rpx;
+  font-size: 32rpx;
+  line-height: 1;
+  color: #C9C2B0;
+  font-weight: 300;
+}
+
+/* 「联系客服」用原生 button（open-type=contact），需去掉按钮默认样式 */
+.row-btn {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  text-align: left;
+  font-size: inherit;
+  line-height: 1.4;
+  color: inherit;
+  overflow: visible;
+}
+
+.row-btn::after {
+  border: none;
+}
+
+.pill {
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  letter-spacing: 0.5rpx;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.pill.mint {
+  color: var(--brand-soft);
+  background: #E3EFDE;
+  border: 1rpx solid rgba(195, 161, 95, 0.22);
+}
+
+.pill.mute {
+  color: #8F8B80;
+  background: #F1EEE4;
+  border: 1rpx solid rgba(158, 155, 144, 0.28);
+}
+
+.pill.amber {
+  color: #B07A16;
+  background: #FBF3E0;
+}
+
+.pill.red {
+  color: #FFFDF7;
+  background: var(--brick);
+  min-width: 34rpx;
   text-align: center;
-  font-size: 26rpx;
+  padding: 2rpx 12rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+/* ===== 运营位 banner（对应参考图中间推广卡） ===== */
+.banner {
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(135deg, #E9F2EC 0%, #FBF7EA 100%);
+  border: 1rpx solid rgba(195, 161, 95, 0.26);
+  box-shadow: 0 6rpx 24rpx rgba(20, 73, 60, 0.05);
+}
+
+.banner-hover {
+  opacity: 0.9;
+}
+
+.banner-art {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 24rpx;
+  flex-shrink: 0;
+  margin-right: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, var(--brand-soft), var(--brand));
+}
+
+.banner-ic {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.banner-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.banner-t {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1C3D33;
+  letter-spacing: 1rpx;
+}
+
+.banner-d {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #6D7F76;
+  line-height: 1.45;
+}
+
+.banner-cta {
+  flex-shrink: 0;
+  margin-left: 18rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: #FFFDF7;
+  background: var(--brand-soft);
+  white-space: nowrap;
+}
+
+/* ===== 退出 / 注销 ===== */
+.row-logout .row-label {
+  color: var(--ink-soft);
+}
+
+.row-danger .row-label {
   color: var(--brick);
 }
 
-.user-edit {
-  margin-left: auto;
-  font-size: 24rpx;
-  color: var(--gold);
-  letter-spacing: 2rpx;
+/* ===== 未登录按钮 ===== */
+.login-actions {
+  margin-top: 40rpx;
 }
 
+.login-actions .btn-primary,
+.login-actions .btn-outline {
+  width: 100%;
+  margin-bottom: 24rpx;
+}
+
+/* ===== 修改资料弹层（沿用原有样式） ===== */
 .edit-mask {
   position: fixed;
   inset: 0;

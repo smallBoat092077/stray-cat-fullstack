@@ -1,12 +1,16 @@
 <brand-nav />
 <view class="container">
-  <!-- 用户信息 -->
-  <view class="user-card card">
+  <!-- 用户信息（等级进度已合并到卡片底部） -->
+  <view class="user-card">
     <view class="user-header" bindtap="onEditProfile" wx:if="{{userInfo}}">
       <image class="user-avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" />
       <view class="user-info">
         <text class="user-name">{{userInfo.nickname || '未设置昵称'}}</text>
-        <text class="user-role">{{userInfo.roleText || '普通用户'}}</text>
+        <view class="user-role">
+          <text class="lv-badge">Lv.{{volunteerData.level}}</text>
+          <text class="role-text">{{volunteerData.levelName}}</text>
+          <text class="role-text" wx:if="{{userInfo.roleText && userInfo.roleText !== '普通用户'}}"> · {{userInfo.roleText}}</text>
+        </view>
       </view>
       <text class="user-edit">修改 ›</text>
     </view>
@@ -14,7 +18,7 @@
       <image class="user-avatar" src="/images/default-avatar.png" />
       <view class="user-info">
         <text class="user-name">未登录</text>
-        <text class="user-role">普通用户</text>
+        <text class="user-role-plain">普通用户</text>
       </view>
     </view>
     <view class="user-stats">
@@ -31,137 +35,234 @@
         <text class="stat-label">服务时长</text>
       </view>
     </view>
-  </view>
-
-  <!-- 志愿者等级 -->
-  <view class="level-card card" wx:if="{{userInfo}}">
-    <view class="level-head">
-      <view class="level-badge">Lv.{{volunteerData.level}}</view>
-      <view class="level-main">
-        <text class="level-name">{{volunteerData.levelName}}</text>
-        <text class="level-desc" wx:if="{{volunteerData.nextLevelName}}">
-          再完成 {{volunteerData.remainToNext}} 次投喂升级为{{volunteerData.nextLevelName}}，奖励 +{{volunteerData.nextReward}} 猫粮
-        </text>
+    <view class="level-line" wx:if="{{userInfo}}">
+      <view class="level-top">
+        <text class="level-desc" wx:if="{{volunteerData.nextLevelName}}">再完成 {{volunteerData.remainToNext}} 次投喂升级为{{volunteerData.nextLevelName}}，奖励 +{{volunteerData.nextReward}} 猫粮</text>
         <text class="level-desc" wx:else>已是最高等级，谢谢你的守护</text>
+        <view class="level-link" bindtap="goToPage" data-url="/pages/volunteer/leaderboard">榜单 ›</view>
       </view>
-      <view class="level-rank-link" bindtap="goToPage" data-url="/pages/volunteer/leaderboard">
-        查看榜单 ›
+      <view class="level-bar">
+        <view class="level-bar-fill" style="width: {{volunteerData.progressPercent}}%"></view>
       </view>
     </view>
-    <view class="level-bar">
-      <view class="level-bar-fill" style="width: {{volunteerData.progressPercent}}"></view>
-    </view>
-    <text class="level-foot">已审核投喂 {{volunteerData.completedCount}} 次 · 服务 {{volunteerData.serviceHours}} 小时</text>
   </view>
 
-  <!-- 猫粮 -->
-  <view class="coin-card card">
-    <view class="coin-left">
-      <text class="coin-num">{{coinBalance}}</text>
-      <text class="coin-label">我的猫粮 · 累计送出 {{coinTipped}}</text>
-      <text class="coin-streak {{signInStreak.current >= 7 ? 'hot' : ''}}" wx:if="{{signInStreak.current > 0}}">
-        已连续签到 {{signInStreak.current}} 天 · 最长 {{signInStreak.max}} 天{{signInStreak.current >= 7 ? ' 🔥' : ''}}
-      </text>
+  <!-- 猫粮卡（积分卡样式） -->
+  <view class="coin-card">
+    <view class="coin-top">
+      <view class="coin-icon">
+        <image class="coin-icon-img" src="/images/profile-icons/coin_fish.png" />
+      </view>
+      <view class="coin-main">
+        <text class="coin-title">我的猫粮</text>
+        <text class="coin-sub">累计送出 {{coinTipped}} 份<text wx:if="{{signInStreak.current > 0}}" class="{{signInStreak.current >= 7 ? 'coin-hot' : ''}}"> · 已连续签到 {{signInStreak.current}} 天</text></text>
+      </view>
+      <view class="coin-right">
+        <text class="coin-num">{{coinBalance}}</text>
+        <text class="coin-label">当前猫粮</text>
+      </view>
     </view>
     <view class="coin-actions">
-      <view class="coin-signin {{signedToday ? 'done' : ''}}" bindtap="onSignIn">
-        {{signedToday ? '已签到' : '签到 +5'}}
+      <view class="coin-btn {{signedToday ? 'done' : ''}}" bindtap="onSignIn">
+        <image class="coin-btn-ic" src="/images/profile-icons/play.png" />
+        <text class="coin-btn-text">{{signedToday ? '已签到' : '看视频签到'}}</text>
+        <text class="coin-btn-plus" wx:if="{{!signedToday}}">+5 ›</text>
       </view>
-      <view class="coin-detail" bindtap="goToPage" data-url="/pages/tip/list">明细</view>
+      <view class="coin-btn" bindtap="goToPage" data-url="/pages/tip/list">
+        <image class="coin-btn-ic" src="/images/profile-icons/list.png" />
+        <text class="coin-btn-text">猫粮明细</text>
+        <text class="coin-btn-plus">›</text>
+      </view>
     </view>
   </view>
 
-  <!-- 功能列表 -->
-  <view class="menu-list">
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/message/index">
-      <view class="menu-text-wrap">
-        <text class="menu-text">消息中心</text>
-        <text class="menu-badge" wx:if="{{unreadCount > 0}}">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+  <!-- 我的服务 -->
+  <view class="sec-title">我的服务</view>
+  <view class="group">
+    <view class="row" bindtap="goToPage" data-url="/pages/message/index" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/bell.png" />
+      <text class="row-label">消息中心</text>
+      <view class="row-right">
+        <text class="pill red" wx:if="{{unreadCount > 0}}">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+        <text class="chev">›</text>
       </view>
-      <text class="menu-arrow">></text>
     </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/recharge/index">
-      <text class="menu-text">充值猫粮</text>
-      <text class="menu-arrow">></text>
+    <view class="row" bindtap="goToPage" data-url="/pages/home-feeding/list" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/home_heart.png" />
+      <text class="row-label">上门喂养</text>
+      <view class="row-right">
+        <text class="pill mint" wx:if="{{!permissionTag}}">新</text>
+        <text class="pill mute" wx:else>{{permissionTag}}</text>
+        <text class="chev">›</text>
+      </view>
     </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/recharge/history">
-      <text class="menu-text">充值记录</text>
-      <text class="menu-arrow">></text>
+    <view class="row" bindtap="goToPage" data-url="/pages/feeding/records" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/records.png" />
+      <text class="row-label">我的投喂记录</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+    <view class="row" bindtap="goToPage" data-url="/pages/adoption/list" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/heart.png" />
+      <text class="row-label">我的领养</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+  </view>
+
+  <!-- 运营位：志愿者招募（可配置文案） -->
+  <view class="banner" bindtap="onVolunteerApply" hover-class="banner-hover">
+    <view class="banner-art">
+      <image class="banner-ic" src="/images/profile-icons/banner_heart.png" />
+    </view>
+    <view class="banner-main">
+      <text class="banner-t">成为流浪猫守护者</text>
+      <text class="banner-d">投喂打卡、上报流浪猫，帮身边的毛孩子吃饱饭</text>
+    </view>
+    <view class="banner-cta">去申请 ›</view>
+  </view>
+
+  <!-- 志愿服务 -->
+  <view class="sec-title">志愿服务</view>
+  <view class="group">
+    <view class="row" bindtap="onVolunteerApply" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/badge_check.png" />
+      <text class="row-label">申请志愿者</text>
+      <view class="row-right">
+        <text class="pill {{volunteerApplyStatus === 0 ? 'amber' : (volunteerApplyStatus === 1 ? 'mint' : 'red')}}" wx:if="{{volunteerApplyText}}">{{volunteerApplyText}}</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+    <view class="row" bindtap="goToPage" data-url="/pages/cat/report" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/camera.png" />
+      <text class="row-label">流浪猫上报</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+  </view>
+
+  <!-- 猫粮与账户 -->
+  <view class="sec-title">猫粮与账户</view>
+  <view class="group">
+    <view class="row" bindtap="goToPage" data-url="/pages/recharge/index" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/coin.png" />
+      <text class="row-label">充值猫粮</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+    <view class="row" bindtap="goToPage" data-url="/pages/recharge/history" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/receipt.png" />
+      <text class="row-label">充值记录</text>
+      <view class="row-right"><text class="chev">›</text></view>
     </view>
     <!-- 只有账号密码注册（没有 openid）的用户显示，绑定后即可充值猫粮 -->
-    <view class="menu-item card" bindtap="onBindWechat" wx:if="{{userInfo && !userInfo.openid}}">
-      <text class="menu-text">绑定微信</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/adoption/list">
-      <text class="menu-text">我的领养</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/admin/review" wx:if="{{userInfo.role >= 1}}">
-      <text class="menu-text">审核工作台</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/feeding/records">
-      <text class="menu-text">我的投喂记录</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/cat/report">
-      <text class="menu-text">流浪猫上报</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/feeding/list">
-      <text class="menu-text">投喂任务</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="onVolunteerApply">
-      <text class="menu-text">申请志愿者</text>
-      <text class="volunteer-status {{volunteerApplyStatus === 0 ? 'vs-pending' : (volunteerApplyStatus === 1 ? 'vs-approved' : 'vs-rejected')}}" wx:if="{{volunteerApplyText}}">{{volunteerApplyText}}</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/privacy/index">
-      <text class="menu-text">隐私政策</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/feedback/index">
-      <text class="menu-text">意见反馈</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <!-- 账号安全入口始终显示，Q1（仅账号密码用户）由安全页内部判断 -->
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/account/security">
-      <text class="menu-text">账号安全</text>
-      <text class="menu-soft-tag">密码 / 邮箱</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="goToPage" data-url="/pages/login/forgot-password">
-      <text class="menu-text">忘记密码</text>
-      <text class="menu-soft-tag">自助找回</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="onAbout">
-      <text class="menu-text">关于我们</text>
-      <text class="menu-arrow">></text>
-    </view>
-    <view class="menu-item card" bindtap="onClearCache">
-      <text class="menu-text">清除缓存</text>
-      <text class="menu-arrow">></text>
+    <view class="row" bindtap="onBindWechat" wx:if="{{userInfo && !userInfo.openid}}" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/wechat.png" />
+      <text class="row-label">绑定微信</text>
+      <view class="row-right"><text class="chev">›</text></view>
     </view>
   </view>
 
-  <!-- 退出登录 -->
-  <button class="btn-outline" style="margin-top: 40rpx;" bindtap="onLogout" wx:if="{{userInfo}}">
-    退出登录
-  </button>
-  <view class="danger-link" wx:if="{{userInfo}}" bindtap="onDeactivate">注销账号</view>
-
-  <!-- 登录按钮 -->
-  <view wx:if="{{!userInfo}}">
-    <button class="btn-primary" style="margin-top: 40rpx;" bindtap="onLogin">
-      微信登录
+  <!-- 帮助与支持（含新增：联系客服，原生客服会话） -->
+  <view class="sec-title">帮助与支持</view>
+  <view class="group">
+    <button class="row row-btn row-contact" open-type="contact" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/headset.png" />
+      <text class="row-label">联系客服</text>
+      <view class="row-right">
+        <text class="pill mint">在线咨询</text>
+        <text class="chev">›</text>
+      </view>
     </button>
-    <button class="btn-outline" style="margin-top: 24rpx;" bindtap="goToLogin">
-      账号密码登录
-    </button>
+    <view class="row" bindtap="goToPage" data-url="/pages/feedback/index" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/chat.png" />
+      <text class="row-label">意见反馈</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+    <view class="row" bindtap="onAbout" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/info.png" />
+      <text class="row-label">关于我们</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+    <view class="row" bindtap="goToPage" data-url="/pages/privacy/index" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/shield.png" />
+      <text class="row-label">隐私政策</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
   </view>
+
+  <!-- 设置 -->
+  <view class="sec-title">设置</view>
+  <view class="group">
+    <view class="row" bindtap="goToPage" data-url="/pages/account/security" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/lock.png" />
+      <text class="row-label">账号安全</text>
+      <view class="row-right">
+        <text class="row-note">密码 / 邮箱</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+    <view class="row" bindtap="goToPage" data-url="/pages/login/forgot-password" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/key.png" />
+      <text class="row-label">忘记密码</text>
+      <view class="row-right">
+        <text class="row-note">自助找回</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+    <view class="row" bindtap="onAddToDesktop" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/phone_plus.png" />
+      <text class="row-label">添加到手机桌面</text>
+      <view class="row-right">
+        <text class="row-note">快捷打开</text>
+        <text class="chev">›</text>
+      </view>
+    </view>
+    <view class="row" bindtap="onClearCache" hover-class="row-hover">
+      <image class="row-ic" src="/images/profile-icons/trash.png" />
+      <text class="row-label">清除缓存</text>
+      <view class="row-right"><text class="chev">›</text></view>
+    </view>
+  </view>
+
+  <!-- 管理（按角色显示） -->
+  <block wx:if="{{userInfo && userInfo.role >= 1}}">
+    <view class="sec-title">管理</view>
+    <view class="group">
+      <view class="row" bindtap="goToPage" data-url="/pages/admin/review" hover-class="row-hover">
+        <image class="row-ic" src="/images/profile-icons/audit.png" />
+        <text class="row-label">审核工作台</text>
+        <view class="row-right"><text class="chev">›</text></view>
+      </view>
+      <view class="row" wx:if="{{userInfo.role >= 3}}" bindtap="goToPage" data-url="/pages/home-feeding/admin" hover-class="row-hover">
+        <image class="row-ic" src="/images/profile-icons/home_check.png" />
+        <text class="row-label">上门喂养审核</text>
+        <view class="row-right"><text class="chev">›</text></view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 其他：退出 / 注销 -->
+  <block wx:if="{{userInfo}}">
+    <view class="sec-title">其他</view>
+    <view class="group">
+      <view class="row row-logout" bindtap="onLogout" hover-class="row-hover">
+        <image class="row-ic" src="/images/profile-icons/logout.png" />
+        <text class="row-label">退出登录</text>
+        <view class="row-right"><text class="chev">›</text></view>
+      </view>
+      <view class="row row-danger" bindtap="onDeactivate" hover-class="row-hover">
+        <image class="row-ic" src="/images/profile-icons/close_circle.png" />
+        <text class="row-label">注销账号</text>
+        <view class="row-right"><text class="chev">›</text></view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 未登录：登录按钮 -->
+  <view wx:if="{{!userInfo}}" class="login-actions">
+    <button class="btn-primary" bindtap="onLogin">微信登录</button>
+    <button class="btn-outline" bindtap="goToLogin">账号密码登录</button>
+  </view>
+
+  <!-- 添加到桌面引导弹窗 -->
+  <add-to-desktop show="{{showAddDesktop}}" bind:close="onCloseAddDesktop" />
 
   <!-- 修改昵称头像 -->
   <view class="edit-mask" wx:if="{{editing}}" bindtap="onEditCancel">

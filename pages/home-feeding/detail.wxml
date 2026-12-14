@@ -1,0 +1,148 @@
+<brand-nav back="{{true}}" />
+<view class="container" wx:if="{{order}}">
+  <!-- 猫咪信息 -->
+  <view class="card">
+    <view class="head">
+      <text class="cat-name">{{order.catName}}</text>
+      <text class="status s{{order.status}}">{{order.statusText}}</text>
+    </view>
+    <scroll-view class="photos" scroll-x wx:if="{{order.catPhotos.length > 0}}">
+      <image class="photo" wx:for="{{order.catPhotos}}" wx:key="index" src="{{item}}" mode="aspectFill" bindtap="previewPhoto" data-src="{{item}}" />
+    </scroll-view>
+    <view class="kv"><text class="k">疫苗</text><text class="v">{{order.vaccinated === 1 ? '已打' : (order.vaccinated === 0 ? '未打' : '不确定')}}</text></view>
+    <view class="kv" wx:if="{{order.catAgeMonths}}"><text class="k">猫龄</text><text class="v">{{order.catAgeMonths}} 个月</text></view>
+    <view class="kv" wx:if="{{order.personality}}"><text class="k">性格</text><text class="v">{{order.personality}}</text></view>
+    <view class="kv"><text class="k">曾被投喂</text><text class="v">{{order.fedBefore === 1 ? '有' : '没有'}}</text></view>
+    <view class="kv" wx:if="{{order.healthNote}}"><text class="k">健康备注</text><text class="v">{{order.healthNote}}</text></view>
+  </view>
+
+  <!-- 服务信息 -->
+  <view class="card">
+    <view class="sec-title">服务信息</view>
+    <view class="kv">
+      <text class="k">地址</text>
+      <view class="v addr-wrap">
+        <text class="addr-text">{{order.addressHint}}</text>
+        <view class="addr-actions" wx:if="{{canNavigate}}">
+          <text class="addr-dist" wx:if="{{distanceText}}">{{distanceText}}</text>
+          <text class="addr-measure" wx:elif="{{!isOwner}}" bindtap="onMeasure">查看距我多远</text>
+          <text class="addr-nav" bindtap="onNavigate">导航 ›</text>
+        </view>
+      </view>
+    </view>
+    <view class="kv" wx:if="{{order.serviceStart}}"><text class="k">日期</text><text class="v">{{order.serviceStart}} 至 {{order.serviceEnd}}</text></view>
+    <view class="kv"><text class="k">每日次数</text><text class="v">{{order.feedTimesPerDay}} 次</text></view>
+    <view class="kv" wx:if="{{order.referencePrice}}"><text class="k">参考价</text><text class="v">¥{{order.referencePrice}}（私下结算）</text></view>
+  </view>
+
+  <!-- 接单志愿者：可查看服务档案与评价 -->
+  <view class="card" wx:if="{{order.assignedVolunteerId}}">
+    <view class="sec-title">接单志愿者</view>
+    <view class="vol-row" data-id="{{order.assignedVolunteerId}}" bindtap="onOpenVolunteer">
+      <image class="vol-avatar" src="/images/default-avatar.png" mode="aspectFill" />
+      <view class="vol-info">
+        <text class="vol-name">{{order.volunteerNickname || '接单志愿者'}}</text>
+        <text class="vol-link">查看服务档案与评价 ></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系方式 -->
+  <view class="card">
+    <view class="sec-title">联系方式</view>
+    <view class="kv">
+      <text class="k">{{order.contactType === 2 ? '手机号' : '微信号'}}</text>
+      <text class="v">{{contact ? contact.value : order.contactMasked}}</text>
+    </view>
+    <view class="kv" wx:if="{{contact && contact.addressDetail}}">
+      <text class="k">门牌</text>
+      <text class="v">{{contact.addressDetail}}</text>
+    </view>
+
+    <view class="lock-tip" wx:if="{{!order.canViewContact}}">
+      为保护隐私，联系方式仅在平台审核通过后对接单志愿者展示。
+    </view>
+
+    <view class="contact-actions" wx:if="{{order.canViewContact && !contact}}">
+      <button class="btn-primary small" bindtap="onViewContact">查看完整联系方式</button>
+    </view>
+    <view class="contact-actions" wx:if="{{contact}}">
+      <button class="btn-outline small" wx:if="{{order.contactType === 2}}" bindtap="onCall">拨打电话</button>
+      <button class="btn-outline small" wx:if="{{order.contactType === 1}}" bindtap="onCopyWechat">复制微信号</button>
+    </view>
+  </view>
+
+  <!-- 猫主：申请列表 -->
+  <view class="card" wx:if="{{isOwner && order.applications && order.applications.length > 0}}">
+    <view class="sec-title">接单申请（{{order.applications.length}}）</view>
+    <view class="app-item" wx:for="{{order.applications}}" wx:key="id">
+      <view class="app-head">
+        <image class="app-avatar" src="{{item.volunteerAvatar || '/images/default-avatar.png'}}" />
+        <view class="app-info">
+          <text class="app-name">{{item.volunteerNickname || '志愿者'}}</text>
+          <text class="app-stat">上门 {{item.volunteerDoneCount}} 次 · 信用 {{item.volunteerCreditScore || 100}} · {{item.ratingText}}</text>
+          <text class="app-stat app-region" wx:if="{{item.volunteerServiceRegions}}">服务区域：{{item.volunteerServiceRegions}}</text>
+          <text class="app-stat app-region" wx:elif="{{item.statusText}}">服务区域：未填写</text>
+          <text class="app-profile-link" data-id="{{item.volunteerId}}" catchtap="onOpenVolunteer">查看服务档案与评价 ›</text>
+        </view>
+        <text class="app-status">{{item.statusText}}</text>
+      </view>
+      <view class="app-msg" wx:if="{{item.message}}">“{{item.message}}”</view>
+      <view class="app-actions" wx:if="{{item.status === 0}}">
+        <view class="btn-reject" data-id="{{item.id}}" bindtap="onReject">拒绝</view>
+        <view class="btn-agree" data-id="{{item.id}}" bindtap="onAgree">同意</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 管理员审核 -->
+  <view class="card" wx:if="{{isAdmin && order.status === 2}}">
+    <view class="sec-title">平台审核</view>
+    <view class="lock-tip">猫主已同意接单，请核实后审核。通过后接单志愿者即可看到联系方式。</view>
+    <view class="app-actions">
+      <view class="btn-reject" bindtap="onAdminReject">驳回</view>
+      <view class="btn-agree" bindtap="onAdminApprove">通过</view>
+    </view>
+  </view>
+
+  <!-- 志愿者：我的申请状态 -->
+  <view class="card" wx:if="{{!isOwner && !isAdmin && myApplication}}">
+    <view class="sec-title">我的申请</view>
+    <view class="kv"><text class="k">状态</text><text class="v">{{myApplication.statusText}}</text></view>
+    <view class="kv" wx:if="{{myApplication.reviewComment}}"><text class="k">审核意见</text><text class="v">{{myApplication.reviewComment}}</text></view>
+  </view>
+
+  <!-- 猫主：我的评价 -->
+  <view class="card" wx:if="{{isOwner && order.myReview}}">
+    <view class="sec-title">我的评价</view>
+    <view class="rv-box">
+      <view class="rv-stars">{{order.myReview.starText}}</view>
+      <view class="rv-tags" wx:if="{{order.myReview.tags.length > 0}}">
+        <text class="rv-tag" wx:for="{{order.myReview.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="rv-content" wx:if="{{order.myReview.content}}">{{order.myReview.content}}</view>
+      <view class="rv-meta">
+        <text>{{order.myReview.timeText}}</text>
+        <text class="rv-status {{order.myReview.status === 1 ? 'ok' : ''}}">{{order.myReview.statusText}}</text>
+      </view>
+    </view>
+    <view class="lock-tip" wx:if="{{order.myReview.status === 0}}">审核通过后会展示在志愿者的服务记录里，通常 24 小时内完成。</view>
+  </view>
+
+  <!-- 猫主：待评价提醒 -->
+  <view class="review-tip" wx:if="{{isOwner && order.canReview}}">
+    服务已完成，请在 {{reviewDeadlineText}} 前评价。逾期未评价将自动结束订单。
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-outline" wx:if="{{isOwner && (order.status === 0 || order.status === 1 || order.status === 2)}}" bindtap="onCancel">取消订单</button>
+    <button class="btn-primary" wx:if="{{!isOwner && order.assignedVolunteerId === myUserId && order.status === 3}}" bindtap="onComplete">完成上门</button>
+    <button class="btn-outline" wx:if="{{isOwner && order.status === 4 && order.canReview}}" bindtap="onFinish">暂不评价</button>
+    <button class="btn-outline" wx:if="{{isOwner && order.status === 4 && !order.canReview}}" bindtap="onFinish">确认完成</button>
+    <button class="btn-primary" wx:if="{{isOwner && order.canReview}}" bindtap="onWriteReview">评价这次服务</button>
+    <button class="btn-primary" wx:if="{{!isOwner && !isAdmin && order.status <= 1 && !myApplication}}" bindtap="onApply">申请接单</button>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{!order}}">加载中…</view>

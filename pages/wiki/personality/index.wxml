@@ -1,4 +1,4 @@
-<brand-nav back="{{true}}" />
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
 <view class="container personality-page">
 
   <view class="p-hero">
@@ -39,5 +39,5 @@
     本测试为趣味互动，不构成心理学诊断或建议。品种性格仅为群体倾向，每只猫都是独立个体。
   </view>
 
-  <button class="btn-primary p-start" bindtap="startQuiz">开始测试 ›</button>
+  <button class="btn-primary p-start" bindtap="startQuiz" wx:if="{{!singlePage}}">开始测试 ›</button>
 </view>

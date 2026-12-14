@@ -150,3 +150,6 @@
   font-size: 24rpx;
   color: var(--ink-mute);
 }
+
+/* 朋友圈单页模式：底部留白避开微信固定操作栏 */
+.sp-page { padding-bottom: 180rpx; }

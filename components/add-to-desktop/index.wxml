@@ -1,0 +1,54 @@
+<view class="atd-mask" wx:if="{{show}}" bindtap="onClose">
+  <view class="atd-panel" catchtap="stopTap">
+    <view class="atd-handle"></view>
+
+    <!-- 标题 -->
+    <view class="atd-head">
+      <view class="atd-title">添加到手机桌面</view>
+      <view class="atd-close" bindtap="onClose">×</view>
+    </view>
+    <view class="atd-sub">像 App 一样，一点就打开「猫遇猫舍」，不用每次在微信里翻找</view>
+
+    <!-- 平台切换 -->
+    <view class="atd-tabs">
+      <view class="atd-tab {{platform === 'android' ? 'active' : ''}}"
+            data-platform="android" bindtap="switchPlatform">安卓手机</view>
+      <view class="atd-tab {{platform === 'ios' ? 'active' : ''}}"
+            data-platform="ios" bindtap="switchPlatform">苹果 iPhone</view>
+    </view>
+
+    <!-- 图示：右上角三个点 -->
+    <view class="atd-demo">
+      <view class="atd-demo-bar">
+        <text class="atd-demo-caret">‹</text>
+        <text class="atd-demo-name">猫遇猫舍</text>
+        <view class="atd-demo-menu">
+          <view class="atd-demo-dot"></view>
+          <view class="atd-demo-dot"></view>
+          <view class="atd-demo-dot"></view>
+        </view>
+      </view>
+      <view class="atd-demo-hint">↑ 先点这里</view>
+    </view>
+
+    <!-- 步骤 -->
+    <view class="atd-steps">
+      <view class="atd-step" wx:for="{{steps}}" wx:key="index">
+        <view class="atd-step-no">{{index + 1}}</view>
+        <view class="atd-step-body">
+          <view class="atd-step-title">{{item.t}}</view>
+          <view class="atd-step-desc">{{item.d}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="atd-tip" wx:if="{{platform === 'android'}}">
+      找不到「添加到桌面」？去手机「设置 → 应用管理 → 微信 → 权限」，打开「创建桌面快捷方式」后再试。
+    </view>
+    <view class="atd-tip" wx:else>
+      iPhone 上微信版本不同，菜单项可能略有差异；若没有该选项，可点「在浏览器中打开」后按第 3 步操作。
+    </view>
+
+    <view class="atd-btn" bindtap="onClose">我知道了</view>
+  </view>
+</view>

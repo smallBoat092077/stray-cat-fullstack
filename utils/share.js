@@ -9,6 +9,7 @@
  * volunteer/leaderboard 等带自定义文案与 sid 归因逻辑，保持原样）。
  */
 const DEFAULT_COVER = '/images/share-cover.png';
+const TIMELINE_COVER = '/images/share-cover-square.png';
 const DEFAULT_TITLE = '猫遇猫舍 · 遇一只猫，安一个家';
 
 function pick(value, page) {
@@ -74,9 +75,39 @@ function appMessage(cfg) {
   };
 }
 
+/**
+ * 生成 onShareTimeline 方法（微信朋友圈）。
+ *
+ * 与 onShareAppMessage 不同：朋友圈只能分享「当前页面」，不支持 path；
+ * 返回对象只允许 title / query / imageUrl，且封面必须是 1:1 方图。
+ * 同步返回，不使用 promise 字段（低版本基础库不兼容）。
+ *
+ * @param {Object} cfg
+ *   title {String|Function} 朋友圈列表标题，过长会截断到 24 字
+ *   query {String|Function} 附加查询串，默认透传当前页面 options
+ *   cover {String|Function} 1:1 封面图，默认 /images/share-cover-square.png
+ *   sid   {Boolean}        是否自动附加 shareSid，默认 true
+ */
+function timeline(cfg) {
+  const c = cfg || {};
+  return function onShareTimeline() {
+    const page = this;
+    const title = pick(c.title, page) || DEFAULT_TITLE;
+    const query = String(buildQuery(page, c) || '').replace(/^[?&]+/, '');
+    const cover = pick(c.cover, page) || TIMELINE_COVER;
+    return {
+      title: String(title).slice(0, 24),
+      query,
+      imageUrl: cover
+    };
+  };
+}
+
 module.exports = {
   appMessage,
+  timeline,
   idQuery,
   DEFAULT_COVER,
+  TIMELINE_COVER,
   DEFAULT_TITLE
 };

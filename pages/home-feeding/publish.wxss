@@ -1,0 +1,194 @@
+.container {
+  padding: 24rpx;
+  padding-bottom: 60rpx;
+}
+
+.sec-title {
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--brand-deep);
+  letter-spacing: 2rpx;
+  margin-bottom: 8rpx;
+}
+
+.field {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--gold-mist);
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--ink-soft);
+  margin-bottom: 12rpx;
+}
+
+.req {
+  color: var(--brick);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  font-size: 28rpx;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 10rpx;
+  box-sizing: border-box;
+}
+
+/* 原生 input 必须显式给高度并用 line-height 垂直居中，
+   否则真机上 placeholder 会被挤到框底、下半部分被裁切 */
+.input {
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 20rpx;
+}
+
+.textarea {
+  height: 160rpx;
+  padding: 16rpx 20rpx;
+  line-height: 1.5;
+}
+
+.picker-value {
+  font-size: 28rpx;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 10rpx;
+  padding: 16rpx 20rpx;
+}
+
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.radio {
+  padding: 12rpx 30rpx;
+  margin-right: 16rpx;
+  margin-bottom: 8rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border: 1rpx solid var(--gold-mist);
+}
+
+.radio.on {
+  color: var(--paper);
+  background: linear-gradient(135deg, var(--brand-soft), var(--brand));
+  border-color: var(--brand);
+}
+
+.photo-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.photo-item {
+  position: relative;
+  width: 140rpx;
+  height: 140rpx;
+  margin: 0 16rpx 16rpx 0;
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+.photo {
+  width: 140rpx;
+  height: 140rpx;
+}
+
+.photo-loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: #FFFDF7;
+  background: rgba(12, 51, 41, 0.65);
+}
+
+.photo-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 0 0 0 10rpx;
+  background: rgba(12, 51, 41, 0.65);
+  color: #FFFDF7;
+  font-size: 28rpx;
+}
+
+.photo-add {
+  width: 140rpx;
+  height: 140rpx;
+  line-height: 140rpx;
+  text-align: center;
+  font-size: 52rpx;
+  color: var(--gold-deep);
+  background: var(--cream);
+  border: 1rpx dashed var(--gold);
+  border-radius: 10rpx;
+}
+
+.loc-row {
+  display: flex;
+  align-items: center;
+  background: var(--cream);
+  border-radius: 10rpx;
+  padding: 16rpx 20rpx;
+}
+
+.loc-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+.loc-placeholder {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--ink-mute);
+}
+
+.loc-arrow {
+  font-size: 34rpx;
+  color: var(--gold);
+}
+
+.privacy-note {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--ink-mute);
+  padding: 14rpx 18rpx;
+  background: var(--cream);
+  border-left: 6rpx solid var(--gold);
+  border-radius: 8rpx;
+}
+
+.submit {
+  margin-top: 32rpx;
+  width: 100%;
+}
+
+.submit-tip {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--ink-mute);
+  text-align: center;
+}

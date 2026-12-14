@@ -1,0 +1,111 @@
+.page {
+  padding: 24rpx;
+  padding-bottom: 60rpx;
+}
+
+.hint {
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border-left: 6rpx solid var(--gold);
+  border-radius: 8rpx;
+}
+
+.item {
+  padding: 26rpx;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.name {
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 30rpx;
+  color: var(--brand-deep);
+}
+
+.lv {
+  font-size: 22rpx;
+  color: var(--gold-deep);
+}
+
+.meta {
+  font-size: 22rpx;
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+.promise {
+  margin-top: 12rpx;
+  color: var(--brand-soft);
+}
+
+.block {
+  display: flex;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.block-label {
+  flex: none;
+  width: 132rpx;
+  color: var(--ink-mute);
+}
+
+.block-text {
+  flex: 1;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.block-text.strong {
+  color: var(--brand-deep);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
+.btn-hide,
+.btn-pass {
+  padding: 14rpx 40rpx;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  margin-left: 16rpx;
+}
+
+.btn-hide {
+  color: var(--brick);
+  background: #FBECEA;
+  border: 1rpx solid rgba(168, 69, 59, 0.25);
+}
+
+.btn-pass {
+  color: var(--paper);
+  background: linear-gradient(135deg, var(--brand-soft), var(--brand));
+}
+
+.empty {
+  padding: 140rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--ink-mute);
+}
+
+.loading {
+  padding: 30rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--ink-mute);
+}

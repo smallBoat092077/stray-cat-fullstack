@@ -341,12 +341,130 @@ const personalityApi = {
   },
   submit: (answers, durationMs) =>
     request({ url: '/wiki/personality/submit', method: 'POST', data: { answers, durationMs } }),
-  types: () => request({ url: '/wiki/personality/types' }),
+  // 公开只读：好友从分享卡片进来时本地可能残留失效 token，
+  // allowGuest 让 app.request 按游客静默重试，不弹登录页（后端 GET 本就匿名放行）
+  types: () => request({ url: '/wiki/personality/types', allowGuest: true }),
   my: () => request({ url: '/wiki/personality/my' })
 };
 
+// C 路线「外观品种推测」公开接口：游客可用、两态（命中/认不出）、照片只内存转发不落盘不写库
+const breedApi = {
+  recognize: (filePath) => {
+    return new Promise((resolve, reject) => {
+      const url = `${app.globalData.baseUrl}/breed/public/recognize`;
+      wx.uploadFile({
+        url,
+        filePath,
+        name: 'photo',
+        // 游客接口：刻意不带 Authorization，与登录态完全解耦
+        header: {
+          'ngrok-skip-browser-warning': 'true'
+        },
+        success: (res) => {
+          let data;
+          try {
+            data = JSON.parse(res.data);
+          } catch (e) {
+            reject(new Error('识别服务返回异常'));
+            return;
+          }
+          if (res.statusCode === 200 && data.code === 200) {
+            resolve(data.data);
+          } else {
+            reject(new Error(data.message || '识别失败'));
+          }
+        },
+        fail: () => reject(new Error('网络异常，请重试'))
+      });
+    });
+  }
+};
+
+// 首页「识别流浪猫」公开接口：游客可用，图片只在内存转发，不落盘不写库
+const recognizeApi = {
+  match: (filePath, topK) => {
+    return new Promise((resolve, reject) => {
+      const url = `${app.globalData.baseUrl}/recognize/public/match`
+        + (topK ? `?topK=${topK}` : '');
+      wx.uploadFile({
+        url,
+        filePath,
+        name: 'photo',
+        // 游客接口：刻意不带 Authorization，与登录态完全解耦
+        header: {
+          'ngrok-skip-browser-warning': 'true'
+        },
+        success: (res) => {
+          let data;
+          try {
+            data = JSON.parse(res.data);
+          } catch (e) {
+            reject(new Error('识别服务返回异常'));
+            return;
+          }
+          if (res.statusCode === 200 && data.code === 200) {
+            resolve(data.data);
+          } else {
+            reject(new Error(data.message || '识别失败'));
+          }
+        },
+        fail: () => reject(new Error('网络异常，请重试'))
+      });
+    });
+  }
+};
+
+// 上门喂养（P0）
+// 隐私：列表和详情只返回掩码，完整联系方式必须单独调 contact()，由后端鉴权并写审计。
+const homeFeedingApi = {
+  publish: (data) => request({ url: '/home-feeding/order', method: 'POST', data }),
+  myOrders: (params) => request({ url: '/home-feeding/orders/mine', data: params }),
+  detail: (id) => request({ url: `/home-feeding/order/${id}` }),
+  applications: (id) => request({ url: `/home-feeding/order/${id}/applications` }),
+  decide: (applicationId, data) =>
+    request({ url: `/home-feeding/application/${applicationId}/decide`, method: 'POST', data }),
+  finish: (id) => request({ url: `/home-feeding/order/${id}/finish`, method: 'POST' }),
+  cancel: (id) => request({ url: `/home-feeding/order/${id}/cancel`, method: 'POST' }),
+  available: (params) => request({ url: '/home-feeding/orders/available', data: params }),
+  applied: (params) => request({ url: '/home-feeding/orders/applied', data: params }),
+  apply: (id, data) => request({ url: `/home-feeding/order/${id}/apply`, method: 'POST', data }),
+  complete: (id) => request({ url: `/home-feeding/order/${id}/complete`, method: 'POST' }),
+  contact: (id) => request({ url: `/home-feeding/order/${id}/contact` }),
+  adminApplications: (params) => request({ url: '/home-feeding/admin/applications', data: params }),
+  adminReview: (applicationId, data) =>
+    request({ url: `/home-feeding/admin/application/${applicationId}/review`, method: 'POST', data }),
+  adminOrders: (params) => request({ url: '/home-feeding/admin/orders', data: params }),
+  adminPermission: (data) => request({ url: '/home-feeding/admin/permission', method: 'POST', data }),
+
+  // 接单权限申请
+  myPermission: () => request({ url: '/home-feeding/permission/my' }),
+  applyPermission: (data) => request({ url: '/home-feeding/permission/apply', method: 'POST', data }),
+  withdrawPermission: () => request({ url: '/home-feeding/permission/withdraw', method: 'POST' }),
+  adminPermissionApplies: (params) => request({ url: '/home-feeding/admin/permission-applies', data: params }),
+  adminReviewPermissionApply: (id, data) =>
+    request({ url: `/home-feeding/admin/permission-apply/${id}/review`, method: 'POST', data }),
+  adminPermissionCounts: () => request({ url: '/home-feeding/admin/permission-applies/counts' }),
+
+  // P1 服务评价
+  review: (id, data) => request({ url: `/home-feeding/order/${id}/review`, method: 'POST', data }),
+  myReview: (id) => request({ url: `/home-feeding/order/${id}/my-review` }),
+  volunteerProfile: (id, params) => request({ url: `/home-feeding/volunteer/${id}/profile`, data: params }),
+  adminReviews: (params) => request({ url: '/home-feeding/admin/reviews', data: params }),
+  auditReview: (id, data) => request({ url: `/home-feeding/admin/review/${id}/audit`, method: 'POST', data })
+};
+
+// 写操作幂等键：时间戳 + 随机数，保证同一次提交重试复用同一个值。
+// 服务端 home_feeding_idempotency 表按此键去重，防止超时重试重复扣粮/评价。
+function genIdempotencyKey(prefix) {
+  const t = Date.now().toString(36);
+  const r = Math.random().toString(36).slice(2, 10);
+  return `${prefix || 'op'}-${t}-${r}`;
+}
+
 module.exports = {
   resolveImageUrl,
+  genIdempotencyKey,
+  homeFeedingApi,
   transferApi,
   wikiApi,
   personalityApi,
@@ -361,6 +479,8 @@ module.exports = {
   regionApi,
   weatherApi,
   feedingApi,
+  recognizeApi,
+  breedApi,
   volunteerApi,
   adoptionApi,
   coinApi,

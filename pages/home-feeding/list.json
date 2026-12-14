@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "上门喂养",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index",
+    "region-picker": "/components/region-picker/index"
+  },
+  "enablePullDownRefresh": true
+}

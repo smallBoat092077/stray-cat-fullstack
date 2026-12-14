@@ -1,4 +1,5 @@
 const { wikiApi, resolveImageUrl } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
 
 const CATEGORY_META = {
   feeding: { name: '喂养', initial: '喂' },
@@ -30,12 +31,17 @@ function decorateArticle(a) {
 const share = require('../../utils/share');
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '猫咪百科 · 懂一点猫少走弯路',
+      cover: '/images/share-cover-square.png'
+    }),
   onShareAppMessage: share.appMessage({
     title: '猫咪百科 · 科学养猫小知识',
     path: '/pages/wiki/index'
   }),
 
   data: {
+    singlePage: false,
     categories: [],
     activeCategory: '',
     articles: [],
@@ -45,6 +51,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this.loadAll();
   },
 

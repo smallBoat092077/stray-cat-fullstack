@@ -1,0 +1,61 @@
+<brand-nav back="{{true}}" />
+
+<view class="container" wx:if="{{profile}}">
+  <!-- 头部统计 -->
+  <view class="card head-card">
+    <image class="avatar" src="{{profile.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+    <view class="name">{{profile.nickname || '志愿者'}}</view>
+    <view class="badge" wx:if="{{profile.canHomeFeeding}}">已开通上门投喂权限</view>
+    <view class="stats">
+      <view class="stat">
+        <text class="num">{{profile.doneCount || 0}}</text>
+        <text class="label">上门次数</text>
+      </view>
+      <view class="stat mid">
+        <text class="num">{{profile.creditScore || 100}}</text>
+        <text class="label">信用积分</text>
+      </view>
+      <view class="stat">
+        <text class="num gold">{{ratingText}}</text>
+        <text class="label">{{profile.reviewCount || 0}} 条评价</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务范围：猫主审核接单申请时最关心的信息之一 -->
+  <view class="card" wx:if="{{profile.serviceRegions || profile.serviceTime}}">
+    <view class="sec-title">服务范围</view>
+    <view class="kv" wx:if="{{profile.serviceRegions}}">
+      <text class="k">可服务区域</text>
+      <text class="v">{{profile.serviceRegions}}</text>
+    </view>
+    <view class="kv" wx:if="{{profile.serviceTime}}">
+      <text class="k">可服务时段</text>
+      <text class="v">{{profile.serviceTime}}</text>
+    </view>
+  </view>
+
+  <!-- 评价列表 -->
+  <view class="card">
+    <view class="sec-title">猫主评价</view>
+
+    <view class="rv-item" wx:for="{{reviews}}" wx:key="id">
+      <view class="rv-head">
+        <text class="rv-user">{{item.ownerLabel}}</text>
+        <text class="rv-stars">{{item.starText}}</text>
+      </view>
+      <view class="rv-content" wx:if="{{item.content}}">{{item.content}}</view>
+      <view class="rv-tags" wx:if="{{item.tags.length > 0}}">
+        <text class="rv-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+      </view>
+      <view class="rv-time">{{item.timeText}}</view>
+    </view>
+
+    <view class="empty" wx:if="{{loaded && reviews.length === 0}}">还没有通过审核的评价</view>
+    <view class="more" wx:if="{{reviews.length > 0 && !hasMore}}">没有更多了</view>
+  </view>
+
+  <view class="foot">评价均由平台审核后展示 · 仅显示猫咪名，不显示猫主信息</view>
+</view>
+
+<view class="loading" wx:if="{{!profile}}">加载中…</view>

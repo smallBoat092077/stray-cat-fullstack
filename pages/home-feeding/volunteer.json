@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "志愿者档案",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index"
+  }
+}

@@ -334,6 +334,19 @@ App({
           }
         },
         fail: (err) => {
+          // 网络层失败兜底：GET（天然幂等）自动重试一次；
+          // 写操作仅当带 idempotencyKey 时重试（服务端按 key 去重，不会重复扣粮/评价），
+          // 未带幂等键的写操作绝不重试，避免重复发布订单、重复评价等副作用。
+          const method = (options.method || 'GET').toUpperCase();
+          const hasIdemKey = !!(options.data && options.data.idempotencyKey);
+          const retryable = method === 'GET' || hasIdemKey;
+          if (retryable && !options.netRetried) {
+            setTimeout(() => {
+              this.request(Object.assign({}, options, { netRetried: true }))
+                .then(resolve).catch(reject);
+            }, 400);
+            return;
+          }
           wx.showToast({ title: '网络错误', icon: 'none' });
           reject(err);
         }

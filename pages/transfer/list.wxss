@@ -171,3 +171,6 @@
   background: #FBF4E4;
   border-top: 1rpx solid var(--gold-mist);
 }
+
+/* 朋友圈单页模式：底部留白避开微信固定操作栏 */
+.sp-page { padding-bottom: 180rpx; }

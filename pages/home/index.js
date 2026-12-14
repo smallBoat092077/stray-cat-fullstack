@@ -33,7 +33,7 @@ Page({
     // 模块开关由 bootstrap 下发，失败时按默认全开渲染骨架，接口回来后再隐藏
     modules: {
       hotspot: true, notice: true, leaderboard: true, lostCat: true, weather: true,
-      catTransfer: true, catWiki: true, catToolbox: true
+      catTransfer: true, catWiki: true, catToolbox: true, homeFeeding: true
     },
     // ① 热点
     hotspots: [],
@@ -70,7 +70,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '猫遇猫舍 · 遇一只猫，安一个家',
+      title: '猫遇猫舍 · 流浪猫档案、猫咪投喂与上门喂养',
       path: '/pages/home/index',
       imageUrl: '/images/share-cover.png'
     };
@@ -114,7 +114,7 @@ Page({
       const modules = Object.assign(
         {
           hotspot: true, notice: true, leaderboard: true, lostCat: true, weather: true,
-          catTransfer: true, catWiki: true, catToolbox: true
+          catTransfer: true, catWiki: true, catToolbox: true, homeFeeding: true
         },
         data.modules || {}
       );
@@ -237,12 +237,13 @@ Page({
   },
 
   onRecognize() {
-    wx.showModal({
-      title: '识别流浪猫',
-      content: '花纹识别功能正在内测，开放时间请留意公告',
-      showCancel: false,
-      confirmText: '我知道了'
-    });
+    // 一期开放：游客可直接进入，拍照比对已登记猫咪的花纹
+    wx.navigateTo({ url: '/pages/recognize/index' });
+  },
+
+  onBreed() {
+    // C 路线（1.4.4）：外观品种推测，独立页、游客可用、高置信诚实拒识
+    wx.navigateTo({ url: '/pages/breed/index' });
   },
 
   onFindCat() {
@@ -259,6 +260,18 @@ Page({
 
   onCatToolbox() {
     wx.navigateTo({ url: '/pages/toolbox/index' });
+  },
+
+  goCommunity() {
+    wx.navigateTo({ url: '/pages/community/index' });
+  },
+
+  onHomeFeeding() {
+    // 上门喂养涉及订单与联系方式，必须登录后进入
+    if (!getApp().ensureLogin()) {
+      return;
+    }
+    wx.navigateTo({ url: '/pages/home-feeding/list' });
   },
 
   // ---- 顶部消息铃铛 ----

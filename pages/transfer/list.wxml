@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container list-page">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} list-page">
 
   <!-- 区域筛选 -->
   <region-picker id="regionPicker" bind:change="onRegionChange" />
@@ -14,18 +14,18 @@
   <!-- 关键词搜索 + 我要转让 -->
   <view class="list-actions">
     <view class="search-box">
-      <input class="search-input" placeholder="搜索猫咪名字 / 品种" confirm-type="search"
+      <input class="search-input" wx:if="{{!singlePage}}" placeholder="搜索猫咪名字 / 品种" confirm-type="search"
              value="{{keyword}}" bindinput="onKeywordInput" bindconfirm="onSearch" />
-      <text class="search-btn" bindtap="onSearch">搜索</text>
+      <text class="search-btn" bindtap="onSearch" wx:if="{{!singlePage}}">搜索</text>
     </view>
-    <view class="publish-btn" bindtap="goPublish">＋ 我要转让</view>
+    <view class="publish-btn" bindtap="goPublish" wx:if="{{!singlePage}}">＋ 我要转让</view>
   </view>
 
   <view class="result-line" wx:if="{{!loading && !error && list.length > 0}}">为你找到 {{list.length}}+ 只等待新家的猫</view>
 
   <!-- 列表 -->
   <view class="post-card card" wx:for="{{list}}" wx:key="id"
-        data-id="{{item.id}}" bindtap="goDetail">
+        data-id="{{item.id}}" bindtap="{{singlePage ? '' : 'goDetail'}}">
     <image class="post-cover" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}" />
     <view class="post-cover post-cover-empty" wx:else><text>⌂</text></view>
     <view class="post-body">
@@ -48,7 +48,7 @@
   <view class="empty" wx:if="{{!loading && !error && list.length === 0}}">
     <text class="empty-icon">⌂</text>
     <text>这里还没有等待新家的猫，去发布一只吧</text>
-    <view class="empty-link" bindtap="goPublish">我要转让 ›</view>
+    <view class="empty-link" bindtap="goPublish" wx:if="{{!singlePage}}">我要转让 ›</view>
   </view>
   <!-- 页码翻页：每页固定 10 条 -->
   <pager current="{{pageNum}}" pages="{{totalPages}}" total="{{total}}" bind:change="onPagerChange" />

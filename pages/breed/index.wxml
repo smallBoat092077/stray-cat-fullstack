@@ -1,0 +1,61 @@
+<brand-nav back="{{true}}" />
+<view class="container breed-page">
+
+  <!-- 方案①：离屏降采样画布（固定定位、移出可视区，仅供 canvasToTempFilePath 导出使用，不影响布局） -->
+  <canvas type="2d" id="breed-downsample-canvas" style="position:fixed;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;"></canvas>
+
+  <view class="bd-hero">
+    <view class="bd-hero-kicker">CAT BREED GUESS</view>
+    <view class="bd-hero-title">认认它，像哪种猫</view>
+    <view class="bd-hero-sub">外观品种推测 · 趣味识别 · 没把握就直说认不出</view>
+  </view>
+
+  <block wx:if="{{phase === 'idle' || phase === 'error'}}">
+    <view class="card bd-upload" bindtap="onChooseImage">
+      <image wx:if="{{imagePath}}" class="bd-preview" src="{{imagePath}}" mode="aspectFill" />
+      <view wx:else class="bd-plus">＋</view>
+      <text class="bd-upload-title">{{phase === 'error' ? '重新拍照 / 选图' : '拍照 / 选图'}}</text>
+      <text class="bd-upload-sub">{{phase === 'error' ? errorMsg : '选择一张清晰、完整的猫咪照片'}}</text>
+    </view>
+    <view class="bd-tip">建议：光线充足、正面全身、不要逆光或遮挡</view>
+  </block>
+
+  <view wx:if="{{phase === 'loading'}}" class="card bd-loading">
+    <view class="bd-spinner"></view>
+    <text class="bd-loading-text">正在推测外观品种…</text>
+    <text class="bd-loading-sub">照片只在本次识别中使用，不会保存</text>
+  </view>
+
+  <block wx:if="{{phase === 'result'}}">
+    <!-- 命中态：模型非常自信才给品种 -->
+    <view wx:if="{{resultState === 'matched'}}" class="card bd-result">
+      <view class="bd-result-head">
+        <text class="bd-result-title">{{breedCn}}</text>
+        <text class="tag tag-success">外观推测</text>
+      </view>
+      <view class="bd-result-en">{{breed}}</view>
+      <view class="bd-match-row">{{confidenceText}} · 仅供参考</view>
+      <view class="bd-intro">{{breedIntro}}</view>
+      <view class="bd-inline-disclaimer">{{disclaimer}}</view>
+      <button class="btn-outline bd-again" bindtap="onChooseImage">再拍一张</button>
+    </view>
+
+    <!-- 认不出态：C 路线默认态，诚实拒识 -->
+    <view wx:else class="card bd-result">
+      <view class="bd-result-head">
+        <text class="bd-result-title">{{unmatchedTitle}}</text>
+        <text class="tag tag-info">没把握</text>
+      </view>
+      <view class="bd-result-desc">{{unmatchedDesc}}</view>
+      <button class="btn-outline bd-guide" bindtap="goRecognize">去比对已登记猫咪的花纹 ›</button>
+      <button class="btn-outline bd-guide" bindtap="goWiki">去看看猫咪百科 ›</button>
+      <button class="btn-outline bd-again" bindtap="onChooseImage">再拍一张</button>
+      <view class="bd-inline-disclaimer">{{disclaimer}}</view>
+    </view>
+  </block>
+
+  <view class="bd-disclaimer">
+    <text class="bd-disclaimer-title">温馨提示</text>
+    本功能为外观品种趣味推测，仅供娱乐参考，不能作为血统或领养决策依据；仅对特征明显的纯种猫给结果，认不出是正常情况。照片不会保存、不生成历史记录，游客也能用。
+  </view>
+</view>

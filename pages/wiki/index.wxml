@@ -1,16 +1,16 @@
-<brand-nav back="{{true}}" />
-<view class="container wiki-page">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} wiki-page">
 
   <!-- 测评大卡 -->
   <view class="wiki-hero">
     <view class="hero-deco"></view>
     <view class="hero-title">懂一点猫，少走弯路</view>
     <view class="hero-sub">10 道题，测出你的养猫知识盲区</view>
-    <button class="hero-btn" bindtap="goQuiz">开始测评 ›</button>
+    <button class="hero-btn" bindtap="goQuiz" wx:if="{{!singlePage}}">开始测评 ›</button>
   </view>
 
   <!-- 养猫人格测试入口 -->
-  <view class="personality-entry" bindtap="goPersonality">
+  <view class="personality-entry" bindtap="goPersonality" wx:if="{{!singlePage}}">
     <view class="personality-entry-icon">🐈</view>
     <view class="personality-entry-body">
       <view class="personality-entry-title">养猫人格测试</view>
@@ -20,7 +20,7 @@
   </view>
 
   <!-- 我的测评入口 -->
-  <view class="my-quiz-entry" bindtap="goMyQuiz">
+  <view class="my-quiz-entry" bindtap="goMyQuiz" wx:if="{{!singlePage}}">
     <text>我的测评记录</text>
     <text class="entry-arrow">›</text>
   </view>
@@ -46,7 +46,7 @@
   <view class="loading" wx:if="{{loading}}">加载中...</view>
   <view class="error-tip" wx:if="{{error}}" bindtap="onRetry">加载失败，点击重试</view>
 
-  <view class="art-card" wx:for="{{articles}}" wx:key="id" data-id="{{item.id}}" bindtap="goArticle">
+  <view class="art-card" wx:for="{{articles}}" wx:key="id" data-id="{{item.id}}" bindtap="{{singlePage ? '' : 'goArticle'}}">
     <image class="art-img" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}" />
     <view class="art-img art-img-empty" wx:else>{{item.initial}}</view>
     <view class="art-body">

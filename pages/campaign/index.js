@@ -1,4 +1,6 @@
 const { campaignApi, resolveImageUrl, messageApi } = require('../../utils/api');
+const singlePage = require('../../utils/single-page');
+const share = require('../../utils/share');
 const { LIFE_STATUS_MAP } = require('../../utils/constants');
 const attribution = require('../../utils/attribution');
 const { prefetchTemplates, setTemplateMap, requestSubscribe } = require('../../utils/subscribe');
@@ -10,7 +12,12 @@ const { prefetchTemplates, setTemplateMap, requestSubscribe } = require('../../u
  * 3. 站内消息「活动提醒」→ ?id=<活动id>
  */
 Page({
+  onShareTimeline: share.timeline({
+      title: '活动 · 猫遇猫舍',
+      cover: '/images/share-cover-square.png'
+    }),
   data: {
+    singlePage: false,
     campaign: null,
     cats: [],
     loading: true,
@@ -23,6 +30,7 @@ Page({
   },
 
   async onLoad(options) {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     this._code = (options && options.code) || '';
     this._id = (options && options.id) || '';
     let ctx = null;

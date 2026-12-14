@@ -1,5 +1,6 @@
-const { userApi, coinApi, feedingApi, messageApi, volunteerApi, uploadFile, resolveImageUrl } = require('../../utils/api');
+const { userApi, coinApi, feedingApi, messageApi, volunteerApi, homeFeedingApi, uploadFile, resolveImageUrl } = require('../../utils/api');
 const { TAB_PAGES } = require('../../utils/constants.js');
+const ads = require('../../utils/ads');
 
 const ROLE_MAP = { 0: '普通用户', 1: '志愿者', 2: '领养人', 3: '管理员' };
 
@@ -31,7 +32,10 @@ Page({
     // 我的志愿者申请状态：null未申请 / 0审核中 / 1已通过 / 2已拒绝
     volunteerApplyStatus: null,
     volunteerApplyText: '',
-    volunteerApplyId: null
+    volunteerApplyId: null,
+    // 上门接单权限：无权限时菜单项显示灰色「未开通」
+    permissionTag: '',
+    showAddDesktop: false
   },
 
   onShow() {
@@ -51,6 +55,7 @@ Page({
       this.loadUnread();
       this.refreshRole();
       this.loadVolunteerApply();
+      this.loadPermissionTag();
     } else {
       this.setData({
         userInfo: null,
@@ -62,8 +67,19 @@ Page({
         volunteerData: { ...EMPTY_VOLUNTEER },
         volunteerApplyStatus: null,
         volunteerApplyText: '',
-        volunteerApplyId: null
+        volunteerApplyId: null,
+        permissionTag: ''
       });
+    }
+  },
+
+  // 上门接单权限标签：已开通不显示，未开通显示灰色「未开通」
+  async loadPermissionTag() {
+    try {
+      const p = await homeFeedingApi.myPermission();
+      this.setData({ permissionTag: p && p.canHomeFeeding ? '' : '未开通' });
+    } catch (e) {
+      this.setData({ permissionTag: '' });
     }
   },
 
@@ -231,12 +247,8 @@ Page({
     });
   },
 
-  async onSignIn() {
-    if (this.data.signedToday) {
-      return;
-    }
-    try {
-      const res = await coinApi.signIn();
+  doSignIn() {
+    return coinApi.signIn().then((res) => {
       const streak = res.signInStreak || this.data.signInStreak;
       this.setData({
         coinBalance: res.balance,
@@ -248,9 +260,38 @@ Page({
         ? `签到成功，已连续 ${streak.current} 天`
         : '今日已签到';
       wx.showToast({ title: tip, icon: 'none' });
-    } catch (err) {
+    }).catch(() => {
       // 错误提示由 request 统一处理
+    });
+  },
+
+  async onSignIn() {
+    if (this.data.signedToday || this.signing) {
+      return;
     }
+    // 先确认登录态：未登录走统一登录引导，不让用户白看广告
+    const app = getApp();
+    if (!app.ensureLogin()) {
+      return;
+    }
+    this.signing = true;
+
+    // 激励视频门槛：完整看完 30s 广告才发放猫粮；中途退出或加载失败不发放。
+    // 广告组件本身不可用（未配置/运行期坏掉）时静默降级为直接签到，不阻塞主流程。
+    const finish = () => { this.signing = false; };
+    if (!ads.rewardedAvailable(ads.UTILITY_AD_UNIT_ID)) {
+      await this.doSignIn();
+      finish();
+      return;
+    }
+    const done = await ads.showRewardedVideo(ads.UTILITY_AD_UNIT_ID);
+    if (!done) {
+      finish();
+      wx.showToast({ title: '需看完视频才能领猫粮', icon: 'none' });
+      return;
+    }
+    await this.doSignIn();
+    finish();
   },
 
   goToPage(e) {
@@ -323,6 +364,15 @@ Page({
 
   onAbout() {
     wx.navigateTo({ url: '/pages/about/index' });
+  },
+
+  // 添加到桌面：微信小程序无直接 API，弹引导让用户按平台在微信菜单里手动添加
+  onAddToDesktop() {
+    this.setData({ showAddDesktop: true });
+  },
+
+  onCloseAddDesktop() {
+    this.setData({ showAddDesktop: false });
   },
 
   onClearCache() {

@@ -1,0 +1,115 @@
+<brand-nav back="{{true}}" />
+<view class="container">
+  <view class="card">
+    <view class="sec-title">猫咪信息</view>
+
+    <view class="field">
+      <text class="label">猫咪名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.catName}}" data-key="catName" bindinput="onInput" placeholder="如：橘子" maxlength="40" />
+    </view>
+
+    <view class="field">
+      <text class="label">猫咪照片（最多 6 张）</text>
+      <view class="photo-row">
+        <view class="photo-item" wx:for="{{photos}}" wx:key="local">
+          <image class="photo" src="{{item.local}}" mode="aspectFill" />
+          <view class="photo-loading" wx:if="{{item.uploading}}">上传中</view>
+          <view class="photo-del" data-index="{{index}}" catchtap="onRemovePhoto">×</view>
+        </view>
+        <view class="photo-add" bindtap="onChoosePhotos" wx:if="{{photos.length < 6}}">＋</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">是否打过疫苗</text>
+      <view class="radio-row">
+        <view class="radio {{form.vaccinated === 1 ? 'on' : ''}}" data-key="vaccinated" data-val="1" bindtap="onPick">已打</view>
+        <view class="radio {{form.vaccinated === 0 ? 'on' : ''}}" data-key="vaccinated" data-val="0" bindtap="onPick">未打</view>
+        <view class="radio {{form.vaccinated === 2 ? 'on' : ''}}" data-key="vaccinated" data-val="2" bindtap="onPick">不确定</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">猫龄（月）</text>
+      <input class="input" type="number" value="{{form.catAgeMonths}}" data-key="catAgeMonths" bindinput="onInput" placeholder="如：24" />
+    </view>
+
+    <view class="field">
+      <text class="label">性格描述</text>
+      <textarea class="textarea" value="{{form.personality}}" data-key="personality" bindinput="onInput" placeholder="如：亲人、怕生、会护食" maxlength="300" />
+    </view>
+
+    <view class="field">
+      <text class="label">此前是否被人投喂过</text>
+      <view class="radio-row">
+        <view class="radio {{form.fedBefore === 1 ? 'on' : ''}}" data-key="fedBefore" data-val="1" bindtap="onPick">有</view>
+        <view class="radio {{form.fedBefore === 0 ? 'on' : ''}}" data-key="fedBefore" data-val="0" bindtap="onPick">没有</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">健康 / 用药备注</text>
+      <textarea class="textarea" value="{{form.healthNote}}" data-key="healthNote" bindinput="onInput" placeholder="如：需每日喂药、有慢性病等" maxlength="500" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="sec-title">喂养地址</view>
+    <view class="field">
+      <text class="label">小区 / 街道 <text class="req">*</text></text>
+      <view class="loc-row" bindtap="onChooseLocation">
+        <text class="{{form.addressHint ? 'loc-text' : 'loc-placeholder'}}">{{form.addressHint || '点击选择位置'}}</text>
+        <text class="loc-arrow">›</text>
+      </view>
+    </view>
+    <view class="field">
+      <text class="label">楼栋门牌（审核通过后才展示给接单者）</text>
+      <input class="input" value="{{form.addressDetail}}" data-key="addressDetail" bindinput="onInput" placeholder="如：3 栋 2 单元 501" maxlength="100" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="sec-title">联系方式</view>
+    <view class="field">
+      <text class="label">联系方式类型</text>
+      <view class="radio-row">
+        <view class="radio {{form.contactType === 1 ? 'on' : ''}}" data-key="contactType" data-val="1" bindtap="onPick">微信号</view>
+        <view class="radio {{form.contactType === 2 ? 'on' : ''}}" data-key="contactType" data-val="2" bindtap="onPick">手机号</view>
+      </view>
+    </view>
+    <view class="field">
+      <text class="label">{{form.contactType === 2 ? '手机号' : '微信号'}} <text class="req">*</text></text>
+      <input class="input" value="{{form.contactValue}}" data-key="contactValue" bindinput="onInput" placeholder="{{form.contactType === 2 ? '请输入手机号' : '请输入微信号'}}" maxlength="40" />
+    </view>
+    <view class="privacy-note">联系方式将加密保存，仅在平台审核通过后对接单志愿者展示。</view>
+  </view>
+
+  <view class="card">
+    <view class="sec-title">服务安排</view>
+    <view class="field">
+      <text class="label">开始日期</text>
+      <picker mode="date" value="{{form.serviceStart}}" bindchange="onStartDate">
+        <view class="picker-value">{{form.serviceStart || '请选择'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">结束日期</text>
+      <picker mode="date" value="{{form.serviceEnd}}" bindchange="onEndDate">
+        <view class="picker-value">{{form.serviceEnd || '请选择'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">每日喂养次数</text>
+      <input class="input" type="number" value="{{form.feedTimesPerDay}}" data-key="feedTimesPerDay" bindinput="onInput" placeholder="如：2" />
+    </view>
+    <view class="field">
+      <text class="label">参考价（元，仅展示，双方私下结算）</text>
+      <input class="input" type="digit" value="{{form.referencePrice}}" data-key="referencePrice" bindinput="onInput" placeholder="如：60" />
+    </view>
+  </view>
+
+  <button class="btn-primary submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+    发布订单（消耗 100 猫粮）
+  </button>
+  <view class="submit-tip">发布即冻结 100 猫粮；无人接单或取消将全额返还，服务完成后作为平台服务费。</view>
+</view>

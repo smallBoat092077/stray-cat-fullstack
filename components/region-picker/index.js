@@ -16,9 +16,18 @@
 const { regionApi, geoApi } = require('../../utils/api');
 const { getCurrentLocation, notifyError } = require('../../utils/location');
 
-const STORAGE_KEY = 'regionFilter';
+const DEFAULT_STORAGE_KEY = 'regionFilter';
 
 Component({
+  // storageKey：手选记忆的存储键。同一小程序里多个业务列表各自记各自的选择，
+  // 默认沿用 'regionFilter'（猫咪/投喂/寻猫广场共用），上门喂养传独立键避免串味。
+  properties: {
+    storageKey: {
+      type: String,
+      value: DEFAULT_STORAGE_KEY
+    }
+  },
+
   data: {
     label: '全部',
     hasFilter: false,
@@ -45,7 +54,7 @@ Component({
     // ---------- 默认过滤 ----------
     async initDefault() {
       // 1) 手选记忆优先
-      const saved = wx.getStorageSync(STORAGE_KEY);
+      const saved = wx.getStorageSync(this.data.storageKey);
       if (saved && saved.label) {
         this.applyFilter(saved, false);
         return;
@@ -88,7 +97,7 @@ Component({
       const hasFilter = !!(f.provinceCode || f.cityCode || f.districtCode);
       this.setData({ label: f.label, hasFilter, currentFilter: f });
       if (save) {
-        wx.setStorageSync(STORAGE_KEY, f);
+        wx.setStorageSync(this.data.storageKey, f);
       }
       this.triggerEvent('change', {
         provinceCode: f.provinceCode,
@@ -220,7 +229,7 @@ Component({
 
     // ---------- 全部 ----------
     clearFilter() {
-      wx.removeStorageSync(STORAGE_KEY);
+      wx.removeStorageSync(this.data.storageKey);
       this.applyFilter({ label: '全部' }, false);
     },
 

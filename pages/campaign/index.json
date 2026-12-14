@@ -5,5 +5,8 @@
   "navigationBarTitleText": "活动",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "singlePage": {
+    "navigationBarFit": "squeezed"
+  }
 }

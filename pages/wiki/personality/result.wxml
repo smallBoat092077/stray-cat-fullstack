@@ -3,9 +3,15 @@
 
   <view class="loading" wx:if="{{loading}}">加载中...</view>
 
+  <!-- 好友分享态：明确这是好友的结果，且链接不含个人信息 -->
+  <view class="pr-shared-note" wx:if="{{!loading && shared && !sharedError}}">
+    <text class="pr-shared-note-icon">✦</text>
+    <text>好友分享的养猫人格卡 · 结果由好友答题生成，不含任何个人信息</text>
+  </view>
+
   <block wx:if="{{!loading && result}}">
     <view class="pr-card" style="border-color: {{accent}}">
-      <view class="pr-kicker">我的养猫人格</view>
+      <view class="pr-kicker">{{shared ? 'TA 的养猫人格' : '我的养猫人格'}}</view>
       <view class="pr-between">
         <view class="pr-name">{{name}}</view>
         <view class="pr-match">
@@ -14,7 +20,7 @@
         </view>
       </view>
       <view class="pr-en" wx:if="{{enName}}">{{enName}}</view>
-      <image class="pr-cover" src="{{cover}}" mode="aspectFill" wx:if="{{cover}}"></image>
+      <image class="pr-cover" src="{{cover}}" mode="aspectFill" wx:if="{{cover}}" binderror="onCoverError"></image>
       <view class="pr-breed" wx:if="{{breed}}">🐈 {{breed}}<text wx:if="{{breedDesc}}"> · {{breedDesc}}</text></view>
       <view class="pr-tags" wx:if="{{tags.length > 0}}">
         <text class="pr-tag" wx:for="{{tags}}" wx:key="index">#{{item}}</text>
@@ -22,7 +28,7 @@
       <view class="pr-oneliner" wx:if="{{oneLiner}}">「{{oneLiner}}」</view>
       <view class="pr-open-card" bindtap="openCard" hover-class="pr-open-card-hover">
         <text class="pr-open-icon">✦</text>
-        <text class="pr-open-text">点我 unfold · 查看我的养猫人格卡</text>
+        <text class="pr-open-text">{{shared ? '点我 unfold · 查看 TA 的养猫人格卡' : '点我 unfold · 查看我的养猫人格卡'}}</text>
         <text class="pr-open-arrow">›</text>
       </view>
     </view>
@@ -46,7 +52,7 @@
       <view class="pr-tip-text">{{survivalTip}}</view>
     </view>
 
-    <block wx:if="{{recommended.length > 0}}">
+    <block wx:if="{{!shared && recommended.length > 0}}">
       <view class="section-title">为你推荐</view>
       <view class="art-card" wx:for="{{recommended}}" wx:key="id" data-id="{{item.id}}" bindtap="goArticle">
         <image class="art-img" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}" />
@@ -58,13 +64,30 @@
       </view>
     </block>
 
-    <button class="btn-primary pr-btn" open-type="share">分享我的养猫人格</button>
-    <button class="btn-outline pr-btn pr-again" bindtap="goAgain">再测一次</button>
+    <button class="btn-primary pr-btn" open-type="share" wx:if="{{!shared}}">分享我的养猫人格</button>
+    <button class="btn-outline pr-btn pr-again" bindtap="goAgain" wx:if="{{!shared}}">再测一次</button>
 
-    <view class="pr-disclaimer">趣味测试，非心理诊断。本测试为趣味互动，不构成心理学诊断或建议。品种性格为群体倾向，每只猫都是独立个体。</view>
+    <button class="btn-primary pr-btn" open-type="share" wx:if="{{shared}}">分享给朋友</button>
+    <button class="btn-outline pr-btn pr-again" bindtap="goAgain" wx:if="{{shared}}">我也测一测</button>
+
+    <view class="pr-community" bindtap="goCommunity" hover-class="pr-community-hover">
+      <text class="pr-community-icon">🐾</text>
+      <text class="pr-community-text">认识更多猫友 · 领养对接 / 养猫答疑 / 救助交流</text>
+      <text class="pr-community-arrow">›</text>
+    </view>
+
+    <view class="pr-disclaimer">{{shared ? '好友分享的趣味测试结果，不含任何个人信息。' : '趣味测试，非心理诊断。'}}本测试为趣味互动，不构成心理学诊断或建议。品种性格为群体倾向，每只猫都是独立个体。</view>
   </block>
 
-  <view class="empty" wx:if="{{!loading && !result}}">
+  <!-- 好友态：types() 失败 / 无匹配人格型，不白屏，给出口 -->
+  <view class="empty" wx:if="{{!loading && sharedError}}">
+    <text class="empty-icon">猫</text>
+    <text>这张人格卡暂时无法打开</text>
+    <text class="pr-empty-hint">可能是链接不完整或网络暂时不可用</text>
+    <button class="btn-primary pr-btn" bindtap="goAgain">我也测一测</button>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && !result && !sharedError}}">
     <text class="empty-icon">猫</text>
     <text>还没有人格测试结果</text>
     <button class="btn-primary pr-btn" bindtap="goAgain">开始测试</button>
@@ -85,7 +108,7 @@
           <view class="pcard3d-face pcard3d-front" wx:if="{{cardFace === 'front'}}">
             <view class="pcard3d-cardback"></view>
             <view class="pcard3d-shine"></view>
-            <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" />
+            <image class="pcard3d-bg" src="{{cover}}" mode="aspectFill" binderror="onCoverError" />
             <view class="pcard3d-veil"></view>
             <view class="pcard3d-body">
               <view class="pcard3d-head">

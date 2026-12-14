@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}">
 
   <view class="loadmore" wx:if="{{loading}}">加载中...</view>
 
@@ -28,7 +28,7 @@
     <!-- 本活动的猫咪 -->
     <view class="cats" wx:if="{{cats.length > 0}}">
       <text class="section-title">本活动的猫咪</text>
-      <view class="cat-item card" wx:for="{{cats}}" wx:key="id" bindtap="goCat" data-id="{{item.id}}">
+      <view class="cat-item card" wx:for="{{cats}}" wx:key="id" data-id="{{item.id}}" bindtap="{{singlePage ? '' : 'goCat'}}">
         <image class="cat-cover" src="{{item.coverImage}}" mode="aspectFill" />
         <view class="cat-main">
           <text class="cat-name">{{item.name}}</text>
@@ -38,8 +38,8 @@
       </view>
     </view>
 
-    <!-- 双 CTA -->
-    <view class="actions">
+    <!-- 双 CTA：单页模式下隐藏（open-type=share 与订阅均不可用） -->
+    <view class="actions" wx:if="{{!singlePage}}">
       <button class="btn-primary" open-type="share">分享给朋友</button>
       <button class="btn-outline" wx:if="{{canSubscribe && !campaign.ended}}"
               bindtap="onSubscribe" disabled="{{subscribing}}">

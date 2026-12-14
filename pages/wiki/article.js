@@ -1,4 +1,7 @@
 const { wikiApi, resolveImageUrl } = require('../../utils/api.js');
+const share = require('../../utils/share.js');
+const singlePage = require('../../utils/single-page.js');
+const attribution = require('../../utils/attribution.js');
 
 const CATEGORY_NAME = {
   feeding: '喂养',
@@ -29,12 +32,18 @@ Page({
     related: [],
     loading: true,
     error: false,
-    favorited: false
+    favorited: false,
+    // 朋友圈单页模式（scene=1154）：隐藏导航/收藏/分享/相关阅读，只留正文
+    singlePage: false,
+    // 分享归因短码，预生成失败时为空串，不影响分享
+    shareSid: ''
   },
 
   onLoad(options) {
-    this.setData({ id: options.id });
+    const opts = options || {};
+    this.setData({ id: opts.id, singlePage: singlePage.isSinglePage() });
     this.loadArticle();
+    this.prepareShareSid();
   },
 
   async loadArticle() {
@@ -69,6 +78,27 @@ Page({
     }
   },
 
+  // 预生成分享短码：onShareAppMessage / onShareTimeline 都必须同步返回，
+  // 因此由 onLoad 先取好放进 data；单页模式无需再分享，跳过网络请求。
+  async prepareShareSid() {
+    if (this.data.singlePage || !this.data.id) {
+      return;
+    }
+    try {
+      const link = await attribution.createLink({
+        channel: 'share_card',
+        bizType: 'wiki_article',
+        bizId: this.data.id,
+        landingPage: 'pages/wiki/article'
+      });
+      if (link && link.sid) {
+        this.setData({ shareSid: link.sid });
+      }
+    } catch (e) {
+      // 生成失败就退回不带 sid 的分享，不影响正文阅读
+    }
+  },
+
   onRetry() {
     this.loadArticle();
   },
@@ -89,5 +119,14 @@ Page({
       path: `/pages/wiki/article?id=${this.data.id}`,
       imageUrl: '/images/share-cover.png'
     };
-  }
+  },
+
+  // 朋友圈：只能分享当前页，只返回 title / query / imageUrl（1:1 方图）
+  onShareTimeline: share.timeline({
+    title() {
+      const a = this.data.article || {};
+      return a.title || '猫咪百科 · 养猫干货';
+    },
+    query: share.idQuery
+  })
 });

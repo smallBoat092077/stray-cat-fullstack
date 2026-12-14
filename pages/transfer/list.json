@@ -6,5 +6,8 @@
     "region-picker": "/components/region-picker/index",
     "pager": "/components/pager/index"
   },
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "singlePage": {
+    "navigationBarFit": "squeezed"
+  }
 }

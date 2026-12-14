@@ -171,6 +171,12 @@
   line-height: 1.7;
 }
 
+.credit-text {
+  font-size: 22rpx;
+  color: var(--ink-mute);
+  line-height: 1.8;
+}
+
 .copyright {
   text-align: center;
   margin-top: 40rpx;
@@ -183,3 +189,6 @@
   line-height: 1.9;
   letter-spacing: 2rpx;
 }
+
+/* 朋友圈单页模式：底部留白避开微信固定操作栏 */
+.sp-page { padding-bottom: 180rpx; }

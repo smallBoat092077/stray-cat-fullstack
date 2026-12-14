@@ -1,4 +1,6 @@
 const { catApi, tipApi, feedingApi, resolveImageUrl } = require('../../utils/api');
+const singlePage = require('../../utils/single-page');
+const share = require('../../utils/share');
 const { LIFE_STATUS_MAP, GENDER_MAP } = require('../../utils/constants');
 const attribution = require('../../utils/attribution');
 const photoTopic = require('../../utils/photoTopic');
@@ -29,7 +31,13 @@ function splitImages(raw) {
 const COMMENT_PAGE_SIZE = 20;
 
 Page({
+  onShareTimeline: share.timeline({
+      title: '猫咪档案 · 猫遇猫舍',
+      query: share.idQuery,
+      cover: '/images/share-cover-square.png'
+    }),
   data: {
+    singlePage: false,
     cat: null,
     catImages: [],
     envImages: [],
@@ -59,6 +67,7 @@ Page({
   },
 
   async onLoad(options) {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     console.log('[detail] onLoad, options=', options);
     // 分享卡片带 ?id=，小程序码只带 scene=s=<sid>（page 不能带 query），
     // 后者靠 resolve 返回的 bizId 补齐猫咪 id

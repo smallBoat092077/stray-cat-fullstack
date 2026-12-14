@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "接单权限",
+  "usingComponents": {
+    "brand-nav": "/components/brand-nav/index"
+  },
+  "navigationStyle": "custom"
+}

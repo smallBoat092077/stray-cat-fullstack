@@ -1,4 +1,6 @@
 const { homeApi, feedingApi } = require('../../utils/api.js');
+const singlePage = require('../../utils/single-page');
+const share = require('../../utils/share');
 const attribution = require('../../utils/attribution');
 
 const VALID_TYPES = ['feeding', 'food', 'active'];
@@ -26,7 +28,13 @@ function decorateLegacy(list) {
 
 // 榜单是荣誉型传播：分享出去也不涉及利益，符合「不做返利做故事」的主线
 Page({
+  onShareTimeline: share.timeline({
+      title: '城市喂猫人荣誉榜',
+      query: function(){ const t=this.data.type||"feeding", p=this.data.period||"month"; return "type="+t+"&period="+p; },
+      cover: '/images/share-cover-square.png'
+    }),
   data: {
+    singlePage: false,
     ranks: [],
     loading: false,
     // 已登录用户自己的名次（跟随当前榜类型 / 榜期）
@@ -50,6 +58,7 @@ Page({
 
   // 首页「完整榜单」入口会把当前榜类型 / 榜期带过来
   onLoad(options) {
+    this.setData({ singlePage: singlePage.isSinglePage() });
     const type = (options && options.type) || 'feeding';
     const period = (options && options.period) || 'month';
     this.setData({

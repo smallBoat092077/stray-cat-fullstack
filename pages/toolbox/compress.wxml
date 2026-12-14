@@ -31,8 +31,8 @@
   <view class="ratio" wx:if="{{hasImage && ratioText}}">{{ratioText}}</view>
 
   <button class="btn-primary" wx:if="{{hasImage}}" bindtap="chooseImage">重新选择图片</button>
-  <button class="btn-primary save-btn" wx:if="{{hasImage}}" bindtap="saveToAlbum">保存到相册</button>
+  <button class="btn-primary save-btn" wx:if="{{hasImage}}" bindtap="saveToAlbum">看视频 · 保存到相册</button>
   <button class="btn-outline use-btn" wx:if="{{hasImage}}" bindtap="useForPublish">用于发布（带回上一页）</button>
 
-  <view class="tip-box">压缩完全在手机本地完成，原图不上传服务器。可先看预览效果再决定保存哪一档。</view>
+  <view class="tip-box">压缩完全在手机本地完成，原图不上传服务器。可先看预览效果再决定保存哪一档。看一段短视频后可保存到相册。</view>
 </view>

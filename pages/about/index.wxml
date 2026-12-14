@@ -1,5 +1,5 @@
-<brand-nav back="{{true}}" />
-<view class="container">
+<brand-nav back="{{true}}"  wx:if="{{!singlePage}}" />
+<view class="container {{singlePage ? 'sp-page' : ''}} {{singlePage ? 'sp-page' : ''}}">
   <view class="brand">
     <view class="paw-logo">🐾</view>
     <view class="app-name">{{about.appName}}</view>
@@ -18,7 +18,7 @@
 
   <view class="card">
     <view class="card-title">联系我们</view>
-    <view class="contact-row" bindtap="callAdmin" wx:if="{{about.phone}}">
+    <view class="contact-row" bindtap="callAdmin" wx:if="{{!singlePage && about.phone}}">
       <view class="c-icon">📞</view>
       <view class="c-body">
         <view class="c-label">管理员电话</view>
@@ -26,7 +26,7 @@
       </view>
       <view class="c-action">点击拨打</view>
     </view>
-    <view class="contact-row" bindtap="copyEmail" wx:if="{{about.email}}">
+    <view class="contact-row" bindtap="copyEmail" wx:if="{{!singlePage && about.email}}">
       <view class="c-icon">✉️</view>
       <view class="c-body">
         <view class="c-label">联系邮箱</view>
@@ -34,7 +34,20 @@
       </view>
       <view class="c-action">点击复制</view>
     </view>
+    <view class="contact-row" bindtap="copyWechat" wx:if="{{wechat}}">
+      <view class="c-icon">💬</view>
+      <view class="c-body">
+        <view class="c-label">客服微信号</view>
+        <view class="c-value">{{wechat}}</view>
+      </view>
+      <view class="c-action">点击复制</view>
+    </view>
     <view class="contact-tip" wx:if="{{about.contactTip}}">{{about.contactTip}}</view>
+  </view>
+
+  <view class="card" wx:if="{{datasetCredit}}">
+    <view class="card-title">数据与致谢</view>
+    <view class="credit-text">{{datasetCredit}}</view>
   </view>
 
   <view class="copyright">

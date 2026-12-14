@@ -3,5 +3,8 @@
   "usingComponents": {
     "brand-nav": "/components/brand-nav/index"
   },
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "singlePage": {
+    "navigationBarFit": "squeezed"
+  }
 }
