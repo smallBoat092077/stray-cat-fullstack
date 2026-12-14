@@ -249,6 +249,20 @@ recognizer:
   top-k: 3
   failure-cooldown-seconds: 30
 
+# C 路线「家养/纯血猫 外观品种推测」（1.4.4）：独立识别服务，不与 1.4.3 共容器。
+# 门限 P/S 是本服务唯一口径，Python 只回原始观测量不做判定。
+# 生产 env 不设 BREED_ENABLED 即为 false，灰度安全：未部署服务时接口一律降级，不影响任何现有功能。
+breed:
+  base-url: ${BREED_BASE_URL:http://breed:8001}
+  enabled: ${BREED_ENABLED:false}
+  connect-timeout-ms: 2000
+  # UAT 2 核/1.7G + swap 换页实测：空闲后首次推理 8.35s~15s，8s 会误判降级。
+  # 放宽到 30s 留 2x 余量；热态仍是 0.3~2s，不影响正常体验。可由 app.env 覆盖，无需重编 jar。
+  read-timeout-ms: ${BREED_READ_TIMEOUT_MS:30000}
+  # C 路线审定工作点（v2）：双门限 AND，mid(1024,q90) 回归 prec=0.9755 / cov=0.2099 / up=0.0929
+  prob-threshold: ${BREED_PROB_THRESHOLD:0.92}
+  proto-sim-threshold: ${BREED_PROTO_SIM_THRESHOLD:0.80}
+
 # 账号安全：安全邮件通道，按 provider 三选一互斥激活（缺省 log=模拟发信，验证码打日志便于验收取值）。
 #   log  = 模拟发信，只写日志（UAT 默认）
 #   smtp = QQ 邮箱 SMTP 真实发信（个人可用，凭据 = 邮箱 + SMTP 授权码，走 spring.mail 段）
@@ -263,3 +277,31 @@ security:
     ses-secret-id: ${MAIL_SES_SECRET_ID:}
     ses-secret-key: ${MAIL_SES_SECRET_KEY:}
     region: ap-guangzhou
+
+# Actuator 生产监控：只暴露关键指标端点，其余关闭防止泄露
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: false  # 不用 Prometheus 就关，减少负担
+    tags:
+      application: stray-cat
+
+# 上门喂养
+home-feeding:
+  # 联系方式 AES-GCM 密钥（Base64 编码 32 字节）。未配置时拒绝发布订单，绝不明文落库
+  # 生成: openssl rand -base64 32
+  contact-key: ${HOME_FEED_CONTACT_KEY:}
+  # 发布订单冻结猫粮数
+  publish-coin: ${HOME_FEED_PUBLISH_COIN:100}
+  # 同一猫主同时进行中的订单上限，防刷单
+  max-active-orders: ${HOME_FEED_MAX_ACTIVE:3}

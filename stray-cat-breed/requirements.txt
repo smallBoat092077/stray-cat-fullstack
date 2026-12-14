@@ -1,0 +1,10 @@
+# 家养/纯血猫 外观品种推测服务（C 路线，1.4.4-c）
+# 独立容器：不依赖 OpenCV / FAISS / MySQL，只做纯推理
+# torch / torchvision 版本必须与训练 POC 一致，否则 state_dict 与数值行为会漂移
+torch==2.6.0
+torchvision==0.21.0
+numpy==2.4.6
+Pillow==13.0.0
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20

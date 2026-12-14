@@ -9,12 +9,15 @@ import com.straycat.service.ContentSecurityService;
 import com.straycat.weixin.WxAccessTokenService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import jakarta.annotation.Resource;
@@ -34,6 +37,11 @@ public class ContentSecurityServiceImpl implements ContentSecurityService {
     private static final int MAX_CONTENT_LENGTH = 2500;
     private static final String API_URL =
             "https://api.weixin.qq.com/wxa/msg_sec_check?access_token={token}";
+    private static final String IMAGE_API_URL =
+            "https://api.weixin.qq.com/wxa/img_sec_check?access_token={token}";
+    /** 微信 img_sec_check 的 media 上限 2M；控制器在调用本方法前已拦截超限图片 */
+    private static final int MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+    private static final int ERRCODE_IMAGE_RISKY = 87014;
 
     @Value("${wechat.msg-sec-check.enabled:true}")
     private boolean enabled;
@@ -107,6 +115,71 @@ public class ContentSecurityServiceImpl implements ContentSecurityService {
         }
 
         judge(user, responseBody);
+    }
+
+    /**
+     * 游客图片识别的内容安全检查。与文本检查不同：接口不可用时放行（fail-open），
+     * 绝不因为微信侧故障把所有正常游客拦在门外；命中 87014 才拒绝。
+     */
+    @Override
+    public boolean checkImage(byte[] image) {
+        if (!enabled) {
+            return true;
+        }
+        if (image == null || image.length == 0) {
+            return false;
+        }
+        if (image.length > MAX_IMAGE_BYTES) {
+            log.warn("图片安全检查跳过：超过微信 2M 上限，size={}", image.length);
+            return true;
+        }
+        String token = accessTokenService.get();
+        if (token.isEmpty()) {
+            log.warn("图片安全检查跳过：access_token 获取失败（fail-open）");
+            return true;
+        }
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("media", new ByteArrayResource(image) {
+            @Override
+            public String getFilename() {
+                return "photo.jpg";
+            }
+        });
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        String responseBody;
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    IMAGE_API_URL, new HttpEntity<>(body, headers), String.class,
+                    Map.of("token", token));
+            responseBody = response.getBody();
+        } catch (Exception e) {
+            log.warn("img_sec_check 网络异常，放行并记录: {}", e.getMessage());
+            return true;
+        }
+
+        Map<String, Object> parsed;
+        try {
+            parsed = objectMapper.readValue(responseBody, Map.class);
+        } catch (Exception e) {
+            log.warn("img_sec_check 响应无法解析，放行并记录: {}", responseBody);
+            return true;
+        }
+        int errcode = parsed.get("errcode") instanceof Number n ? n.intValue() : 0;
+        if (errcode == ERRCODE_IMAGE_RISKY) {
+            log.warn("图片安全检查拦截：errcode=87014 errmsg={}", parsed.get("errmsg"));
+            return false;
+        }
+        if (errcode == 40001 || errcode == 42001) {
+            accessTokenService.invalidate();
+        }
+        if (errcode != 0) {
+            log.warn("img_sec_check errcode={} errmsg={}，按降级放行",
+                    errcode, parsed.get("errmsg"));
+        }
+        return true;
     }
 
     @SuppressWarnings("unchecked")

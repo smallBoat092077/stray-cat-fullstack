@@ -68,6 +68,11 @@ public class SysUser {
      */
     private Integer volunteerLevel;
 
+    /**
+     * 上门喂养接单权限：0 无 / 1 有。与 role 解耦，只能由管理员授予。
+     */
+    private Integer canHomeFeeding;
+
     /** 首触来源：mp / share / wxacode / offline / direct，只在创建时写入 */
     private String userSource;
 

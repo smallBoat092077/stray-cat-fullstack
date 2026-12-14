@@ -1,0 +1,193 @@
+{
+  "checks": [
+    {
+      "name": "BreedProperties 门限 P=0.90",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BreedProperties 门限 S=0.82",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BreedProperties 默认 enabled=false（灰度安全）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BreedClient 单端点 /api/breed/recognize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BreedClient 不复用 RecognizerClient（零耦合）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BreedClient 返回 null 表示降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Controller 路径 /breed/public/recognize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Controller 复用 PhotoValidator",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Controller 复用 ContentSecurityService",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Controller 双门限 AND 判定",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Controller 异常一律降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "VO 提供 matched/unmatched/degraded/rejected 四态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebConfig 加 /breed/public/** 免登白名单",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebConfig 保留一期 /recognize/public/** 白名单",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "application.yml 有 breed 配置段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "application.yml BREED_ENABLED 默认 false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "application.yml 门限 0.90/0.82",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.json 注册 pages/breed/index",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.js 定义 breedApi.recognize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.js 导出 breedApi",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breedApi 走 /breed/public/recognize 且不带 token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breed 页两态 matched/unmatched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breed 页游客不留痕（无 Storage）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breed 页 onHide/onUnload 清空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breed 页结果不可分享（hideShareMenu）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "breed 页跳转引导花纹比对/百科",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首页新增 onBreed 独立入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首页保留一期 onRecognize（未改）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首页入口文案用趣味识别口径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审核口径：用户可见文案无禁用词（鉴定/认证/判定/准确率）",
+      "ok": true,
+      "detail": "命中=[]"
+    },
+    {
+      "name": "审核口径：含固定免责声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审核口径：诚实拒识文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine.py 推理路径对齐 POC（features→avgpool→flatten→classifier[:3]）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine.py proto_sim 对全部原型取 max",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "engine.py 不做门限判定（门限在 Java）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "main.py 异常一律 HTTP 200 降级",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "独立服务端口 8001",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "meta": {
+    "pass": 37,
+    "fail": 0
+  }
+}

@@ -140,4 +140,68 @@ class PhotoValidatorTest {
         b[off] = (byte) v; b[off + 1] = (byte) (v >>> 8);
         b[off + 2] = (byte) (v >>> 16); b[off + 3] = (byte) (v >>> 24);
     }
+
+    int lengthOfLongestSubstring(String s) {
+        //判断字符串长度如果字符串长度为1则直接返回当前字符长
+        // 如果不是则进行左右相邻字符串比较，如果当前如果每次比较输出一个新的字符串
+        //新的字符串在此遇到当前字符串已经存在的字符，则结束，直接停止比较，把当前字符串保存到数组，最后取出最长的
+        if(s.length()>1){
+            int count = 0;
+            int num = 0;
+            for(int i=0;i<s.length();i++){
+                StringBuffer newStr = new StringBuffer();
+                newStr.append(s.charAt(i));
+                System.out.println("newStr:"+newStr);
+                for(int j=i+1;j<s.length();j++){
+                    if(newStr.toString().contains(String.valueOf(s.charAt(j)))){
+                        num = newStr.toString().length();
+                        count = num;
+                        break;
+                    }else{
+                        newStr.append(s.charAt(j));
+                        System.out.println("拼接后newStr:"+newStr);
+                        num = newStr.toString().length();
+                    }
+                    if(num>count){
+                        count = num;
+                        System.out.println("循环次数"+j+"结果"+count);
+                    }
+                }
+            }
+            return count;
+
+        }else{
+            return 1;
+        }
+
+    }
+    @Test
+    void test(){
+        System.out.println("开始测试");
+        int i= lengthOfLongestSubstring("aaaaa");
+        System.out.println("结束测试"+i);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

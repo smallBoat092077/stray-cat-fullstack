@@ -1,0 +1,484 @@
+{
+  "checks": [
+    {
+      "name": "健康检查 /health 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "模型已加载 ready=true",
+      "ok": true,
+      "detail": "ready=True error=None"
+    },
+    {
+      "name": "类别数 = 18",
+      "ok": true,
+      "detail": "classes=18"
+    },
+    {
+      "name": "服务标识正确",
+      "ok": true,
+      "detail": "service=stray-cat-breed"
+    },
+    {
+      "name": "40 张抽样 HTTP 与 POC 离线逐位对齐",
+      "ok": true,
+      "detail": "max|Δtop1p|=0.00e+00 max|Δsim|=0.00e+00 (eps=1e-05)"
+    },
+    {
+      "name": "命中态：存在满足 P/S 的图且服务返回成功",
+      "ok": true,
+      "detail": "example=C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_73.jpg"
+    },
+    {
+      "name": "命中态：契约字段齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "认不出态：未见类图被双门限挡下（Java 侧判 matched=false）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "坏图降级：HTTP 200 + degraded=true（绝不 500）",
+      "ok": true,
+      "detail": "status=200 body={'success': False, 'degraded': True, 'message': '照片无法识别，请换一张清晰的猫咪照片'}"
+    },
+    {
+      "name": "空图降级：HTTP 200 + degraded=true",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "全量 HTTP 推理无失败",
+      "ok": true,
+      "detail": "failed=0/1672"
+    },
+    {
+      "name": "C 门槛①：出结果精确率 >= 95%",
+      "ok": true,
+      "detail": "实测 0.9744"
+    },
+    {
+      "name": "C 门槛②：覆盖率 >= 20%",
+      "ok": true,
+      "detail": "实测 0.2006"
+    },
+    {
+      "name": "C 门槛③：未见类误认 <= 10%",
+      "ok": true,
+      "detail": "实测 0.0857"
+    },
+    {
+      "name": "与 POC 报告一致（精确率≈0.974）",
+      "ok": true,
+      "detail": "实测 0.9744"
+    },
+    {
+      "name": "与 POC 报告一致（覆盖率≈0.201）",
+      "ok": true,
+      "detail": "实测 0.2006"
+    },
+    {
+      "name": "与 POC 报告一致（未见误认≈0.086）",
+      "ok": true,
+      "detail": "实测 0.0857"
+    }
+  ],
+  "alignment": {
+    "sample": 40,
+    "eps": 1e-05,
+    "max_delta_top1p": 0.0,
+    "max_delta_sim": 0.0,
+    "passed": true,
+    "rows": [
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_128.jpg",
+        "off_p": 0.85124,
+        "svc_p": 0.85124,
+        "off_s": 0.70047,
+        "svc_s": 0.70047,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_28.jpg",
+        "off_p": 0.847812,
+        "svc_p": 0.847812,
+        "off_s": 0.703482,
+        "svc_s": 0.703482,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_73.jpg",
+        "off_p": 0.997593,
+        "svc_p": 0.997593,
+        "off_s": 0.896248,
+        "svc_s": 0.896248,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_104.jpg",
+        "off_p": 0.766649,
+        "svc_p": 0.766649,
+        "off_s": 0.839235,
+        "svc_s": 0.839235,
+        "class": "Sphynx",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_336.jpg",
+        "off_p": 0.611979,
+        "svc_p": 0.611979,
+        "off_s": 0.848401,
+        "svc_s": 0.848401,
+        "class": "Sphynx",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_155.jpg",
+        "off_p": 0.357621,
+        "svc_p": 0.357621,
+        "off_s": 0.788227,
+        "svc_s": 0.788227,
+        "class": "Sphynx",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_266.jpg",
+        "off_p": 0.997543,
+        "svc_p": 0.997543,
+        "off_s": 0.905397,
+        "svc_s": 0.905397,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_20.jpg",
+        "off_p": 0.994435,
+        "svc_p": 0.994435,
+        "off_s": 0.815122,
+        "svc_s": 0.815122,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_111.jpg",
+        "off_p": 0.989799,
+        "svc_p": 0.989799,
+        "off_s": 0.906715,
+        "svc_s": 0.906715,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_145.jpg",
+        "off_p": 0.293502,
+        "svc_p": 0.293502,
+        "off_s": 0.778766,
+        "svc_s": 0.778766,
+        "class": "Maine Coon",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_177.jpg",
+        "off_p": 0.927294,
+        "svc_p": 0.927294,
+        "off_s": 0.88309,
+        "svc_s": 0.88309,
+        "class": "Bengal",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_48.jpg",
+        "off_p": 0.909117,
+        "svc_p": 0.909117,
+        "off_s": 0.804298,
+        "svc_s": 0.804298,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_149.jpg",
+        "off_p": 0.982993,
+        "svc_p": 0.982993,
+        "off_s": 0.857934,
+        "svc_s": 0.857934,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_142.jpg",
+        "off_p": 0.972111,
+        "svc_p": 0.972111,
+        "off_s": 0.855043,
+        "svc_s": 0.855043,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_123.jpg",
+        "off_p": 0.37942,
+        "svc_p": 0.37942,
+        "off_s": 0.750065,
+        "svc_s": 0.750065,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_214.jpg",
+        "off_p": 0.851483,
+        "svc_p": 0.851483,
+        "off_s": 0.750752,
+        "svc_s": 0.750752,
+        "class": "Siamese",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_233.jpg",
+        "off_p": 0.974879,
+        "svc_p": 0.974879,
+        "off_s": 0.917136,
+        "svc_s": 0.917136,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_228.jpg",
+        "off_p": 0.62743,
+        "svc_p": 0.62743,
+        "off_s": 0.784626,
+        "svc_s": 0.784626,
+        "class": "American Bobtail",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_158.jpg",
+        "off_p": 0.606172,
+        "svc_p": 0.606172,
+        "off_s": 0.871008,
+        "svc_s": 0.871008,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_284.jpg",
+        "off_p": 0.997639,
+        "svc_p": 0.997639,
+        "off_s": 0.88585,
+        "svc_s": 0.88585,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_220.jpg",
+        "off_p": 0.397167,
+        "svc_p": 0.397167,
+        "off_s": 0.845775,
+        "svc_s": 0.845775,
+        "class": "American Shorthair",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_323.jpg",
+        "off_p": 0.973326,
+        "svc_p": 0.973326,
+        "off_s": 0.886541,
+        "svc_s": 0.886541,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_318.jpg",
+        "off_p": 0.936607,
+        "svc_p": 0.936607,
+        "off_s": 0.815591,
+        "svc_s": 0.815591,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_66.jpg",
+        "off_p": 0.993673,
+        "svc_p": 0.993673,
+        "off_s": 0.896604,
+        "svc_s": 0.896604,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_58.jpg",
+        "off_p": 0.978302,
+        "svc_p": 0.978302,
+        "off_s": 0.807714,
+        "svc_s": 0.807714,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_273.jpg",
+        "off_p": 0.976451,
+        "svc_p": 0.976451,
+        "off_s": 0.807101,
+        "svc_s": 0.807101,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_209.jpg",
+        "off_p": 0.517189,
+        "svc_p": 0.517189,
+        "off_s": 0.719917,
+        "svc_s": 0.719917,
+        "class": "American Bobtail",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_193.jpg",
+        "off_p": 0.935771,
+        "svc_p": 0.935771,
+        "off_s": 0.850079,
+        "svc_s": 0.850079,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_196.jpg",
+        "off_p": 0.612096,
+        "svc_p": 0.612096,
+        "off_s": 0.768391,
+        "svc_s": 0.768391,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_157.jpg",
+        "off_p": 0.93285,
+        "svc_p": 0.93285,
+        "off_s": 0.884328,
+        "svc_s": 0.884328,
+        "class": "Abyssinian",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_108.jpg",
+        "off_p": 0.775521,
+        "svc_p": 0.775521,
+        "off_s": 0.633363,
+        "svc_s": 0.633363,
+        "class": "Exotic Shorthair",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_37.jpg",
+        "off_p": 0.964986,
+        "svc_p": 0.964986,
+        "off_s": 0.75229,
+        "svc_s": 0.75229,
+        "class": "Siamese",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_31.jpg",
+        "off_p": 0.629855,
+        "svc_p": 0.629855,
+        "off_s": 0.811506,
+        "svc_s": 0.811506,
+        "class": "Norwegian Forest",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_349.jpg",
+        "off_p": 0.743718,
+        "svc_p": 0.743718,
+        "off_s": 0.793789,
+        "svc_s": 0.793789,
+        "class": "Ragdoll",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_280.jpg",
+        "off_p": 0.588347,
+        "svc_p": 0.588347,
+        "off_s": 0.764315,
+        "svc_s": 0.764315,
+        "class": "Siamese",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_65.jpg",
+        "off_p": 0.481341,
+        "svc_p": 0.481341,
+        "off_s": 0.735009,
+        "svc_s": 0.735009,
+        "class": "Siamese",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_270.jpg",
+        "off_p": 0.848946,
+        "svc_p": 0.848946,
+        "off_s": 0.775997,
+        "svc_s": 0.775997,
+        "class": "Siamese",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_7.jpg",
+        "off_p": 0.92457,
+        "svc_p": 0.92457,
+        "off_s": 0.839348,
+        "svc_s": 0.839348,
+        "class": "Ragdoll",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_34.jpg",
+        "off_p": 0.928794,
+        "svc_p": 0.928794,
+        "off_s": 0.765022,
+        "svc_s": 0.765022,
+        "class": "Ragdoll",
+        "same": true
+      },
+      {
+        "path": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Birman\\Birman_147.jpg",
+        "off_p": 0.509105,
+        "svc_p": 0.509105,
+        "off_s": 0.764506,
+        "svc_s": 0.764506,
+        "class": "Siamese",
+        "same": true
+      }
+    ]
+  },
+  "contract": {
+    "hit_example": "C:\\Users\\xuzhimo\\Documents\\Qoder\\2026-10-16\\5b639905\\.scratch\\breed-poc-v2\\data\\CatBreedsRefined-v2\\Abyssinian\\Abyssinian_73.jpg",
+    "hit_fields_complete": true,
+    "unmatched_ok": true,
+    "degraded_bad_ok": true,
+    "degraded_empty_ok": true
+  },
+  "threshold": {
+    "P": 0.9,
+    "S": 0.82,
+    "test_total": 972,
+    "unseen_total": 700,
+    "accepted": 195,
+    "correct": 190,
+    "precision": 0.9743589743589743,
+    "coverage": 0.2006172839506173,
+    "unseen_pass": 0.08571428571428572,
+    "http_fail": 0
+  },
+  "meta": {
+    "elapsed_sec": 29.9,
+    "pass": 17,
+    "fail": 0,
+    "service": "http://127.0.0.1:8001",
+    "timestamp": "2026-12-07 06:25:09"
+  }
+}

@@ -38,6 +38,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/campaign/detail",
                         // 首页热点点击记数：POST 但免登（GET 本就由 AuthInterceptor 匿名放行，无需重复加）
                         "/home/content/*/click",
+                        // 首页「识别流浪猫」：游客可用、不留痕，图片只内存转发
+                        "/recognize/public/**",
+                        // C 路线「外观品种推测」：独立入口，游客可用、不留痕，与花纹识别并行
+                        "/breed/public/**",
                         "/xpay/notify",
                         "/uploads/**",
                         "/v3/api-docs/**",

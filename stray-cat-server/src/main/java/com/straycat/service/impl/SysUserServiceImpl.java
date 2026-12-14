@@ -306,6 +306,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         SysUser update = new SysUser();
         update.setId(userId);
         update.setRole(role);
+        if (role.equals(ROLE_USER)) {
+            // 降为普通用户时联动清掉接单权限，否则后台会出现「不是志愿者却可接单」的脏数据
+            update.setCanHomeFeeding(0);
+        }
         update.setUpdatedAt(LocalDateTime.now());
         updateById(update);
         redisTemplate.delete(RoleInterceptor.cacheKey(userId));

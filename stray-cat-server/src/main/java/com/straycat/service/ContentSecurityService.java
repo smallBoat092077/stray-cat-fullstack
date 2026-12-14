@@ -19,4 +19,11 @@ public interface ContentSecurityService {
      * @param parts  该次提交里的所有自由文本字段，会合并成一次检测
      */
     void check(Long userId, int scene, String... parts);
+
+    /**
+     * 微信 img_sec_check：游客上传图片的内容安全检测（不需要 openid）。
+     *
+     * @return true=通过或安全接口不可用（按设计 fail-open 并记 warn）；false=命中违规，调用方必须拒绝
+     */
+    boolean checkImage(byte[] image);
 }

@@ -1,6 +1,8 @@
 package com.straycat.config;
 
 import com.straycat.common.MessageType;
+import com.straycat.entity.Region;
+import com.straycat.util.RegionMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -9,7 +11,11 @@ import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -39,6 +45,8 @@ public class DatabaseMigration implements ApplicationRunner {
             // 账号安全：已验证的安全邮箱（重复列异常由 execQuietly 忽略）
             execQuietly(stmt, "ALTER TABLE sys_user ADD COLUMN email VARCHAR(120) DEFAULT NULL");
             execQuietly(stmt, "ALTER TABLE sys_user ADD COLUMN email_verified TINYINT DEFAULT 0");
+            // 上门喂养：细粒度能力位，与 role 解耦，只能由管理员授予
+            execQuietly(stmt, "ALTER TABLE sys_user ADD COLUMN can_home_feeding TINYINT NOT NULL DEFAULT 0");
 
         } catch (Exception e) {
             log.warn("sys_user 迁移异常: {}", e.getMessage());
@@ -841,6 +849,297 @@ public class DatabaseMigration implements ApplicationRunner {
 
         } catch (Exception e) {
             log.warn("cat_transfer_post 位置字段迁移异常: {}", e.getMessage());
+        }
+
+        // 养猫人格测试：题库 / 人格卡 / 测试结果 3 表。与 sql/init.sql 双写，只做追加、不改上面既有语句。
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS personality_question (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '题目ID'," +
+                "  dimension VARCHAR(2) NOT NULL COMMENT 'E社交/O脑洞/C秩序/A共情/N细腻'," +
+                "  title VARCHAR(200) NOT NULL COMMENT '题干'," +
+                "  options_json TEXT COMMENT '选项JSON(含权重,服务端专用)'," +
+                "  scene_tag VARCHAR(30) COMMENT '场景标签'," +
+                "  variant_group VARCHAR(50) COMMENT '语义变体组'," +
+                "  last_used_at DATETIME COMMENT '最近被抽中时间(LRU)'," +
+                "  sort INT NOT NULL DEFAULT 0 COMMENT '排序'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿 1启用'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'," +
+                "  INDEX idx_dim_status (dimension, status, sort)," +
+                "  INDEX idx_scene (scene_tag)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-题库'"
+            );
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS personality_type (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '人格类型ID'," +
+                "  code VARCHAR(4) NOT NULL COMMENT 'EO/EA/EC/EN/OC/OA/CA/NA'," +
+                "  name VARCHAR(50) COMMENT '网感称号'," +
+                "  en_name VARCHAR(50) COMMENT '英文副标题'," +
+                "  breed VARCHAR(50) COMMENT '匹配猫品种'," +
+                "  breed_desc VARCHAR(200) COMMENT '品种性格解读'," +
+                "  tags_json VARCHAR(300) COMMENT '网感标签JSON'," +
+                "  one_liner VARCHAR(200) COMMENT '一句话人设'," +
+                "  readings_json TEXT COMMENT '养猫人设解读JSON'," +
+                "  survival_tip VARCHAR(300) COMMENT '生存指南'," +
+                "  recommend_article_ids VARCHAR(200) COMMENT '推荐文章ID JSON'," +
+                "  center_json VARCHAR(200) COMMENT '人格中心向量JSON'," +
+                "  color VARCHAR(20) COMMENT '卡片主色'," +
+                "  cover_url VARCHAR(500) COMMENT '卡片背景图'," +
+                "  sort INT NOT NULL DEFAULT 0 COMMENT '排序'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿 1启用'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'," +
+                "  UNIQUE KEY uk_code (code)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-人格卡配置'"
+            );
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS personality_result (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '结果ID'," +
+                "  user_id BIGINT COMMENT '登录用户ID(免登为空)'," +
+                "  answers_json TEXT COMMENT '作答JSON(供下次去重)'," +
+                "  scores_json VARCHAR(300) COMMENT '五维得分JSON'," +
+                "  type_code VARCHAR(4) COMMENT '匹配人格类型码'," +
+                "  match_percent INT COMMENT '匹配度百分比'," +
+                "  duration_ms INT COMMENT '答题耗时毫秒'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间'," +
+                "  INDEX idx_user_time (user_id, created_at)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-测试结果'"
+            );
+            log.info("迁移: 养猫人格测试 3 张表已就绪");
+
+        } catch (Exception e) {
+            log.warn("养猫人格测试建表异常: {}", e.getMessage());
+        }
+
+        migrateHomeFeeding();
+    }
+
+    /**
+     * 上门喂养相关表。全部 IF NOT EXISTS，可重复执行。
+     * 隐私字段（门牌、联系方式）落库前已加密，这里只存密文与掩码，绝不存明文。
+     */
+    private void migrateHomeFeeding() {
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS home_feeding_order (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '订单ID'," +
+                "  owner_id BIGINT NOT NULL COMMENT '猫主用户ID'," +
+                "  cat_name VARCHAR(40) NOT NULL COMMENT '猫咪名称'," +
+                "  cat_photos VARCHAR(1000) COMMENT '逗号分隔 /uploads/...，最多6张'," +
+                "  vaccinated TINYINT DEFAULT 2 COMMENT '0未打 1已打 2不确定'," +
+                "  cat_age_months INT COMMENT '猫龄(月)'," +
+                "  personality VARCHAR(300) COMMENT '性格描述'," +
+                "  fed_before TINYINT DEFAULT 0 COMMENT '此前是否被人投喂过 0否1是'," +
+                "  health_note VARCHAR(500) COMMENT '健康/用药等备注'," +
+                "  province_code VARCHAR(12) COMMENT '归属省'," +
+                "  city_code VARCHAR(12) COMMENT '归属市'," +
+                "  district_code VARCHAR(12) COMMENT '归属区'," +
+                "  address_hint VARCHAR(200) COMMENT '小区/街道级地址(公开可见)'," +
+                "  address_detail_enc VARCHAR(600) COMMENT '门牌等详细地址(AES-GCM密文)'," +
+                "  latitude DECIMAL(10,7) COMMENT '纬度'," +
+                "  longitude DECIMAL(10,7) COMMENT '经度'," +
+                "  contact_type TINYINT NOT NULL COMMENT '1微信 2手机'," +
+                "  contact_enc VARCHAR(600) NOT NULL COMMENT '联系方式(AES-GCM密文)'," +
+                "  contact_masked VARCHAR(60) COMMENT '联系方式掩码,如138****1234'," +
+                "  service_start DATE COMMENT '服务开始日期'," +
+                "  service_end DATE COMMENT '服务结束日期'," +
+                "  feed_times_per_day INT DEFAULT 1 COMMENT '每日喂养次数'," +
+                "  reference_price DECIMAL(10,2) COMMENT '平台参考价(仅展示,私下交易)'," +
+                "  coin_frozen INT NOT NULL DEFAULT 0 COMMENT '已冻结猫粮'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待接单 1有申请待处理 2待平台审核 3服务中 4待评价 5已完成 6已取消 7已关闭'," +
+                "  assigned_volunteer_id BIGINT COMMENT '当前接单志愿者'," +
+                "  application_id BIGINT COMMENT '当前生效申请ID'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'," +
+                "  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'," +
+                "  INDEX idx_status_time (status, created_at)," +
+                "  INDEX idx_owner (owner_id, created_at)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='上门喂养订单'"
+            );
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS home_feeding_application (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '申请ID'," +
+                "  order_id BIGINT NOT NULL COMMENT '订单ID'," +
+                "  volunteer_id BIGINT NOT NULL COMMENT '志愿者用户ID'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待猫主处理 1猫主已同意待审核 2平台通过 3猫主拒绝 4平台拒绝 5已撤回'," +
+                "  message VARCHAR(300) COMMENT '申请留言'," +
+                "  decided_at DATETIME COMMENT '猫主决策时间'," +
+                "  reviewer_id BIGINT COMMENT '审核管理员'," +
+                "  review_comment VARCHAR(200) COMMENT '审核意见'," +
+                "  reviewed_at DATETIME COMMENT '审核时间'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间'," +
+                "  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'," +
+                "  UNIQUE KEY uk_order_volunteer (order_id, volunteer_id)," +
+                "  INDEX idx_volunteer (volunteer_id, status)," +
+                "  INDEX idx_order (order_id, status)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='上门喂养接单申请'"
+            );
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS home_feeding_contact_audit (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '审计ID'," +
+                "  order_id BIGINT NOT NULL COMMENT '订单ID'," +
+                "  application_id BIGINT COMMENT '申请ID'," +
+                "  viewer_id BIGINT NOT NULL COMMENT '查看人ID'," +
+                "  viewer_role VARCHAR(20) COMMENT '查看人角色'," +
+                "  action VARCHAR(20) NOT NULL COMMENT '动作: view_contact'," +
+                "  ip VARCHAR(64) COMMENT '来源IP'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '时间'," +
+                "  INDEX idx_order (order_id, created_at)," +
+                "  INDEX idx_viewer (viewer_id, created_at)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='联系方式查看审计'"
+            );
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS volunteer_service_review (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '评价ID'," +
+                "  order_id BIGINT NOT NULL COMMENT '订单ID'," +
+                "  application_id BIGINT COMMENT '申请ID'," +
+                "  owner_id BIGINT NOT NULL COMMENT '评价人(猫主)'," +
+                "  volunteer_id BIGINT NOT NULL COMMENT '被评价志愿者'," +
+                "  rating TINYINT NOT NULL COMMENT '1-5星'," +
+                "  tags VARCHAR(200) COMMENT '标签,逗号分隔'," +
+                "  content VARCHAR(500) COMMENT '评价文字'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1通过 2隐藏'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'," +
+                "  UNIQUE KEY uk_order (order_id)," +
+                "  INDEX idx_volunteer (volunteer_id, status)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='志愿者服务评价'"
+            );
+
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS user_block_volunteer (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID'," +
+                "  owner_id BIGINT NOT NULL COMMENT '猫主ID'," +
+                "  volunteer_id BIGINT NOT NULL COMMENT '被拉黑志愿者ID'," +
+                "  order_id BIGINT COMMENT '触发拉黑的订单'," +
+                "  reason VARCHAR(200) COMMENT '原因'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '时间'," +
+                "  UNIQUE KEY uk_owner_volunteer (owner_id, volunteer_id)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='猫主拉黑志愿者'"
+            );
+
+            // 订单完成时间：评价时限（7 天）与后续"待评价超时自动完成"都以它为准
+            execQuietly(stmt, "ALTER TABLE home_feeding_order ADD COLUMN finished_at DATETIME COMMENT '完成时间(评价时限起点)'");
+
+            // 可接单按省/市/区筛选：编码 + 状态联合索引，避免区域筛选回表扫全表
+            execQuietly(stmt, "ALTER TABLE home_feeding_order ADD INDEX idx_region (province_code, city_code, district_code, status)");
+
+            // 评价审核留痕
+            execQuietly(stmt, "ALTER TABLE volunteer_service_review ADD COLUMN reviewer_id BIGINT COMMENT '审核管理员'");
+            execQuietly(stmt, "ALTER TABLE volunteer_service_review ADD COLUMN reviewed_at DATETIME COMMENT '审核时间'");
+            execQuietly(stmt, "ALTER TABLE volunteer_service_review ADD COLUMN review_comment VARCHAR(200) COMMENT '审核意见'");
+
+            // 接单权限申请。pending_flag 是生成列：status=0 时为 1，其余为 NULL，
+            // 配合 (applicant_id, pending_flag) 唯一索引保证同一人同时只有一条待审记录，
+            // 历史记录因 pending_flag 为 NULL 不会互相冲突。
+            execQuietly(stmt,
+                "CREATE TABLE IF NOT EXISTS home_feeding_permission_apply (" +
+                "  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '申请ID'," +
+                "  applicant_id BIGINT NOT NULL COMMENT '申请人(须为志愿者)'," +
+                "  service_regions VARCHAR(200) NOT NULL COMMENT '可服务区域'," +
+                "  service_time VARCHAR(120) NOT NULL COMMENT '可服务时段'," +
+                "  cat_experience VARCHAR(500) NOT NULL COMMENT '养猫经验'," +
+                "  visit_experience VARCHAR(500) COMMENT '上门喂养经验'," +
+                "  transport VARCHAR(60) NOT NULL COMMENT '交通方式'," +
+                "  emergency_plan VARCHAR(500) NOT NULL COMMENT '应急处理方案'," +
+                "  promise_accepted TINYINT NOT NULL DEFAULT 0 COMMENT '是否勾选承诺'," +
+                "  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1通过 2拒绝 3撤回 4已撤销 5已过期'," +
+                "  reviewer_id BIGINT COMMENT '审核人'," +
+                "  review_comment VARCHAR(300) COMMENT '审核意见'," +
+                "  reviewed_at DATETIME COMMENT '审核时间'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间'," +
+                "  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'," +
+                "  pending_flag TINYINT GENERATED ALWAYS AS (CASE WHEN status = 0 THEN 1 ELSE NULL END) STORED COMMENT '待审标记'," +
+                "  UNIQUE KEY uk_pending (applicant_id, pending_flag)," +
+                "  INDEX idx_applicant (applicant_id, created_at)," +
+                "  INDEX idx_status (status, created_at)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='上门喂养接单权限申请'"
+            );
+
+            // 写操作幂等表：发布订单/提交评价用客户端幂等键去重，防止超时重试导致重复扣粮或重复评价。
+            // result_ref 存业务结果（发布=订单id，评价=评价id）；UNIQUE(key) 做并发占位的原子保证。
+            stmt.execute(
+                "CREATE TABLE IF NOT EXISTS home_feeding_idempotency (" +
+                "  idempotency_key VARCHAR(64) NOT NULL PRIMARY KEY COMMENT '客户端幂等键'," +
+                "  user_id BIGINT NOT NULL COMMENT '发起用户'," +
+                "  biz_type VARCHAR(32) NOT NULL COMMENT '业务类型 PUBLISH/REVIEW'," +
+                "  result_ref VARCHAR(64) COMMENT '业务结果引用'," +
+                "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP," +
+                "  INDEX idx_user_time (user_id, created_at)" +
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='上门喂养写操作幂等表'"
+            );
+
+            log.info("迁移: 上门喂养 5 张表 + 权限申请表 + 幂等表已就绪");
+
+            // 存量订单区域回填：早期发布时没有落省市区编码，「可接单」按城市/区域筛选会漏单。
+            // 只补空值、不覆盖已有编码；字典为空（后台尚未同步）时跳过，下次启动再试。
+            backfillOrderRegions(conn);
+
+        } catch (Exception e) {
+            log.warn("上门喂养建表异常: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 用地址文本给存量订单补省市区编码。
+     * 只处理编码为空的行，已有编码一律不动；解析不出就保持为空（宁可漏筛，不可错标）。
+     */
+    private void backfillOrderRegions(Connection conn) {
+        try {
+            List<Region> regions = new ArrayList<>();
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT code, name, parent_code, level FROM region")) {
+                while (rs.next()) {
+                    Region r = new Region();
+                    r.setCode(rs.getString("code"));
+                    r.setName(rs.getString("name"));
+                    r.setParentCode(rs.getString("parent_code"));
+                    r.setLevel(rs.getInt("level"));
+                    regions.add(r);
+                }
+            }
+            if (regions.isEmpty()) {
+                log.info("区域回填跳过：行政区字典为空");
+                return;
+            }
+
+            List<Object[]> pending = new ArrayList<>();
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery(
+                         "SELECT id, address_hint FROM home_feeding_order " +
+                                 "WHERE address_hint IS NOT NULL AND address_hint <> '' " +
+                                 "AND (province_code IS NULL OR city_code IS NULL OR district_code IS NULL)")) {
+                while (rs.next()) {
+                    pending.add(new Object[]{rs.getLong(1), rs.getString(2)});
+                }
+            }
+            if (pending.isEmpty()) {
+                return;
+            }
+
+            int filled = 0;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE home_feeding_order SET province_code = ?, city_code = ?, district_code = ? " +
+                            "WHERE id = ? AND (province_code IS NULL OR city_code IS NULL OR district_code IS NULL)")) {
+                for (Object[] row : pending) {
+                    RegionMatcher.Codes codes = RegionMatcher.match((String) row[1], regions);
+                    if (codes == null || codes.isEmpty()) {
+                        continue;
+                    }
+                    ps.setString(1, codes.provinceCode);
+                    ps.setString(2, codes.cityCode);
+                    ps.setString(3, codes.districtCode);
+                    ps.setLong(4, (Long) row[0]);
+                    filled += ps.executeUpdate();
+                }
+            }
+            log.info("区域回填: 待处理 {} 条，已补全 {} 条", pending.size(), filled);
+        } catch (Exception e) {
+            log.warn("区域回填异常: {}", e.getMessage());
         }
     }
 

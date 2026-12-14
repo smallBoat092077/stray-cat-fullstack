@@ -16,6 +16,10 @@ public interface CoinService {
     String BIZ_TIP = "TIP";
     String BIZ_RECHARGE = "RECHARGE";
     String BIZ_RECHARGE_REFUND = "RECHARGE_REFUND";
+    /** 发布上门喂养订单冻结 */
+    String BIZ_HOME_FEED_PUBLISH = "HOME_FEED_PUBLISH";
+    /** 上门喂养订单取消返还 */
+    String BIZ_HOME_FEED_REFUND = "HOME_FEED_REFUND";
 
     int SIGNIN_REWARD = 5;
     int REPORT_REWARD = 10;

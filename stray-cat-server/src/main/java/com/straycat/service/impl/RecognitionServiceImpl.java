@@ -55,6 +55,53 @@ public class RecognitionServiceImpl implements RecognitionService {
         }
     }
 
+    /**
+     * 一期公开识别（游客可用）：复用 grade() 的分级与档案补全，
+     *  photos 只在内存里转发给 Python，不调用任何落盘 / 落库逻辑。
+     */
+    @Override
+    public RecognizeResultVO recognizePublic(byte[] photoBytes, String filename, Integer topK) {
+        if (photoBytes == null || photoBytes.length == 0) {
+            return RecognizeResultVO.degraded();
+        }
+        JsonNode response;
+        try {
+            // null = 灰度关闭 / 熔断 / 超时 / 非 2xx / JSON 解析失败，统一降级
+            response = recognizerClient.match(photoBytes, filename, topK);
+        } catch (Exception e) {
+            log.warn("公开识别转发异常，走降级: {}", e.getMessage());
+            return RecognizeResultVO.degraded();
+        }
+        if (response == null) {
+            return RecognizeResultVO.degraded();
+        }
+        try {
+            RecognizeResultVO vo = grade(response);
+            if (vo.isRejected()) {
+                return RecognizeResultVO.rejected(vo.getRejectReason(),
+                        "照片中未检测到猫咪，请重新拍摄");
+            }
+            if (!vo.isDegraded()) {
+                vo.setMessage(publicMessage(vo.getConfidence()));
+            }
+            return vo;
+        } catch (Exception e) {
+            log.warn("公开识别结果处理异常，走降级: {}", e.getMessage());
+            return RecognizeResultVO.degraded();
+        }
+    }
+
+    /** 公开页文案：不出现「手动选择任务猫咪」这类打卡语义 */
+    private static String publicMessage(String confidence) {
+        if ("high".equals(confidence)) {
+            return "找到啦，下面是相似度最高的猫咪";
+        }
+        if ("medium".equals(confidence)) {
+            return "仅供参考，请对照照片核对";
+        }
+        return "没有找到匹配的猫咪，可以重新拍一张";
+    }
+
     /** 二期：优先识别拒识闸门；其余只取 matches[].similarity，忽略 Python 的 success / message */
     private RecognizeResultVO grade(JsonNode response) {
         // 照片里没有可识别的猫咪：服务健康，但绝不返回任何候选，也不降级

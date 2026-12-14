@@ -51,3 +51,20 @@ target/
 
 # Vue admin build
 stray-cat-admin/dist/
+stray-cat-admin/dist-*/
+
+# Local smoke env / agent workspace / generated outputs
+.smoke-env/
+.slidep/
+.workbuddy/
+.workbuddy-shots/
+.wbapp_*.genie
+output/
+generated-images/
+prototype/
+nohup.err
+*.smoke-bak
+
+# Python
+__pycache__/
+*.pyc

@@ -24,7 +24,8 @@ public class AuthInterceptor implements HandlerInterceptor {
      * 这里放行但上方仍会解析 token，所以带 token 的用户照常拿到 userId。
      */
     private static final Set<String> ANONYMOUS_WRITE_PATHS =
-            Set.of("/wiki/quiz/submit", "/user/forgot-password/apply", "/user/reset-password-by-code");
+            Set.of("/wiki/quiz/submit", "/wiki/personality/submit",
+                    "/user/forgot-password/apply", "/user/reset-password-by-code");
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {

@@ -57,7 +57,16 @@ public enum MessageType {
     /** 志愿者申请被拒（发给申请人），bizId 是申请 id */
     VOLUNTEER_REJECTED("volunteerRejected", "志愿者申请未通过", "/pages/volunteer/detail?id=%d"),
     /** 新的志愿者申请待审核（发给管理员），bizId 是申请 id */
-    VOLUNTEER_NEW("volunteerNew", "有新的志愿者申请待审核", "/pages/admin/review");
+    VOLUNTEER_NEW("volunteerNew", "有新的志愿者申请待审核", "/pages/admin/review"),
+
+    /** 上门接单权限申请已提交（发给申请人），bizId 是申请 id */
+    HOME_FEEDING_PERMISSION_APPLIED("homeFeedingPermissionApplied", "上门接单权限申请已提交", "/pages/home-feeding/permission"),
+    /** 上门接单权限已开通（发给申请人），bizId 是申请 id */
+    HOME_FEEDING_PERMISSION_APPROVED("homeFeedingPermissionApproved", "上门接单权限已开通", "/pages/home-feeding/list"),
+    /** 上门接单权限未通过（发给申请人），bizId 是申请 id */
+    HOME_FEEDING_PERMISSION_REJECTED("homeFeedingPermissionRejected", "上门接单权限未通过", "/pages/home-feeding/permission"),
+    /** 新的上门权限申请待审核（发给管理员），bizId 是申请 id */
+    HOME_FEEDING_PERMISSION_NEW("homeFeedingPermissionNew", "有新的上门权限申请待审核", "/pages/home-feeding/admin");
 
     private final String templateKey;
     private final String title;

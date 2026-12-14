@@ -33,6 +33,9 @@ public class UserAdminVO {
     /** 志愿者等级 1~6 */
     private Integer volunteerLevel;
 
+    /** 是否具备上门喂养接单权限（管理员单独授予，非角色自带） */
+    private Boolean canHomeFeeding;
+
     /** 状态: 0禁用 1正常 */
     private Integer status;
 
@@ -57,6 +60,7 @@ public class UserAdminVO {
         vo.setCreditScore(user.getCreditScore());
         vo.setCoinBalance(user.getCoinBalance());
         vo.setVolunteerLevel(user.getVolunteerLevel());
+        vo.setCanHomeFeeding(user.getCanHomeFeeding() != null && user.getCanHomeFeeding() == 1);
         vo.setStatus(user.getStatus());
         vo.setCreatedAt(user.getCreatedAt());
         return vo;

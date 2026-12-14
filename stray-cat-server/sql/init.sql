@@ -593,3 +593,52 @@ CREATE TABLE IF NOT EXISTS cat_source_link (
     INDEX idx_link_status (link_status),
     INDEX idx_has_token (has_token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部猫咪链接采集表';
+
+-- 养猫人格测试（题库 / 人格卡 / 测试结果）。与 DatabaseMigration 双写，只做追加。
+CREATE TABLE IF NOT EXISTS personality_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '题目ID',
+    dimension VARCHAR(2) NOT NULL COMMENT 'E社交/O脑洞/C秩序/A共情/N细腻',
+    title VARCHAR(200) NOT NULL COMMENT '题干',
+    options_json TEXT COMMENT '选项JSON(含权重,服务端专用)',
+    scene_tag VARCHAR(30) COMMENT '场景标签',
+    variant_group VARCHAR(50) COMMENT '语义变体组',
+    last_used_at DATETIME COMMENT '最近被抽中时间(LRU)',
+    sort INT NOT NULL DEFAULT 0 COMMENT '排序',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿 1启用',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_dim_status (dimension, status, sort),
+    INDEX idx_scene (scene_tag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-题库';
+
+CREATE TABLE IF NOT EXISTS personality_type (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '人格类型ID',
+    code VARCHAR(4) NOT NULL COMMENT 'EO/EA/EC/EN/OC/OA/CA/NA',
+    name VARCHAR(50) COMMENT '网感称号',
+    en_name VARCHAR(50) COMMENT '英文副标题',
+    breed VARCHAR(50) COMMENT '匹配猫品种',
+    breed_desc VARCHAR(200) COMMENT '品种性格解读',
+    tags_json VARCHAR(300) COMMENT '网感标签JSON',
+    one_liner VARCHAR(200) COMMENT '一句话人设',
+    readings_json TEXT COMMENT '养猫人设解读JSON',
+    survival_tip VARCHAR(300) COMMENT '生存指南',
+    recommend_article_ids VARCHAR(200) COMMENT '推荐文章ID JSON',
+    center_json VARCHAR(200) COMMENT '人格中心向量JSON',
+    color VARCHAR(20) COMMENT '卡片主色',
+    cover_url VARCHAR(500) COMMENT '卡片背景图',
+    sort INT NOT NULL DEFAULT 0 COMMENT '排序',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿 1启用',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    UNIQUE KEY uk_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-人格卡配置';
+
+CREATE TABLE IF NOT EXISTS personality_result (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '结果ID',
+    user_id BIGINT COMMENT '登录用户ID(免登为空)',
+    answers_json TEXT COMMENT '作答JSON(供下次去重)',
+    scores_json VARCHAR(300) COMMENT '五维得分JSON',
+    type_code VARCHAR(4) COMMENT '匹配人格类型码',
+    match_percent INT COMMENT '匹配度百分比',
+    duration_ms INT COMMENT '答题耗时毫秒',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间',
+    INDEX idx_user_time (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='养猫人格测试-测试结果';

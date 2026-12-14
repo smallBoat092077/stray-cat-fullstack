@@ -35,6 +35,12 @@
       <el-table-column label="猫粮余额" width="100">
         <template #default="{ row }">{{ row.coinBalance ?? 0 }}</template>
       </el-table-column>
+      <el-table-column label="上门喂养" width="100">
+        <template #default="{ row }">
+          <el-tag v-if="row.role >= 1 && row.canHomeFeeding" type="success" size="small">可接单</el-tag>
+          <span v-else class="muted">—</span>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
           <span :class="{ muted: row.status === 0 }">{{ row.status === 0 ? '已禁用' : '正常' }}</span>

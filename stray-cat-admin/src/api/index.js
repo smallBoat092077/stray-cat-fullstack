@@ -208,3 +208,41 @@ export const catSourceLinkApi = {
   delete: (id) => http.delete(`/admin/cat-source-link/${id}`),
   batchDelete: (ids) => http.delete('/admin/cat-source-link/batch', { data: ids })
 };
+
+// 养猫人格测试管理（后端 @RequireRole(3)）
+export const catPersonalityApi = {
+  questions: (params) => http.get('/admin/personality/questions', { params }),
+  saveQuestion: (data) => http.post('/admin/personality/questions', data),
+  deleteQuestion: (id) => http.delete(`/admin/personality/questions/${id}`),
+  types: () => http.get('/admin/personality/types'),
+  saveType: (data) => http.post('/admin/personality/types', data),
+  deleteType: (id) => http.delete(`/admin/personality/types/${id}`),
+  // rawJson 原文直接发后端解析校验，前端不做 JSON.parse
+  importQuestions: (rawJson) => http.post('/admin/personality/questions/import', { rawJson })
+};
+
+// 上门喂养（后端全部 @RequireRole(3)）
+// 口径：application/review、permission、review/{id}/audit 都是 JSON body；
+// 列表类都是 GET query；orders 的 status 为空 = 全部。
+export const homeFeedingApi = {
+  // 待审核接单申请（猫主已同意、等平台放行）
+  applications: (params) => http.get('/home-feeding/admin/applications', { params }),
+  // 审核接单申请：body { approve, comment }
+  reviewApplication: (id, data) => http.post(`/home-feeding/admin/application/${id}/review`, data),
+  // 全部订单：query { pageNum, pageSize, status }
+  orders: (params) => http.get('/home-feeding/admin/orders', { params }),
+  // 待审核服务评价
+  reviews: (params) => http.get('/home-feeding/admin/reviews', { params }),
+  // 审核服务评价：body { approve, comment }
+  auditReview: (id, data) => http.post(`/home-feeding/admin/review/${id}/audit`, data),
+  // 志愿者权限审核列表：query { keyword, onlyGranted, pageNum, pageSize }
+  volunteers: (params) => http.get('/home-feeding/admin/volunteers', { params }),
+  // 授予/撤销接单权限：body { userId, enabled, reason }（撤销时 reason 必填）
+  permission: (data) => http.post('/home-feeding/admin/permission', data),
+  // 接单权限申请列表：query { status, pageNum, pageSize }
+  permissionApplies: (params) => http.get('/home-feeding/admin/permission-applies', { params }),
+  // 审核申请：body { approve, comment }（拒绝时 comment 必填）
+  reviewPermissionApply: (id, data) => http.post(`/home-feeding/admin/permission-apply/${id}/review`, data),
+  // 各状态计数，供 tab 角标
+  permissionApplyCounts: () => http.get('/home-feeding/admin/permission-applies/counts')
+};
