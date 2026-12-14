@@ -383,6 +383,9 @@ const breedApi = {
         fn(value);
       };
       timer = setTimeout(() => {
+        // 必须先 finish 再 abort：部分基础库 abort 会同步触发 fail，
+        // 先 settle 可保证超时统一走「认不出」，不会被 fail 改写成网络错误
+        finish(resolve, Object.assign({}, BREED_TIMEOUT_RESULT));
         try {
           if (task && task.abort) {
             task.abort();
@@ -390,33 +393,36 @@ const breedApi = {
         } catch (e) {
           // abort 失败不影响按超时返回
         }
-        finish(resolve, Object.assign({}, BREED_TIMEOUT_RESULT));
       }, BREED_TIMEOUT_MS);
-      task = wx.uploadFile({
-        url,
-        filePath,
-        name: 'photo',
-        timeout: BREED_TIMEOUT_MS,
-        // 游客接口：刻意不带 Authorization，与登录态完全解耦
-        header: {
-          'ngrok-skip-browser-warning': 'true'
-        },
-        success: (res) => {
-          let data;
-          try {
-            data = JSON.parse(res.data);
-          } catch (e) {
-            finish(reject, new Error('识别服务返回异常'));
-            return;
-          }
-          if (res.statusCode === 200 && data.code === 200) {
-            finish(resolve, data.data);
-          } else {
-            finish(reject, new Error(data.message || '识别失败'));
-          }
-        },
-        fail: () => finish(reject, new Error('网络异常，请重试'))
-      });
+      try {
+        task = wx.uploadFile({
+          url,
+          filePath,
+          name: 'photo',
+          timeout: BREED_TIMEOUT_MS,
+          // 游客接口：刻意不带 Authorization，与登录态完全解耦
+          header: {
+            'ngrok-skip-browser-warning': 'true'
+          },
+          success: (res) => {
+            let data;
+            try {
+              data = JSON.parse(res.data);
+            } catch (e) {
+              finish(reject, new Error('识别服务返回异常'));
+              return;
+            }
+            if (res.statusCode === 200 && data.code === 200) {
+              finish(resolve, data.data);
+            } else {
+              finish(reject, new Error(data.message || '识别失败'));
+            }
+          },
+          fail: () => finish(reject, new Error('网络异常，请重试'))
+        });
+      } catch (e) {
+        finish(reject, new Error('网络异常，请重试'));
+      }
     });
   }
 };

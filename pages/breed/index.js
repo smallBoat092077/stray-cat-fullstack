@@ -23,6 +23,13 @@ const INITIAL = {
 
 const FALLBACK_DISCLAIMER = '根据外观推测，仅供参考，不能作为血统或领养决策依据';
 
+// 整次识别（解码降采样 + 上传 + 等待结果）的兜底总时长：略长于后端 30s 读超时与接口层 35s 兜底，
+// 即使卡在降采样、上传回调不触发等任何环节，到点也一定结束等待并按「认不出」展示
+const TOTAL_TIMEOUT_MS = 36000;
+// 单步降采样保护时长：Canvas 读图/导出卡住时到点放弃降采样，回退上传原图
+const CANVAS_TIMEOUT_MS = 4000;
+const IMAGE_INFO_TIMEOUT_MS = 2500;
+
 // 审核口径：不展示百分比数字（避免「100%」被视作变相宣称准确率），
 // 改为定性档位。展示值取自后端 top1p，仅作趣味参考，不参与门限判定。
 function matchLevelText(value) {
@@ -66,6 +73,10 @@ Page({
 
   reset() {
     this._seq = (this._seq || 0) + 1;
+    if (this._watchdog) {
+      clearTimeout(this._watchdog);
+      this._watchdog = null;
+    }
     this.stopLoadingTicker();
     this.setData(Object.assign({}, INITIAL));
   },
@@ -86,6 +97,17 @@ Page({
       clearInterval(this._loadingTimer);
       this._loadingTimer = null;
     }
+  },
+
+  // 超时兜底：无论卡在哪一步，统一按「认不出」展示，不留错误态歧义
+  showTimeoutResult() {
+    this.setData({
+      phase: 'result',
+      resultState: 'unmatched',
+      unmatchedTitle: '这张没认出来',
+      unmatchedDesc: '这次识别等得有点久，已先按认不出处理，照片不会保存；换一张更清晰、光线更充足的照片再试试',
+      disclaimer: FALLBACK_DISCLAIMER
+    });
   },
 
   onChooseImage() {
@@ -123,6 +145,11 @@ Page({
   },
 
   async runRecognize(filePath) {
+    const seq = (this._seq = (this._seq || 0) + 1);
+    if (this._watchdog) {
+      clearTimeout(this._watchdog);
+      this._watchdog = null;
+    }
     this.setData({
       phase: 'loading',
       imagePath: filePath,
@@ -131,14 +158,25 @@ Page({
       loadingElapsed: 0
     });
     this.startLoadingTicker();
-    const seq = (this._seq = (this._seq || 0) + 1);
+    // 页面级看门狗：覆盖「降采样 → 上传 → 等待」整条链路，
+    // 防止某一步（如离屏 canvas 取图）悄悄挂起时不进入接口层计时，页面一直转圈
+    const watchdog = setTimeout(() => {
+      this._watchdog = null;
+      if (seq !== this._seq) {
+        return;
+      }
+      this._seq += 1; // 作废本次在途流程，后续迟到结果/异常不再改页面
+      this.stopLoadingTicker();
+      this.showTimeoutResult();
+    }, TOTAL_TIMEOUT_MS);
+    this._watchdog = watchdog;
     try {
       // 方案①：原图取图后做离屏 canvas 等比降采样（≤1024px）+ JPEG q=0.9，
       // 在保留识别质量的同时把上传体积控制在可接受范围；降采样失败则回退原图路径，不阻塞主流程
       const uploadPath = await this.downsample(filePath) || filePath;
       const result = await api.breedApi.recognize(uploadPath);
       if (seq !== this._seq) {
-        // 等待期间页面已重置/离开，丢弃迟到的结果
+        // 等待期间页面已重置/离开或已按超时处理，丢弃迟到的结果
         return;
       }
       if (!result || result.degraded) {
@@ -172,64 +210,116 @@ Page({
         });
       }
     } catch (e) {
+      if (seq !== this._seq) {
+        // 已被看门狗按超时处理，丢弃迟到异常
+        return;
+      }
       this.showError((e && e.message) || '网络异常，请重试');
     } finally {
+      if (this._watchdog === watchdog) {
+        clearTimeout(watchdog);
+        this._watchdog = null;
+      }
       this.stopLoadingTicker();
     }
   },
 
-  // 读取图片宽高（px），供等比降采样计算比例；读取失败返回 null，不抛错
+  // 读取图片宽高（px），供等比降采样计算比例；失败或超时返回 null，不抛错、不挂起
   getImageSize(path) {
     return new Promise((resolve) => {
-      wx.getImageInfo({
-        src: path,
-        success: (res) => resolve({ width: res.width, height: res.height }),
-        fail: () => resolve(null)
-      });
+      let done = false;
+      let guard = null;
+      const finish = (value) => {
+        if (done) {
+          return;
+        }
+        done = true;
+        if (guard) {
+          clearTimeout(guard);
+        }
+        resolve(value);
+      };
+      guard = setTimeout(() => finish(null), IMAGE_INFO_TIMEOUT_MS);
+      try {
+        wx.getImageInfo({
+          src: path,
+          success: (res) => finish({ width: res.width, height: res.height }),
+          fail: () => finish(null)
+        });
+      } catch (e) {
+        finish(null);
+      }
     });
   },
 
   // 把图片按比例画到离屏 canvas，导出为 JPEG 临时文件（q=0.9），返回 tempFilePath；
-  // canvas 节点不可用或导出失败时返回 null
+  // canvas 节点不可用、导出失败、卡住超时均返回 null，保证上层可回退原图上传
   renderToCanvas(src, width, height, quality) {
     return new Promise((resolve) => {
-      wx.createSelectorQuery()
-        .select('#breed-downsample-canvas')
-        .fields({ node: true, size: true })
-        .exec((res) => {
-          if (!res || !res[0] || !res[0].node) {
-            resolve(null);
-            return;
-          }
-          const canvas = res[0].node;
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          const img = wx.createImage();
-          img.onload = () => {
+      let done = false;
+      let guard = null;
+      const finish = (value) => {
+        if (done) {
+          return;
+        }
+        done = true;
+        if (guard) {
+          clearTimeout(guard);
+        }
+        resolve(value);
+      };
+      guard = setTimeout(() => finish(null), CANVAS_TIMEOUT_MS);
+      try {
+        wx.createSelectorQuery()
+          .select('#breed-downsample-canvas')
+          .fields({ node: true, size: true })
+          .exec((res) => {
             try {
-              ctx.clearRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-              wx.canvasToTempFilePath({
-                canvas,
-                x: 0,
-                y: 0,
-                width,
-                height,
-                destWidth: width,
-                destHeight: height,
-                fileType: 'jpg',
-                quality,
-                success: (f) => resolve(f && f.tempFilePath ? f.tempFilePath : null),
-                fail: () => resolve(null)
-              });
+              if (!res || !res[0] || !res[0].node) {
+                finish(null);
+                return;
+              }
+              const canvas = res[0].node;
+              // 小程序 Canvas 2D 取图用 node.createImage()，不存在全局 wx.createImage；
+              // 基础库不支持时直接放弃降采样，回退上传原图，避免回调永远不触发导致页面卡死
+              if (typeof canvas.createImage !== 'function') {
+                finish(null);
+                return;
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              const img = canvas.createImage();
+              img.onload = () => {
+                try {
+                  ctx.clearRect(0, 0, width, height);
+                  ctx.drawImage(img, 0, 0, width, height);
+                  wx.canvasToTempFilePath({
+                    canvas,
+                    x: 0,
+                    y: 0,
+                    width,
+                    height,
+                    destWidth: width,
+                    destHeight: height,
+                    fileType: 'jpg',
+                    quality,
+                    success: (f) => finish(f && f.tempFilePath ? f.tempFilePath : null),
+                    fail: () => finish(null)
+                  });
+                } catch (e) {
+                  finish(null);
+                }
+              };
+              img.onerror = () => finish(null);
+              img.src = src;
             } catch (e) {
-              resolve(null);
+              finish(null);
             }
-          };
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
+          });
+      } catch (e) {
+        finish(null);
+      }
     });
   },
 
