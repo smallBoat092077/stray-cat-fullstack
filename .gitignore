@@ -71,3 +71,10 @@ __pycache__/
 
 # Personal / credential documents (never commit)
 .private/
+
+# Local test artifacts (not committed)
+uat-test-*/
+品种识别-测试图片/
+品种识别-测试图片.zip
+tmp_*
+test-write.txt
