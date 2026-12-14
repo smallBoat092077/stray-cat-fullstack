@@ -24,6 +24,7 @@
     <view class="bd-spinner"></view>
     <text class="bd-loading-text">正在推测外观品种…</text>
     <text class="bd-loading-sub">照片只在本次识别中使用，不会保存</text>
+    <text class="bd-loading-tip">{{loadingElapsed > 0 ? '已等待 ' + loadingElapsed + ' 秒 · ' : ''}}最多等待 30 秒，超时会直接按「认不出」返回</text>
   </view>
 
   <block wx:if="{{phase === 'result'}}">

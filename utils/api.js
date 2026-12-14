@@ -347,15 +347,56 @@ const personalityApi = {
   my: () => request({ url: '/wiki/personality/my' })
 };
 
+// 前端兜底超时：后端品种识别等待上限默认 30s（breed.read-timeout-ms），
+// 前端取 35s 略长于后端，保证后端先返回；若网络或服务端卡死无响应，
+// 到点由前端主动 abort 并按「认不出」结束，页面不会一直转圈。
+const BREED_TIMEOUT_MS = 35000;
+const BREED_TIMEOUT_RESULT = {
+  success: true,
+  degraded: false,
+  rejected: false,
+  matched: false,
+  timedOut: true,
+  message: '识别超时，已按认不出处理',
+  unmatchedTitle: '这张没认出来',
+  unmatchedDesc: '这次识别等得有点久，已先按认不出处理，照片不会保存；换一张更清晰、光线更充足的照片再试试',
+  disclaimer: '根据外观推测，仅供参考，不能作为血统或领养决策依据'
+};
+
 // C 路线「外观品种推测」公开接口：游客可用、两态（命中/认不出）、照片只内存转发不落盘不写库
 const breedApi = {
   recognize: (filePath) => {
     return new Promise((resolve, reject) => {
       const url = `${app.globalData.baseUrl}/breed/public/recognize`;
-      wx.uploadFile({
+      let settled = false;
+      let task = null;
+      let timer = null;
+      const finish = (fn, value) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        fn(value);
+      };
+      timer = setTimeout(() => {
+        try {
+          if (task && task.abort) {
+            task.abort();
+          }
+        } catch (e) {
+          // abort 失败不影响按超时返回
+        }
+        finish(resolve, Object.assign({}, BREED_TIMEOUT_RESULT));
+      }, BREED_TIMEOUT_MS);
+      task = wx.uploadFile({
         url,
         filePath,
         name: 'photo',
+        timeout: BREED_TIMEOUT_MS,
         // 游客接口：刻意不带 Authorization，与登录态完全解耦
         header: {
           'ngrok-skip-browser-warning': 'true'
@@ -365,16 +406,16 @@ const breedApi = {
           try {
             data = JSON.parse(res.data);
           } catch (e) {
-            reject(new Error('识别服务返回异常'));
+            finish(reject, new Error('识别服务返回异常'));
             return;
           }
           if (res.statusCode === 200 && data.code === 200) {
-            resolve(data.data);
+            finish(resolve, data.data);
           } else {
-            reject(new Error(data.message || '识别失败'));
+            finish(reject, new Error(data.message || '识别失败'));
           }
         },
-        fail: () => reject(new Error('网络异常，请重试'))
+        fail: () => finish(reject, new Error('网络异常，请重试'))
       });
     });
   }

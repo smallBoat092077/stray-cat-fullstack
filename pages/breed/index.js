@@ -17,7 +17,8 @@ const INITIAL = {
   unmatchedTitle: '',
   unmatchedDesc: '',
   disclaimer: '',
-  errorMsg: ''
+  errorMsg: '',
+  loadingElapsed: 0
 };
 
 const FALLBACK_DISCLAIMER = '根据外观推测，仅供参考，不能作为血统或领养决策依据';
@@ -64,7 +65,27 @@ Page({
   },
 
   reset() {
+    this._seq = (this._seq || 0) + 1;
+    this.stopLoadingTicker();
     this.setData(Object.assign({}, INITIAL));
+  },
+
+  // 等待期间每秒刷新已等待秒数，让用户知道没有卡死；结果/错误/离开页面时停止
+  startLoadingTicker() {
+    this.stopLoadingTicker();
+    this._loadingTimer = setInterval(() => {
+      if (this.data.phase !== 'loading') {
+        return;
+      }
+      this.setData({ loadingElapsed: (this.data.loadingElapsed || 0) + 1 });
+    }, 1000);
+  },
+
+  stopLoadingTicker() {
+    if (this._loadingTimer) {
+      clearInterval(this._loadingTimer);
+      this._loadingTimer = null;
+    }
   },
 
   onChooseImage() {
@@ -106,13 +127,20 @@ Page({
       phase: 'loading',
       imagePath: filePath,
       resultState: '',
-      errorMsg: ''
+      errorMsg: '',
+      loadingElapsed: 0
     });
+    this.startLoadingTicker();
+    const seq = (this._seq = (this._seq || 0) + 1);
     try {
       // 方案①：原图取图后做离屏 canvas 等比降采样（≤1024px）+ JPEG q=0.9，
       // 在保留识别质量的同时把上传体积控制在可接受范围；降采样失败则回退原图路径，不阻塞主流程
       const uploadPath = await this.downsample(filePath) || filePath;
       const result = await api.breedApi.recognize(uploadPath);
+      if (seq !== this._seq) {
+        // 等待期间页面已重置/离开，丢弃迟到的结果
+        return;
+      }
       if (!result || result.degraded) {
         this.showError('识别服务暂不可用，请稍后再试');
         return;
@@ -145,6 +173,8 @@ Page({
       }
     } catch (e) {
       this.showError((e && e.message) || '网络异常，请重试');
+    } finally {
+      this.stopLoadingTicker();
     }
   },
 
