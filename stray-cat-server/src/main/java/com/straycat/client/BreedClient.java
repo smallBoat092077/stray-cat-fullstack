@@ -10,8 +10,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
@@ -51,10 +53,19 @@ public class BreedClient {
         return props.isEnabled();
     }
 
-    /** 转发照片；null = 降级。 */
-    public JsonNode recognize(byte[] bytes, String filename) {
+    /**
+     * 调用结果。body 非空 = 服务正常响应；timedOut = true 表示等待超过 read-timeout
+     * （默认 30s），调用方按「认不出」兜底；其余 body=null 且 timedOut=false 为普通降级。
+     */
+    public record Outcome(JsonNode body, boolean timedOut) {
+        static final Outcome DEGRADED = new Outcome(null, false);
+        static final Outcome TIMEOUT = new Outcome(null, true);
+    }
+
+    /** 转发照片，区分「超时」与「其他降级」。 */
+    public Outcome call(byte[] bytes, String filename) {
         if (!props.isEnabled() || bytes == null || bytes.length == 0) {
-            return null;
+            return Outcome.DEGRADED;
         }
         try {
             MultipartBody body = buildMultipart(bytes, filename);
@@ -70,21 +81,34 @@ public class BreedClient {
             int status = response.statusCode();
             if (status < 200 || status >= 300) {
                 log.warn("品种识别服务返回非 2xx: http={}", status);
-                return null;
+                return Outcome.DEGRADED;
             }
             JsonNode node = objectMapper.readTree(response.body());
             if (node == null || node.isNull()) {
                 log.warn("品种识别服务响应为空");
-                return null;
+                return Outcome.DEGRADED;
             }
-            return node;
+            return new Outcome(node, false);
+        } catch (HttpConnectTimeoutException e) {
+            // 连不上服务（2s 建连超时）属于服务不可用，走降级而非「认不出」
+            log.warn("品种识别服务连接超时: {}", e.getMessage());
+            return Outcome.DEGRADED;
+        } catch (HttpTimeoutException e) {
+            // 等待推理超过 read-timeout（默认 30s）：前端不再干等，按认不出兜底
+            log.warn("品种识别服务等待超时（{}ms），按认不出处理", props.getReadTimeoutMs());
+            return Outcome.TIMEOUT;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("品种识别服务调用被中断");
         } catch (IOException | IllegalArgumentException e) {
             log.warn("品种识别服务调用失败: {}", e.getMessage());
         }
-        return null;
+        return Outcome.DEGRADED;
+    }
+
+    /** 转发照片；null = 降级（兼容旧签名，内部复用 {@link #call}）。 */
+    public JsonNode recognize(byte[] bytes, String filename) {
+        return call(bytes, filename).body();
     }
 
     private String url(String path) {

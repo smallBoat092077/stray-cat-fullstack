@@ -83,6 +83,23 @@ public class BreedResultVO {
         return vo;
     }
 
+    /**
+     * 识别超时（等待超过 breed.read-timeout-ms，默认 30s）：按「认不出」返回，
+     * 与普通选图未命中同为 matched=false，前端走同一套认不出 UI，不再转圈或报错。
+     */
+    public static BreedResultVO timeout() {
+        BreedResultVO vo = new BreedResultVO();
+        vo.setSuccess(true);
+        vo.setDegraded(false);
+        vo.setRejected(false);
+        vo.setMatched(false);
+        vo.setMessage("识别超时，已按认不出处理");
+        vo.setDisclaimer(DEFAULT_DISCLAIMER);
+        vo.setUnmatchedTitle("这张没认出来");
+        vo.setUnmatchedDesc("这次识别等得有点久，已先按认不出处理，照片不会保存；换一张更清晰、光线更充足的照片再试试");
+        return vo;
+    }
+
     /** 认不出：诚实拒识，与命中态同为一次「成功」的识别，只是没把握出结果 */
     public static BreedResultVO unmatched(String disclaimer, String title, String desc) {
         BreedResultVO vo = new BreedResultVO();

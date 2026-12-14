@@ -78,7 +78,12 @@ public class BreedPublicController {
         }
 
         try {
-            JsonNode response = breedClient.recognize(bytes, photo.getOriginalFilename());
+            BreedClient.Outcome outcome = breedClient.call(bytes, photo.getOriginalFilename());
+            if (outcome.timedOut()) {
+                // 等待超过 breed.read-timeout-ms（默认 30s）：直接按「认不出」返回，前端停止转圈
+                return Result.success(BreedResultVO.timeout());
+            }
+            JsonNode response = outcome.body();
             if (response == null || response.path("degraded").asBoolean(false)
                     || !response.path("success").asBoolean(false)) {
                 return Result.success(BreedResultVO.degraded());
