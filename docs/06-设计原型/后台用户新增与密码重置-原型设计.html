@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台用户新增与密码重置 + 小程序找回 - 原型设计 v1.1</title>
+<style>
+  :root{
+    --ink:#14493C; --ink-deep:#0E362C; --paper:#FFFDF7; --gold:#C3A15F;
+    --gold-soft:#E8D9B5; --mint:#E3EFDE; --cream:#F7F0DE; --line:#D9CFB8;
+    --text:#263B33; --mute:#7D8C83; --danger:#B4543C; --ok:#3E7A63;
+    --table-fixed-bg:#FFFFFF; --shadow:0 10px 30px rgba(20,73,60,.12);
+    --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#F3F0E7;color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;}
+  .top{background:linear-gradient(120deg,#14493C,#0E362C);color:#F7F0DE;padding:20px 30px;border-bottom:3px solid var(--gold);}
+  .top h1{margin:0;font-family:var(--serif);font-size:23px;letter-spacing:1px;}
+  .top p{margin:7px 0 0;color:#D7E3D5;font-size:12px;}
+  .notice{margin:0;padding:9px 30px;background:#FBF6E9;border-bottom:1px solid var(--line);color:#6B5B3E;font-size:12px;}
+  .wrap{padding:24px 30px 60px;max-width:1180px;margin:0 auto;}
+  .legend{background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.9;color:#5B6B63;margin-bottom:22px;}
+  .legend b{color:var(--ink);}
+  .screen-title{font-family:var(--serif);font-size:15px;color:var(--ink);margin:26px 0 10px;display:flex;align-items:center;gap:8px;}
+  .screen-title b{background:var(--ink);color:#FFFDF7;font-size:11px;padding:2px 7px;border-radius:4px;font-family:sans-serif;}
+  .screen-sub{color:var(--mute);font-size:12px;margin:-4px 0 12px;}
+
+  /* 模拟后台页面 */
+  .app{background:#FFF;border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .app-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);}
+  .app-title{font-family:var(--serif);font-size:18px;color:var(--ink);}
+  .btn{border:1px solid var(--line);background:#FFF;color:var(--text);border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;}
+  .btn.primary{background:var(--ink);color:#FFFDF7;border-color:var(--ink);}
+  .btn.sm{padding:4px 10px;font-size:11px;}
+  .btn.danger-line{color:var(--danger);border-color:#E6C4B8;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .filter{display:flex;gap:10px;padding:14px 20px;border-bottom:1px solid #EEE;align-items:center;}
+  .input,.select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;background:#FFF;color:var(--text);}
+  .input:focus,.select:focus{outline:2px solid var(--gold-soft);border-color:var(--gold);}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{background:#F8F5EC;color:var(--ink);text-align:left;padding:10px 14px;font-weight:600;border-bottom:1px solid var(--line);}
+  td{padding:10px 14px;border-bottom:1px solid #F0EDE3;}
+  tr:hover td{background:color-mix(in srgb, var(--mint) 40%, #fff);}
+  .tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:10px;}
+  .tag.user{background:#EDF2EC;color:var(--ink);}
+  .tag.vol{background:#F6EBD3;color:#8A6A2F;}
+  .tag.admin{background:var(--ink);color:#FFF;}
+  .link-btn{border:0;background:none;color:var(--ink);cursor:pointer;font-size:11px;padding:2px 6px;}
+  .link-btn.reset{color:var(--danger);}
+  .pager{display:flex;justify-content:flex-end;gap:6px;padding:14px 20px;align-items:center;color:var(--mute);font-size:11px;}
+  .pg{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#FFF;cursor:pointer;}
+  .pg.on{background:var(--ink);color:#FFF;border-color:var(--ink);}
+
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(20,40,32,.42);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .dialog{background:#FFF;border-radius:14px;width:440px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;border-top:4px solid var(--gold);}
+  .dialog-head{padding:16px 20px 10px;font-family:var(--serif);font-size:16px;color:var(--ink);}
+  .dialog-body{padding:6px 20px 16px;}
+  .dialog-foot{padding:12px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #EEE;background:#FBF9F2;}
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:11px;color:var(--mute);margin-bottom:5px;}
+  .field .input,.field .select{width:100%;}
+  .hint{font-size:10px;color:var(--mute);margin-top:4px;line-height:1.5;}
+  .pwd-wrap{position:relative;}
+  .pwd-wrap .input{width:100%;padding-right:60px;}
+  .eye{position:absolute;right:8px;top:7px;font-size:11px;color:var(--ink);background:none;border:0;cursor:pointer;}
+  .confirm-box{text-align:center;padding:8px 4px;}
+  .confirm-ico{width:46px;height:46px;border-radius:50%;background:#FBF0E7;color:var(--danger);display:grid;place-items:center;font-size:24px;margin:0 auto 12px;}
+  .confirm-box p{margin:6px 0;font-size:13px;line-height:1.7;}
+
+  /* 临时密码展示 */
+  .pwd-card{background:linear-gradient(135deg,#F7F0DE,#EFE6CC);border:1px solid var(--gold-soft);border-radius:10px;padding:16px;text-align:center;margin:10px 0;}
+  .pwd-card .label{font-size:11px;color:var(--mute);}
+  .pwd-value{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:2px;color:var(--ink);font-weight:700;margin:10px 0;user-select:all;}
+  .copy-btn{border:1px solid var(--gold);background:#FFF;color:var(--ink);border-radius:20px;padding:5px 16px;font-size:11px;cursor:pointer;}
+  .warn{background:#FDF1EA;border:1px solid #EED6C8;color:#99543F;border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.7;margin-top:8px;}
+  .log-table td,.log-table th{font-size:11px;padding:8px 12px;}
+  .mono{font-family:ui-monospace,monospace;}
+
+  /* 手机原型 */
+  .phones{display:flex;gap:22px;flex-wrap:wrap;}
+  .phone{width:290px;background:#FFF;border:1px solid var(--gold-soft);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;flex:none;}
+  .phone-bar{background:var(--ink);color:#F7F0DE;padding:11px 16px;font-size:12px;display:flex;align-items:center;gap:8px;}
+  .phone-bar .bk{font-size:18px;line-height:1;}
+  .phone-body{padding:20px 18px 26px;min-height:470px;background:linear-gradient(180deg,#FFFDF7,#FBF6E9);}
+  .ph-brand{text-align:center;margin-bottom:18px;}
+  .ph-brand .mark{font-family:var(--serif);font-size:30px;color:var(--ink);}
+  .ph-brand .t{font-family:var(--serif);font-size:17px;color:var(--ink);margin-top:2px;}
+  .ph-card{background:#FFF;border:1px solid var(--gold-soft);border-radius:12px;padding:16px 14px;}
+  .ph-f{margin-bottom:14px;}
+  .ph-f label{display:block;font-size:11px;color:var(--mute);margin-bottom:5px;}
+  .ph-f .ipt{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--text);background:#FFF;}
+  .ph-f .ipt.ph{color:#B7B7B7;}
+  .ph-btn{width:100%;background:var(--ink);color:#FFFDF7;border:0;border-radius:24px;padding:11px;font-size:13px;margin-top:4px;}
+  .ph-link{text-align:right;font-size:11px;color:var(--ink);margin-top:-6px;margin-bottom:14px;text-decoration:underline;}
+  .ph-note{font-size:11px;color:#6B5B3E;background:#FBF6E9;border:1px solid var(--gold-soft);border-radius:8px;padding:9px 11px;line-height:1.7;margin-bottom:14px;}
+  .ph-title{font-family:var(--serif);font-size:15px;color:var(--ink);text-align:center;margin:2px 0 12px;}
+  .ph-success{text-align:center;padding:26px 8px;}
+  .ph-success .ok{width:56px;height:56px;border-radius:50%;background:var(--mint);color:var(--ok);display:grid;place-items:center;font-size:30px;margin:0 auto 14px;}
+  .ph-success p{font-size:13px;line-height:1.8;margin:6px 0;color:var(--text);}
+  .ph-menu{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:1px solid #F0EDE3;font-size:13px;}
+  .ph-menu .arr{color:var(--mute);}
+  .ph-hot{color:var(--danger);font-size:10px;border:1px solid #E6C4B8;border-radius:10px;padding:1px 6px;margin-left:6px;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>后台用户新增与密码重置 + 小程序密码找回 · 原型设计 <span style="font-size:12px;border:1px solid var(--gold);padding:2px 9px;border-radius:20px;color:var(--gold-soft);">v1.1 已确认</span></h1>
+  <p>后台：新增用户弹窗、重置密码二次确认 + 临时密码一次性展示、操作日志独立页、密码找回申请页。小程序：登录页/我的页「忘记密码？」→ 找回申请。共 8 屏。</p>
+</div>
+<div class="notice">已确认口径：Q1 随机临时密码 ｜ Q2 不送猫粮 ｜ Q3 重置后踢下线 ｜ Q4 禁止重置自己、允许新增管理员需二次确认 ｜ Q5 操作日志做独立页 ｜ Q6 小程序找回入口纳入本期 ｜ Q7 核实口径＝账号+昵称+手机号+说明。流程：开发 → UAT → 询问是否上生产。</div>
+
+<div class="wrap">
+  <div class="legend">
+    <b>权限：</b>两个操作后端均 <code>@RequireRole(3)</code>，前端按钮仅管理员可见。<br>
+    <b>新增用户：</b>账号唯一、密码 6–20 位、BCrypt 加密、角色限 0/1/3（不赠猫粮）。<br>
+    <b>重置密码：</b>系统生成 12 位随机临时密码，明文仅弹窗展示一次，服务端不存储、日志不记录；操作人线下转告用户。<br>
+    <b>审计：</b>新增 <code>admin_operation_log</code> 表记录 CREATE_USER / RESET_PASSWORD / 找回处理，含操作人、目标、时间、IP；<b>独立菜单页</b>可查询。<br>
+    <b>踢下线（Q3）：</b>重置密码时清空该用户所有 token，旧会话立即失效，需重新登录。<br>
+    <b>小程序找回（Q6/Q7）：</b>免登提交「账号+昵称+手机号+说明」→ 管理员后台核实 → 重置 → 电话转告临时密码（不站内下发）。
+  </div>
+
+  <!-- 屏1 用户列表 -->
+  <div class="screen-title"><b>01</b>用户与角色页 · 新增按钮与操作列</div>
+  <div class="screen-sub">页头加「新增用户」主按钮；表格操作列在原有「角色」「流水」基础上加「重置密码」（红色文字按钮）。</div>
+  <div class="app">
+    <div class="app-head">
+      <span class="app-title">用户与角色</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn">刷新</button>
+        <button class="btn primary" onclick="openDialog('dlg-create')">＋ 新增用户</button>
+      </div>
+    </div>
+    <div class="filter">
+      <input class="input" placeholder="昵称或账号" style="width:200px;">
+      <select class="select"><option>全部角色</option><option>普通用户</option><option>志愿者</option><option>管理员</option></select>
+      <button class="btn primary sm">搜索</button>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>昵称</th><th>账号</th><th>角色</th><th>信用积分</th><th>猫粮余额</th><th>状态</th><th>注册时间</th><th style="width:280px;">操作</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>28</td><td>管理员</td><td class="mono">admin</td><td><span class="tag admin">管理员</span></td><td>100</td><td>650</td><td>正常</td><td>2026-11-14</td>
+          <td>
+            <select class="select" style="width:96px;"><option>管理员</option></select>
+            <button class="link-btn">流水</button>
+            <button class="link-btn reset" onclick="openDialog('dlg-confirm')">重置密码</button>
+          </td>
+        </tr>
+        <tr>
+          <td>34</td><td>小满</td><td class="mono">huat_a_8193</td><td><span class="tag user">普通用户</span></td><td>100</td><td>30</td><td>正常</td><td>2026-11-15</td>
+          <td>
+            <select class="select" style="width:96px;"><option>普通用户</option><option>志愿者</option><option>管理员</option></select>
+            <button class="link-btn">流水</button>
+            <button class="link-btn reset" onclick="openDialog('dlg-confirm')">重置密码</button>
+          </td>
+        </tr>
+        <tr>
+          <td>35</td><td>阿满</td><td class="mono">huat_b_8193</td><td><span class="tag vol">志愿者</span></td><td>100</td><td>88</td><td>正常</td><td>2026-11-15</td>
+          <td>
+            <select class="select" style="width:96px;"><option>志愿者</option><option>普通用户</option><option>管理员</option></select>
+            <button class="link-btn">流水</button>
+            <button class="link-btn reset" onclick="openDialog('dlg-confirm')">重置密码</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pager"><span>共 65 条</span><span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">›</span></div>
+  </div>
+
+  <!-- 屏2 新增用户弹窗 -->
+  <div class="screen-title"><b>02</b>新增用户 · 弹窗表单</div>
+  <div class="screen-sub">点「新增用户」弹出。账号唯一校验、密码带显示切换、角色下拉限 0/1/3。提交成功关闭并刷新列表。</div>
+  <div class="app" style="position:relative;min-height:330px;">
+    <div style="opacity:.35;filter:grayscale(1);">
+      <div class="app-head"><span class="app-title">用户与角色</span><button class="btn primary">＋ 新增用户</button></div>
+      <table><thead><tr><th>ID</th><th>账号</th><th>角色</th></tr></thead><tbody><tr><td>28</td><td>admin</td><td>管理员</td></tr></tbody></table>
+    </div>
+    <div class="dialog" style="position:absolute;top:24px;left:50%;transform:translateX(-50%);width:420px;">
+      <div class="dialog-head">新增用户</div>
+      <div class="dialog-body">
+        <div class="field"><label>登录账号 *</label><input class="input" value="new_volunteer_01"><div class="hint">3–50 字符，字母/数字/下划线，全局唯一</div></div>
+        <div class="field"><label>初始密码 *</label><div class="pwd-wrap"><input class="input" type="password" value="cat2026new"><button class="eye" onclick="this.parentNode.querySelector('input').type=this.parentNode.querySelector('input').type==='password'?'text':'password'">显示</button></div><div class="hint">6–20 字符，请线下转告用户；系统以 BCrypt 加密存储</div></div>
+        <div class="field"><label>昵称</label><input class="input" placeholder="选填，留空则用账号"></div>
+        <div class="field"><label>角色 *</label><select class="select"><option>普通用户</option><option selected>志愿者</option><option>管理员</option></select><div class="hint">不能直接授予「领养人」，该角色由领养审核自动流转</div></div>
+      </div>
+      <div class="dialog-foot"><button class="btn" onclick="closeDialog()">取消</button><button class="btn primary">确定新增</button></div>
+    </div>
+  </div>
+
+  <!-- 屏3 重置密码流程 -->
+  <div class="screen-title"><b>03</b>重置密码 · 二次确认 → 临时密码一次性展示</div>
+  <div class="screen-sub">先二次确认防误操作；确认后生成 12 位随机临时密码，明文仅此一次展示，可一键复制，服务端不存储、日志不记录密码。</div>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap;">
+    <!-- 确认 -->
+    <div class="app" style="position:relative;min-height:300px;flex:1;min-width:340px;">
+      <div style="opacity:.3;filter:grayscale(1);">
+        <div class="app-head"><span class="app-title">用户与角色</span></div>
+        <table><thead><tr><th>ID</th><th>账号</th><th>操作</th></tr></thead><tbody><tr><td>34</td><td>huat_a</td><td>重置密码 流水</td></tr></tbody></table>
+      </div>
+      <div class="dialog" style="position:absolute;top:30px;left:50%;transform:translateX(-50%);width:380px;">
+        <div class="dialog-body confirm-box">
+          <div class="confirm-ico">!</div>
+          <p><b>重置「小满（huat_a_8193）」的密码？</b></p>
+          <p style="color:var(--mute);font-size:12px;">原密码将立即失效。系统生成新临时密码，仅向你展示一次。<br>请确认由你本人操作。</p>
+        </div>
+        <div class="dialog-foot"><button class="btn" onclick="closeDialog()">取消</button><button class="btn primary" onclick="swapToResult()">确认重置</button></div>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div class="app" style="position:relative;min-height:300px;flex:1;min-width:340px;" id="result-screen">
+      <div style="opacity:.3;filter:grayscale(1);">
+        <div class="app-head"><span class="app-title">用户与角色</span></div>
+        <table><thead><tr><th>ID</th><th>账号</th><th>操作</th></tr></thead><tbody><tr><td>34</td><td>huat_a</td><td>重置密码 流水</td></tr></tbody></table>
+      </div>
+      <div class="dialog" style="position:absolute;top:30px;left:50%;transform:translateX(-50%);width:380px;">
+        <div class="dialog-head" style="color:var(--ok);">✓ 密码已重置</div>
+        <div class="dialog-body">
+          <div class="pwd-card">
+            <div class="label">账号 <span class="mono">huat_a_8193</span> 的临时密码</div>
+            <div class="pwd-value" id="tmp-pwd">K7mQ2xR9tL4a</div>
+            <button class="copy-btn" onclick="copyPwd()">一键复制</button>
+          </div>
+          <div class="warn">⚠ 此密码<b>仅显示这一次</b>，关闭后无法再次查看。请立即线下转告用户；服务端不保存明文，操作日志也不记录密码。</div>
+        </div>
+        <div class="dialog-foot"><button class="btn primary" onclick="closeDialog()">我已复制并保存</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏4 操作日志 -->
+  <div class="screen-title"><b>04</b>操作日志 · 独立菜单页（Q5 已确认做页面）</div>
+  <div class="screen-sub">菜单「系统管理 → 操作日志」。落库 admin_operation_log，支持按动作/关键词筛选、时间倒序分页；绝不记录密码。</div>
+  <div class="app">
+    <div class="app-head"><span class="app-title">操作日志</span><div style="display:flex;gap:8px;"><select class="select"><option>全部动作</option><option>新增用户</option><option>重置密码</option><option>找回处理</option></select><input class="input" placeholder="操作人 / 目标账号" style="width:180px;"><button class="btn primary sm">搜索</button></div></div>
+    <table class="log-table">
+      <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>目标用户</th><th>详情</th><th>IP</th></tr></thead>
+      <tbody>
+        <tr><td>2026-11-18 11:30</td><td>admin</td><td><span class="tag admin">重置密码</span></td><td>小满 (huat_a_8193)</td><td>—</td><td class="mono">47.97.x.x</td></tr>
+        <tr><td>2026-11-18 11:28</td><td>admin</td><td><span class="tag user">新增用户</span></td><td>阿满 (new_volunteer_01)</td><td>角色=志愿者</td><td class="mono">47.97.x.x</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:10px 20px;color:var(--mute);font-size:11px;">注：日志<b>不记录</b>临时密码或原密码。</div>
+  </div>
+
+  <!-- 屏5 后台找回申请页 -->
+  <div class="screen-title"><b>05</b>密码找回申请 · 后台核实页（新菜单）</div>
+  <div class="screen-sub">菜单「用户管理 → 密码找回申请」。管理员对照 sys_user 资料核实账号/昵称是否匹配，通过后重置并电话转告临时密码。</div>
+  <div class="app">
+    <div class="app-head"><span class="app-title">密码找回申请</span><div style="display:flex;gap:8px;"><select class="select"><option>待处理</option><option>已重置</option><option>已忽略</option></select><button class="btn primary sm">搜索</button></div></div>
+    <table>
+      <thead><tr><th>提交时间</th><th>账号</th><th>昵称</th><th>手机号</th><th style="width:180px;">说明</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>11-18 11:42</td><td class="mono">huat_a_8193</td><td>小满</td><td class="mono">138****8000</td><td title="换手机号了登不进去，麻烦帮忙重置">换手机号了登不进去，麻烦帮忙…</td><td><span class="tag vol">待处理</span></td>
+          <td><button class="link-btn" onclick="openDialog('dlg-verify')">核实并重置</button><button class="link-btn reset">忽略</button></td>
+        </tr>
+        <tr>
+          <td>11-18 10:15</td><td class="mono">old_cat_77</td><td>阿黄</td><td class="mono">139****9000</td><td title="忘记密码">忘记密码</td><td><span class="tag user">已重置</span></td>
+          <td><span style="color:var(--mute);font-size:11px;">admin · 已电话转告</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="padding:10px 20px;color:var(--mute);font-size:11px;">核实 dialog 会对照后台真实资料（昵称/角色/注册时间）辅助判断，防止冒领。</div>
+  </div>
+
+  <!-- 屏6-8 小程序 -->
+  <div class="screen-title"><b>06</b>小程序 · 登录页入口 + 找回申请页</div>
+  <div class="screen-sub">登录页密码框下加低调「忘记密码？」入口；申请页免登可提交，字段＝账号+昵称+手机号+说明。</div>
+  <div class="phones">
+    <!-- 6a 登录页 -->
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 登录 / 注册</div>
+      <div class="phone-body">
+        <div class="ph-brand"><div class="mark">猫</div><div class="t">猫遇猫舍</div></div>
+        <div class="ph-card">
+          <div class="ph-f"><label>账号</label><div class="ipt ph">请输入账号</div></div>
+          <div class="ph-f"><label>密码</label><div class="ipt ph">请输入密码</div></div>
+          <div class="ph-link">忘记密码？</div>
+          <button class="ph-btn">登 录</button>
+        </div>
+      </div>
+    </div>
+    <!-- 6b 申请页 -->
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 找回密码</div>
+      <div class="phone-body">
+        <div class="ph-title">密码找回申请</div>
+        <div class="ph-note">密码由系统加密保存，无法查看原密码。提交申请后，管理员会核实身份并重置，通过你预留的手机号联系你。</div>
+        <div class="ph-card">
+          <div class="ph-f"><label>账号 *</label><div class="ipt ph">请输入注册账号</div></div>
+          <div class="ph-f"><label>昵称 *</label><div class="ipt ph">请输入账号昵称</div></div>
+          <div class="ph-f"><label>手机号 *</label><div class="ipt ph">用于接收管理员来电</div></div>
+          <div class="ph-f"><label>情况说明</label><div class="ipt ph" style="height:56px;">选填，≤200字</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--mute);line-height:1.7;margin:10px 2px;">请确保账号与昵称准确、手机号可接通，否则管理员无法核实与联系。</div>
+        <button class="ph-btn">提交申请</button>
+      </div>
+    </div>
+    <!-- 6c 结果页 -->
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 找回密码</div>
+      <div class="phone-body">
+        <div class="ph-success">
+          <div class="ok">✓</div>
+          <p><b>申请已提交</b></p>
+          <p style="color:var(--mute);font-size:12px;">管理员会尽快核实身份并重置密码，<br>请留意 <b>138****8000</b> 的来电。</p>
+          <p style="color:var(--mute);font-size:11px;">如长时间未收到，可稍后重新提交。</p>
+        </div>
+        <button class="ph-btn">返回登录</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend" style="margin-top:26px;">
+    <b>确认结论（v1.1）：</b>Q1 随机临时密码 ✓ ｜ Q2 不送猫粮 ✓ ｜ Q3 重置后踢下线 ✓ ｜ Q4 禁止重置自己、允许新增管理员二次确认 ✓ ｜ Q5 操作日志做独立页 ✓ ｜ Q6 小程序找回入口纳入 ✓ ｜ Q7 账号+昵称+手机号+说明 ✓
+  </div>
+
+  <!-- 核实并重置弹窗（隐藏，供屏5按钮触发） -->
+  <div class="mask" id="dlg-verify" style="display:none;">
+    <div class="dialog">
+      <div class="dialog-head">核实并重置密码</div>
+      <div class="dialog-body">
+        <div class="field"><label>用户提交的账号</label><input class="input" value="huat_a_8193" readonly></div>
+        <div class="field"><label>用户填的昵称</label><input class="input" value="小满" readonly></div>
+        <div class="field"><label>后台真实资料（核对用）</label><input class="input" value="昵称：小满 · 角色：普通用户 · 注册：2026-11-15" readonly></div>
+        <div class="warn">请电话联系 <b>138****8000</b> 核实身份后，点击下方按钮生成临时密码并转告。原密码会立即失效。</div>
+      </div>
+      <div class="dialog-foot"><button class="btn" onclick="closeDialog()">取消</button><button class="btn danger-line" onclick="closeDialog()">忽略</button><button class="btn primary" onclick="closeDialog()">确认核实并重置</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openDialog(id){
+    if(id==='dlg-verify'){
+      document.getElementById('dlg-verify').style.display='flex';
+      return;
+    }
+    if(id==='dlg-confirm'){
+      // 展示二次确认弹窗（第一个 app 内的 dialog）
+      document.querySelectorAll('.dialog').forEach(function(d){d.style.display='none';});
+      document.querySelectorAll('.app')[2].querySelector('.dialog').style.display='block';
+    }else{
+      document.querySelectorAll('.dialog').forEach(function(d){d.style.display='none';});
+      document.querySelectorAll('.app')[1].querySelector('.dialog').style.display='block';
+    }
+    window.scrollTo({top:document.querySelectorAll('.screen-title')[(id==='dlg-confirm')?3:1].offsetTop-20,behavior:'smooth'});
+  }
+  function closeDialog(){
+    document.getElementById('dlg-verify').style.display='none';
+    document.querySelectorAll('.dialog').forEach(function(d){d.style.display='none';});
+  }
+  function swapToResult(){
+    document.querySelectorAll('.app')[2].querySelector('.dialog').style.display='none';
+    document.querySelectorAll('.app')[3].querySelector('.dialog').style.display='block';
+    // 每次重置生成新的随机临时密码（纯演示）
+    var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    var s='';for(var i=0;i<12;i++){s+=chars[Math.floor(Math.random()*chars.length)];}
+    document.getElementById('tmp-pwd').textContent=s;
+    window.scrollTo({top:document.querySelectorAll('.screen-title')[3].offsetTop-20,behavior:'smooth'});
+  }
+  function copyPwd(){
+    var t=document.getElementById('tmp-pwd').textContent;
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){alert('已复制临时密码：'+t);});}
+    else{alert('请手动复制：'+t);}
+  }
+</script>
+</body>
+</html>

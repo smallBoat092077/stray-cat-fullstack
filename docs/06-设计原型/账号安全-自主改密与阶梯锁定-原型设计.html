@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>账号安全：自主改密 + 阶梯锁定 + 邮箱通知 · 原型设计 v1.0</title>
+<style>
+  :root{
+    --ink:#14493C; --ink-deep:#0E362C; --paper:#FFFDF7; --gold:#C3A15F;
+    --gold-soft:#E8D9B5; --mint:#E3EFDE; --cream:#F7F0DE; --line:#D9CFB8;
+    --text:#263B33; --mute:#7D8C83; --danger:#B4543C; --warn:#A97B2E; --ok:#3E7A63;
+    --shadow:0 10px 30px rgba(20,73,60,.12);
+    --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#F3F0E7;color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;}
+  .top{background:linear-gradient(120deg,#14493C,#0E362C);color:#F7F0DE;padding:20px 30px;border-bottom:3px solid var(--gold);}
+  .top h1{margin:0;font-family:var(--serif);font-size:23px;letter-spacing:1px;}
+  .top p{margin:7px 0 0;color:#D7E3D5;font-size:12px;}
+  .notice{margin:0;padding:9px 30px;background:#FBF6E9;border-bottom:1px solid var(--line);color:#6B5B3E;font-size:12px;}
+  .wrap{padding:24px 30px 60px;max-width:1240px;margin:0 auto;}
+  .legend{background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.9;color:#5B6B63;margin-bottom:24px;}
+  .legend b{color:var(--ink);}
+  .screen-title{font-family:var(--serif);font-size:15px;color:var(--ink);margin:30px 0 10px;display:flex;align-items:center;gap:8px;}
+  .screen-title b{background:var(--ink);color:#FFFDF7;font-size:11px;padding:2px 7px;border-radius:4px;font-family:sans-serif;}
+  .screen-sub{color:var(--mute);font-size:12px;margin:-4px 0 12px;}
+
+  /* 后台 */
+  .app{background:#FFF;border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .app-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);}
+  .app-title{font-family:var(--serif);font-size:17px;color:var(--ink);}
+  .btn{border:1px solid var(--line);background:#FFF;color:var(--text);border-radius:8px;padding:6px 13px;font-size:12px;cursor:pointer;}
+  .btn.primary{background:var(--ink);color:#FFFDF7;border-color:var(--ink);}
+  .btn.sm{padding:4px 9px;font-size:11px;}
+  .btn.danger-line{color:var(--danger);border-color:#E6C4B8;}
+  .filter{display:flex;gap:10px;padding:12px 20px;border-bottom:1px solid #EEE;align-items:center;flex-wrap:wrap;}
+  .input,.select{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;background:#FFF;color:var(--text);}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{background:#F8F5EC;color:var(--ink);text-align:left;padding:9px 13px;font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:9px 13px;border-bottom:1px solid #F0EDE3;}
+  .link-btn{border:0;background:none;color:var(--ink);cursor:pointer;font-size:11px;padding:2px 5px;white-space:nowrap;}
+  .link-btn.reset{color:var(--danger);}
+  .tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:10px;white-space:nowrap;}
+  .tag.ok{background:#E3EFDE;color:#3E7A63;}
+  .tag.warn{background:#F8EED3;color:#8A6A2F;}
+  .tag.bad{background:#FBE6DF;color:#A94730;}
+  .tag.gray{background:#ECECEC;color:#777;}
+  .tabs-row{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--line);}
+  .tabs-row span{padding:11px 2px;font-size:12px;color:var(--mute);}
+  .tabs-row span.on{color:var(--ink);border-bottom:2px solid var(--ink);font-weight:600;}
+  .pager{display:flex;justify-content:flex-end;gap:6px;padding:12px 20px;align-items:center;color:var(--mute);font-size:11px;}
+  .pg{border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:#FFF;}
+  .pg.on{background:var(--ink);color:#FFF;border-color:var(--ink);}
+  .mask{position:fixed;inset:0;background:rgba(20,40,32,.42);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .dialog{background:#FFF;border-radius:14px;width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;border-top:4px solid var(--gold);}
+  .dialog-head{padding:15px 20px 8px;font-family:var(--serif);font-size:16px;color:var(--ink);}
+  .dialog-body{padding:6px 20px 16px;font-size:12px;line-height:1.9;}
+  .dialog-foot{padding:11px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #EEE;background:#FBF9F2;}
+  .confirm-box{text-align:center;padding:8px 4px;}
+  .confirm-ico{width:46px;height:46px;border-radius:50%;background:#FBF0E7;color:var(--danger);display:grid;place-items:center;font-size:23px;margin:0 auto 10px;}
+  .warn{background:#FDF1EA;border:1px solid #EED6C8;color:#99543F;border-radius:8px;padding:9px 11px;font-size:11px;line-height:1.7;margin-top:8px;}
+
+  /* 手机 */
+  .phones{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;}
+  .phone{width:284px;background:#FFF;border:1px solid var(--gold-soft);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;flex:none;}
+  .phone-bar{background:var(--ink);color:#F7F0DE;padding:10px 15px;font-size:12px;display:flex;align-items:center;gap:8px;}
+  .phone-bar .bk{font-size:18px;line-height:1;}
+  .phone-body{padding:18px 16px 24px;min-height:486px;background:linear-gradient(180deg,#FFFDF7,#FBF6E9);}
+  .ph-title{font-family:var(--serif);font-size:15px;color:var(--ink);text-align:center;margin:2px 0 12px;}
+  .ph-note{font-size:11px;color:#6B5B3E;background:#FBF6E9;border:1px solid var(--gold-soft);border-radius:8px;padding:9px 10px;line-height:1.7;margin-bottom:13px;}
+  .ph-card{background:#FFF;border:1px solid var(--gold-soft);border-radius:12px;padding:14px 12px;}
+  .ph-f{margin-bottom:13px;}
+  .ph-f label{display:block;font-size:11px;color:var(--mute);margin-bottom:5px;}
+  .ipt{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--text);background:#FFF;}
+  .ipt.ph{color:#B7B7B7;}
+  .row2{display:flex;gap:8px;}
+  .row2 .ipt{flex:1;min-width:0;}
+  .code-btn{border:1px solid var(--gold);background:#FFF;color:var(--ink);border-radius:8px;padding:0 9px;font-size:11px;white-space:nowrap;}
+  .ph-btn{width:100%;background:var(--ink);color:#FFFDF7;border:0;border-radius:22px;padding:10px;font-size:13px;margin-top:4px;}
+  .ph-btn.ghost{background:#FFF;color:var(--ink);border:1px solid var(--gold);}
+  .ph-btn.danger{background:var(--danger);}
+  .ph-link{text-align:right;font-size:11px;color:var(--ink);margin-top:-4px;margin-bottom:12px;text-decoration:underline;}
+  .ph-menu{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid #F0EDE3;font-size:12px;}
+  .ph-menu .arr{color:var(--mute);}
+  .ph-hot{color:var(--danger);font-size:10px;border:1px solid #E6C4B8;border-radius:10px;padding:1px 6px;margin-left:6px;}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #F0EDE3;font-size:12px;}
+  .info-row .v{color:var(--mute);font-size:11px;}
+  .sec-head{background:#FFF;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;margin-bottom:12px;}
+  .sec-head .acc{font-family:var(--serif);font-size:16px;color:var(--ink);}
+  .sec-head .sub{font-size:11px;color:var(--mute);margin-top:4px;}
+  .state{display:inline-block;border-radius:20px;padding:2px 9px;font-size:10px;margin-top:8px;}
+
+  /* 锁定提示 */
+  .lock-box{text-align:center;padding:14px 4px 6px;}
+  .lock-ico{width:58px;height:58px;border-radius:50%;background:#FBE6DF;color:var(--danger);display:grid;place-items:center;font-size:28px;margin:0 auto 12px;}
+  .lock-ico.warn{background:#F8EED3;color:var(--warn);}
+  .lock-box h3{font-family:var(--serif);font-size:16px;color:var(--ink);margin:0 0 8px;}
+  .lock-box p{font-size:12px;line-height:1.8;color:#56685E;margin:5px 0;}
+  .clock{font-family:ui-monospace,Consolas,monospace;font-size:22px;color:var(--danger);letter-spacing:1px;margin:10px 0;}
+  .steps{margin:14px 0 0;padding:0;list-style:none;text-align:left;}
+  .steps li{font-size:11px;line-height:1.9;color:#5B6B63;padding-left:18px;position:relative;}
+  .steps li:before{content:"·";position:absolute;left:6px;color:var(--gold);font-weight:bold;}
+
+  /* 邮件 */
+  .mails{display:flex;flex-direction:column;gap:12px;}
+  .mail{background:#FFF;border:1px solid var(--gold-soft);border-radius:12px;padding:13px 15px;box-shadow:0 4px 14px rgba(20,73,60,.06);}
+  .mail-h{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);border-bottom:1px dashed var(--line);padding-bottom:7px;margin-bottom:8px;}
+  .mail-sub{font-size:13px;color:var(--ink);font-weight:600;margin-bottom:6px;}
+  .mail-body{font-size:11.5px;line-height:1.85;color:#45584E;}
+  .mail-code{display:inline-block;border:1px dashed var(--gold);background:#FBF6E9;padding:3px 12px;border-radius:6px;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:4px;color:var(--ink);margin:6px 0;}
+  .pill{display:inline-block;font-size:10px;border-radius:12px;padding:2px 8px;background:var(--mint);color:var(--ok);}
+  .pill.mock{background:#F8EED3;color:#8A6A2F;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>账号安全：自主改密 + 阶梯锁定 + 邮箱通知 · 原型设计 <span style="font-size:12px;border:1px solid var(--gold);padding:2px 9px;border-radius:20px;color:var(--gold-soft);">v1.0 待审核</span></h1>
+  <p>后台 3 屏 + 小程序 9 屏 + 邮件样例 4 封。对应方案 Q1–Q7 推荐口径；审核通过后才进入开发。</p>
+</div>
+<div class="notice">核心口径：连续 5 次失败 → 锁 24 小时（微信可登录）｜ 解锁后连续 3 次失败 → 永久锁（微信也禁止，需管理员）｜ 改密成功踢掉所有会话 ｜ 管理员重置自动解锁 ｜ 邮件不发送任何密码明文。</div>
+
+<div class="wrap">
+  <div class="legend">
+    <b>计数维度：</b>按账号，账号不存在也走同一计数，提示统一为「账号或密码错误，还可尝试 N 次」，不暴露账号是否存在。<br>
+    <b>「连续」定义：</b>任一次密码验证成功即清零；24 小时自动解锁清零；管理员解锁清零。<br>
+    <b>改密接口：</b>输错当前密码同样计入失败次数，防止绕过登录锁定爆破原密码。<br>
+    <b>邮件通道：</b>UAT 用模拟发信（<span class="pill mock">模拟发送</span>），生产配腾讯云 SES 后自动切换真实发送。<br>
+    <b>审计：</b>改密 / 锁定 / 解锁 / 邮箱变更写入独立事件表，后台「操作日志 → 安全事件」可查，不含密码与验证码。
+  </div>
+
+  <!-- ============ 后台 ============ -->
+  <div class="screen-title"><b>后台 01</b> 用户列表 · 安全状态列与解锁入口</div>
+  <div class="screen-sub">管理员在现有「用户与角色」页直接看到锁定状态，无需进详情页。</div>
+  <div class="app">
+    <div class="app-head">
+      <div class="app-title">用户与角色</div>
+      <div class="btn primary">+ 新增用户</div>
+    </div>
+    <div class="filter">
+      <input class="input" placeholder="账号 / 昵称" style="width:170px" value="">
+      <select class="select"><option>全部状态</option></select>
+      <select class="select"><option>全部角色</option></select>
+      <button class="btn">查询</button>
+      <span style="margin-left:auto;color:#7D8C83;font-size:11px;">共 4 条</span>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>账号</th><th>昵称</th><th>角色</th><th>安全状态</th><th>邮箱</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr><td>66</td><td class="mono">testsecret</td><td>测试用户</td><td><span class="tag ok">普通用户</span></td><td><span class="tag ok">正常</span></td><td>cat***@qq.com <span class="pill">已验证</span></td><td><button class="link-btn">角色</button><button class="link-btn reset">重置密码</button></td></tr>
+        <tr><td>67</td><td class="mono">mango</td><td>芒果</td><td><span class="tag ok">志愿者</span></td><td><span class="tag warn">临时锁 · 剩 18h</span></td><td>—</td><td><button class="link-btn">角色</button><button class="link-btn reset">解锁</button><button class="link-btn reset">重置密码</button></td></tr>
+        <tr><td>68</td><td class="mono">catlover</td><td>爱猫人</td><td><span class="tag ok">普通用户</span></td><td><span class="tag bad">永久锁</span></td><td>li***@163.com <span class="pill">已验证</span></td><td><button class="link-btn">角色</button><button class="link-btn reset">解锁</button><button class="link-btn reset">重置密码</button></td></tr>
+        <tr><td>69</td><td class="mono">admin</td><td>管理员</td><td><span class="tag bad">管理员</span></td><td><span class="tag gray">已禁用</span></td><td>—</td><td><button class="link-btn">角色</button></td></tr>
+      </tbody>
+    </table>
+    <div class="pager"><span class="pg on">1</span><span class="pg">2</span><span>共 2 页</span></div>
+  </div>
+
+  <div class="screen-title"><b>后台 02</b> 解锁二次确认弹窗</div>
+  <div class="screen-sub">解锁只清安全状态，不改密码、不恢复管理员手动禁用（status）。</div>
+  <div class="app" style="padding:18px;">
+    <div class="dialog" style="box-shadow:none;width:100%;max-width:480px;margin:0 auto;">
+      <div class="dialog-head">确认解除账号锁定？</div>
+      <div class="dialog-body">
+        <div class="confirm-box">
+          <div class="confirm-ico">!</div>
+          <p>账号 <b class="mono">catlover</b> 当前为<span class="tag bad">永久锁</span>状态。</p>
+          <p>解锁后失败计数清零，可重新使用密码登录；<b>密码本身不会被修改</b>。</p>
+          <p style="color:#7D8C83;font-size:11px;">如确认账号异常，请改用「重置密码」，该操作会自动解锁。</p>
+        </div>
+      </div>
+      <div class="dialog-foot"><button class="btn">取消</button><button class="btn primary">确认解锁</button></div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>后台 03</b> 操作日志 · 安全事件 Tab</div>
+  <div class="screen-sub">Q5 推荐：并入现有操作日志页，不新增菜单。</div>
+  <div class="app">
+    <div class="tabs-row"><span>管理员操作</span><span class="on">安全事件</span></div>
+    <div class="filter">
+      <input class="input" placeholder="账号 / 用户ID" style="width:160px">
+      <select class="select"><option>全部事件</option><option>改密成功</option><option>临时锁定</option><option>永久锁定</option><option>管理员解锁</option><option>邮箱绑定</option></select>
+      <input class="input" placeholder="开始时间" style="width:150px">
+      <input class="input" placeholder="结束时间" style="width:150px">
+      <button class="btn">查询</button>
+    </div>
+    <table>
+      <thead><tr><th>时间</th><th>账号</th><th>事件</th><th>详情</th><th>来源IP</th></tr></thead>
+      <tbody>
+        <tr><td>11-18 12:31:08</td><td class="mono">catlover</td><td><span class="tag bad">永久锁定</span></td><td>解锁后第 3 次密码校验失败</td><td class="mono">112.96.xx.xx</td></tr>
+        <tr><td>11-18 11:52:41</td><td class="mono">mango</td><td><span class="tag warn">临时锁定</span></td><td>连续 5 次密码校验失败，锁至 11-19 11:52</td><td class="mono">171.8.xx.xx</td></tr>
+        <tr><td>11-18 10:20:15</td><td class="mono">testsecret</td><td><span class="tag ok">改密成功</span></td><td>用户自主修改；已踢下线 2 个会话</td><td class="mono">112.96.xx.xx</td></tr>
+        <tr><td>11-18 10:18:03</td><td class="mono">testsecret</td><td><span class="tag ok">邮箱绑定</span></td><td>绑定 cat***@qq.com（验证码正确）</td><td class="mono">112.96.xx.xx</td></tr>
+        <tr><td>11-18 09:47:22</td><td class="mono">catlover</td><td><span class="tag gray">管理员解锁</span></td><td>操作员 admin 手动解除临时锁</td><td class="mono">192.168.xx.xx</td></tr>
+      </tbody>
+    </table>
+    <div class="pager"><span class="pg on">1</span><span class="pg">2</span><span>共 2 页</span></div>
+  </div>
+
+  <!-- ============ 小程序 ============ -->
+  <div class="screen-title"><b>小程序 01</b> 我的 · 新增「账号安全」入口</div>
+  <div class="screen-sub">仅账号密码用户显示（Q1）；纯微信用户不展示。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 我的</div>
+      <div class="phone-body" style="min-height:420px;">
+        <div class="ph-card" style="margin-bottom:14px;">
+          <div class="info-row" style="border:0;">
+            <div><div style="font-size:14px;color:var(--ink);">testsecret</div><div class="v">普通用户 · 信用 100</div></div>
+            <div style="font-size:22px;color:var(--gold);">◯</div>
+          </div>
+        </div>
+        <div class="ph-menu"><span>消息中心</span><span class="arr">›</span></div>
+        <div class="ph-menu"><span>充值猫粮</span><span class="arr">›</span></div>
+        <div class="ph-menu"><span>我的领养</span><span class="arr">›</span></div>
+        <div class="ph-menu" style="background:#F7F0DE;border-radius:8px;padding-left:8px;padding-right:8px;">
+          <span><b style="color:var(--ink);">账号安全</b><span class="ph-hot">密码 / 邮箱</span></span><span class="arr">›</span>
+        </div>
+        <div class="ph-menu"><span>隐私政策</span><span class="arr">›</span></div>
+        <div class="ph-menu"><span>意见反馈</span><span class="arr">›</span></div>
+        <div class="ph-menu"><span>忘记密码？</span><span class="arr">›</span></div>
+        <div class="ph-note" style="margin-top:16px;">账号安全页集中展示密码、微信、邮箱的绑定状态与账号锁定状态。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 02</b> 账号安全页</div>
+  <div class="screen-sub">状态一目了然；邮箱未绑定时提示「绑定后可接收安全通知」。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 账号安全</div>
+      <div class="phone-body">
+        <div class="sec-head">
+          <div class="acc">testsecret</div>
+          <div class="sub">账号密码用户 · 注册于 2026-10-24</div>
+          <div class="state tag ok">账号状态正常</div>
+        </div>
+        <div class="ph-card">
+          <div class="info-row"><span>登录密码</span><span class="v">已设置 · 可修改 ›</span></div>
+          <div class="info-row"><span>微信绑定</span><span class="v">已绑定 ›</span></div>
+          <div class="info-row" style="border:0;"><span>安全邮箱</span><span class="v">cat***@qq.com ›</span></div>
+        </div>
+        <div style="margin-top:16px;"><button class="ph-btn">修改密码</button></div>
+        <div style="margin-top:9px;"><button class="ph-btn ghost">更换 / 解绑邮箱</button></div>
+        <div class="ph-note" style="margin-top:16px;">安全邮箱用于接收密码修改、账号锁定等重要通知。邮箱不会作为登录凭证，也不会收到密码明文。</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 账号安全</div>
+      <div class="phone-body">
+        <div class="sec-head">
+          <div class="acc">mango</div>
+          <div class="sub">账号密码用户 · 注册于 2026-11-02</div>
+          <div class="state tag warn">临时锁定 · 剩余 18 小时 04 分</div>
+        </div>
+        <div class="ph-card">
+          <div class="info-row"><span>登录密码</span><span class="v">已设置 · 可修改 ›</span></div>
+          <div class="info-row"><span>微信绑定</span><span class="v">已绑定（锁定期间可用）›</span></div>
+          <div class="info-row" style="border:0;"><span>安全邮箱</span><span class="v" style="color:var(--danger);">未绑定 · 建议绑定 ›</span></div>
+        </div>
+        <div class="ph-note" style="margin-top:16px;">账号处于 24 小时保护期，密码登录暂不可用；微信登录不受影响。解锁后请谨慎输入密码。</div>
+        <div style="margin-top:14px;"><button class="ph-btn ghost">绑定安全邮箱</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 03</b> 修改密码</div>
+  <div class="screen-sub">新密码 6–20 位，不能与当前密码相同；输错当前密码计入失败次数。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 修改密码</div>
+      <div class="phone-body">
+        <div class="ph-title">请输入当前密码</div>
+        <div class="ph-note">为保障账号安全，修改密码前需要验证当前密码。连续输错 5 次将触发 24 小时保护。</div>
+        <div class="ph-card">
+          <div class="ph-f"><label>当前密码</label><input class="ipt" type="password" placeholder="请输入当前密码"></div>
+          <div class="ph-f"><label>新密码</label><input class="ipt" type="password" placeholder="6–20 位"></div>
+          <div class="ph-f" style="margin-bottom:6px;"><label>确认新密码</label><input class="ipt" type="password" placeholder="请再次输入新密码"></div>
+        </div>
+        <div style="margin-top:16px;"><button class="ph-btn">确认修改</button></div>
+        <div class="ph-note" style="margin-top:14px;">修改成功后，所有已登录设备都会退出，需要用新密码重新登录。</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 修改结果</div>
+      <div class="phone-body">
+        <div class="lock-box" style="padding-top:44px;">
+          <div class="ok" style="width:58px;height:58px;border-radius:50%;background:var(--mint);color:var(--ok);display:grid;place-items:center;font-size:28px;margin:0 auto 14px;">✓</div>
+          <h3>密码修改成功</h3>
+          <p>为保障安全，已在所有设备退出登录。</p>
+          <p>请使用新密码重新登录。</p>
+        </div>
+        <div class="ph-note" style="margin-top:24px;">安全邮件已发送至 cat***@qq.com（模拟发送）。如非本人操作，请联系管理员。</div>
+        <div style="margin-top:14px;"><button class="ph-btn">返回登录</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 04</b> 登录失败 · 剩余次数提示</div>
+  <div class="screen-sub">账号不存在也返回相同话术，不暴露账号是否已注册。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 登录</div>
+      <div class="phone-body">
+        <div class="ph-title" style="margin-top:20px;">猫遇猫舍</div>
+        <div class="ph-card">
+          <div class="ph-f"><label>账号</label><input class="ipt" value="testsecret"></div>
+          <div class="ph-f"><label>密码</label><input class="ipt" type="password" value="········"></div>
+          <div class="ph-link" style="margin-bottom:10px;">忘记密码？</div>
+        </div>
+        <div class="warn" style="margin-top:14px;">账号或密码错误，还可尝试 <b>3</b> 次。连续 5 次失败后账号将被保护 24 小时。</div>
+        <div style="margin-top:14px;"><button class="ph-btn">登 录</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 05</b> 临时锁 · 24 小时后自动解锁</div>
+  <div class="screen-sub">第 5 次失败触发；提示解锁时间；微信登录仍可用（Q2 推荐）。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 账号保护中</div>
+      <div class="phone-body">
+        <div class="lock-box">
+          <div class="lock-ico warn">◷</div>
+          <h3>账号已临时保护</h3>
+          <p>因连续 5 次密码输入错误，账号已暂停密码登录。</p>
+          <div class="clock">18:04:32</div>
+          <p>后可再次尝试</p>
+          <div class="ph-note" style="text-align:left;margin-top:14px;">解锁时间：2026-11-19 11:52<br>保护期内可用微信一键登录；期间不会计入失败次数。</div>
+          <button class="ph-btn ghost" style="margin-top:10px;">使用微信登录</button>
+          <button class="ph-btn ghost" style="margin-top:8px;">绑定邮箱接收通知</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 06</b> 永久锁 · 需联系管理员</div>
+  <div class="screen-sub">24 小时自动解锁后，新周期内再连续 3 次失败触发；密码与微信登录均拒绝。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 账号已锁定</div>
+      <div class="phone-body">
+        <div class="lock-box">
+          <div class="lock-ico">!</div>
+          <h3>账号已被锁定</h3>
+          <p>保护期结束后账号又连续 3 次密码输入错误，出于安全考虑已暂停登录。</p>
+          <div class="steps">
+            <li>可在下方提交「忘记密码」申请，管理员核实后重置密码并自动解锁；</li>
+            <li>也可直接联系管理员处理；</li>
+            <li>已绑定邮箱的用户会收到锁定通知。</li>
+          </div>
+          <button class="ph-btn danger" style="margin-top:18px;">提交找回申请</button>
+          <button class="ph-btn ghost" style="margin-top:8px;">返回</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 07</b> 绑定邮箱 · 获取验证码</div>
+  <div class="screen-sub">60 秒限频、同邮箱每天 10 次；验证码 6 位、10 分钟有效。</div>
+  <div class="phones">
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 绑定安全邮箱</div>
+      <div class="phone-body">
+        <div class="ph-title">绑定安全邮箱</div>
+        <div class="ph-note">绑定后可接收密码修改、账号锁定等重要安全通知。邮箱仅用于通知，不作为登录凭证。</div>
+        <div class="ph-card">
+          <div class="ph-f"><label>邮箱地址</label><input class="ipt" placeholder="请输入常用邮箱"></div>
+          <div class="ph-f"><label>验证码</label><div class="row2"><input class="ipt" placeholder="6 位验证码"><button class="code-btn">获取验证码</button></div></div>
+        </div>
+        <div style="margin-top:16px;"><button class="ph-btn">确认绑定</button></div>
+        <div class="ph-note" style="margin-top:14px;">验证码 10 分钟内有效；如果在收件箱找不到，请检查垃圾邮件文件夹。</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-bar"><span class="bk">‹</span> 邮箱管理</div>
+      <div class="phone-body">
+        <div class="ph-title">安全邮箱</div>
+        <div class="ph-card">
+          <div class="info-row"><span>已绑定邮箱</span><span class="v">cat***@qq.com</span></div>
+          <div class="info-row"><span>验证状态</span><span class="v" style="color:var(--ok);">已验证 ✓</span></div>
+          <div class="info-row" style="border:0;"><span>安全通知</span><span class="v">已开启</span></div>
+        </div>
+        <div style="margin-top:16px;"><button class="ph-btn ghost">更换邮箱</button></div>
+        <div style="margin-top:9px;"><button class="ph-btn ghost" style="color:var(--danger);border-color:#E6C4B8;">解绑邮箱</button></div>
+        <div class="ph-note" style="margin-top:16px;">解绑需要验证当前密码；输错会计入失败次数。解绑后将无法接收安全邮件。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 08</b> 邮件验证码 · 模拟发送样例</div>
+  <div class="screen-sub">UAT 环境只写日志与事件表，界面可查「模拟发送记录」，生产接 SES 后真实投递。</div>
+  <div class="mails">
+    <div class="mail">
+      <div class="mail-h"><span>发件人：猫遇猫舍安全中心 &lt;security@example.com&gt;</span><span>模拟发送 <span class="pill mock">UAT</span></span></div>
+      <div class="mail-sub">【猫遇猫舍】邮箱验证验证码</div>
+      <div class="mail-body">您正在绑定安全邮箱，验证码为：<br><span class="mail-code">4 8 2 9 1 6</span><br>10 分钟内有效。如非本人操作，请忽略本邮件，不要将验证码告知任何人。</div>
+    </div>
+  </div>
+
+  <div class="screen-title"><b>小程序 09</b> 安全通知邮件样例（4 类）</div>
+  <div class="screen-sub">所有邮件均不含密码明文；管理员重置的临时密码仍由管理员线下转告。</div>
+  <div class="mails">
+    <div class="mail">
+      <div class="mail-h"><span>收件人：cat***@qq.com</span><span>2026-11-18 10:20</span></div>
+      <div class="mail-sub">【猫遇猫舍】密码已修改</div>
+      <div class="mail-body">您的账号 testsecret 于 2026-11-18 10:20 完成密码修改，所有设备已退出登录。<br>如非本人操作，请立即联系管理员处理。</div>
+    </div>
+    <div class="mail">
+      <div class="mail-h"><span>收件人：cat***@qq.com</span><span>2026-11-18 11:52</span></div>
+      <div class="mail-sub">【猫遇猫舍】账号已临时保护 24 小时</div>
+      <div class="mail-body">您的账号因连续 5 次密码输入错误，已暂停密码登录至 2026-11-19 11:52。<br>保护期内可使用微信一键登录。如非本人操作，请留意账号安全。</div>
+    </div>
+    <div class="mail">
+      <div class="mail-h"><span>收件人：li***@163.com</span><span>2026-11-18 12:31</span></div>
+      <div class="mail-sub">【猫遇猫舍】账号已被锁定</div>
+      <div class="mail-body">您的账号在保护期结束后再次连续 3 次密码输入错误，已被锁定，密码登录与微信登录均暂不可用。<br>请在小程序提交「忘记密码」申请或联系管理员处理。</div>
+    </div>
+    <div class="mail">
+      <div class="mail-h"><span>收件人：cat***@qq.com</span><span>2026-11-17 16:08</span></div>
+      <div class="mail-sub">【猫遇猫舍】密码已被管理员重置</div>
+      <div class="mail-body">您的账号密码已由管理员重置，请及时使用管理员转告的临时密码登录并修改为自己设置的密码。<br><b>本邮件不包含密码信息，请勿向任何人转述验证码。</b></div>
+    </div>
+  </div>
+
+  <div class="legend" style="margin-top:30px;">
+    <b>审核要点：</b>① Q1 改密入口范围 ② Q2 临时锁期间微信是否可登录 ③ Q3 改密输错是否计入锁定 ④ Q4 邮箱是否本期做 ⑤ Q5 安全事件是否并入操作日志 ⑥ Q6 密码强度 ⑦ Q7 重置自动解锁。<br>
+    <b>下一步：</b>确认后进入开发 → UAT 按方案第 7 节 15 项逐条验证 → 通过后再询问是否上生产。
+  </div>
+</div>
+
+</body>
+</html>

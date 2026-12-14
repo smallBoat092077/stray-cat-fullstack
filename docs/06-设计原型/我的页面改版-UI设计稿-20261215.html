@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>「我的」页面改版 · UI 设计稿</title>
+<style>
+  :root {
+    --brand: #14493C;
+    --brand-deep: #0C3329;
+    --brand-soft: #2E6F5E;
+    --gold: #C3A15F;
+    --gold-deep: #A5854A;
+    --gold-mist: rgba(195, 161, 95, 0.28);
+    --cream: #F4EFE3;
+    --paper: #FFFDF7;
+    --ink: #2B2A26;
+    --ink-soft: #6D6A60;
+    --ink-mute: #9E9B90;
+    --brick: #A8453B;
+    --line: #F0EADC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+    background: #EEF0EA;
+    color: var(--ink);
+    padding: 28px 24px 48px;
+  }
+  .doc-head {
+    max-width: 1120px;
+    margin: 0 auto 22px;
+  }
+  .doc-head h1 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    letter-spacing: 1px;
+    color: #1D2B26;
+  }
+  .doc-head p {
+    margin: 0;
+    font-size: 13px;
+    color: #6F746C;
+    line-height: 1.6;
+  }
+  .doc-head .tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #E3EFDE;
+    color: #2E6F5E;
+    vertical-align: 2px;
+  }
+  .stage {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ===== 手机壳 ===== */
+  .phone-wrap { flex: 0 0 auto; }
+  .phone {
+    width: 390px;
+    height: 820px;
+    border-radius: 34px;
+    background: #1B1F1D;
+    padding: 10px;
+    box-shadow: 0 24px 60px rgba(20, 40, 34, 0.28), 0 2px 0 rgba(255,255,255,.2) inset;
+    position: relative;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(178deg, #E3EFDE 0%, #F0EFE3 46%, #F7F0DE 100%);
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    height: 34px;
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1E2A25;
+    letter-spacing: .3px;
+  }
+  .statusbar .dots { display: flex; gap: 4px; align-items: center; }
+  .statusbar .dots i {
+    width: 4px; height: 4px; border-radius: 50%; background: #1E2A25; display: block;
+  }
+  .statusbar .battery {
+    width: 20px; height: 10px; border: 1.4px solid #1E2A25; border-radius: 3px; position: relative;
+  }
+  .statusbar .battery::after {
+    content: ''; position: absolute; right: -3.5px; top: 2px; width: 2px; height: 4px; background: #1E2A25; border-radius: 0 1px 1px 0;
+  }
+  .statusbar .battery::before {
+    content: ''; position: absolute; left: 1.4px; top: 1.4px; bottom: 1.4px; width: 12px; background: #1E2A25; border-radius: 1px;
+  }
+  .navbar {
+    flex: 0 0 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #143C31;
+  }
+  .navbar .capsule {
+    position: absolute;
+    right: 12px;
+    top: 6px;
+    width: 78px;
+    height: 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(20, 73, 60, 0.16);
+    background: rgba(255, 253, 247, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px;
+    font-size: 12px;
+    color: #1E2A25;
+  }
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 14px 18px;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* ===== 用户卡 ===== */
+  .user-card {
+    padding: 16px 16px 14px;
+    background: linear-gradient(150deg, var(--brand) 0%, var(--brand-deep) 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(12, 51, 41, 0.24), inset 0 0 0 3px rgba(195,161,95,.16);
+    color: #F7F2E6;
+  }
+  .user-head { display: flex; align-items: center; }
+  .avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 0 3px rgba(195,161,95,.16);
+    background: linear-gradient(140deg, #F3D9A4, #CB9C54);
+    display: flex; align-items: center; justify-content: center;
+    margin-right: 12px;
+    flex: 0 0 54px;
+  }
+  .user-name { font-size: 18px; font-weight: 600; letter-spacing: 1px; font-family: 'Songti SC', 'STSong', 'SimSun', serif; }
+  .user-role {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #E8CFA0;
+    letter-spacing: .5px;
+  }
+  .user-role .lv {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(195,161,95,.22);
+    border: 1px solid rgba(195,161,95,.45);
+    font-size: 10px;
+    color: #F3DFB6;
+  }
+  .user-edit {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 12px;
+    color: #E8CFA0;
+    letter-spacing: .5px;
+    padding: 2px 0;
+  }
+  .user-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(195,161,95,.3);
+  }
+  .stat { text-align: center; }
+  .stat b { display: block; font-size: 20px; font-weight: 600; color: var(--gold); letter-spacing: 1px; font-family: 'Songti SC', 'STSong', 'SimSun', serif; }
+  .stat span { display: block; margin-top: 3px; font-size: 10.5px; color: rgba(247,242,230,.7); letter-spacing: 1px; }
+  .level-line {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px dashed rgba(195,161,95,.28);
+  }
+  .level-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: rgba(247,242,230,.78); }
+  .level-top .link { color: #E8CFA0; }
+  .level-bar { margin-top: 7px; height: 5px; border-radius: 5px; background: rgba(255,253,247,.16); overflow: hidden; }
+  .level-bar i { display: block; width: 42%; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #E8CFA0, #C3A15F); }
+
+  /* ===== 猫粮卡（参照图一「我的积分」） ===== */
+  .coin-card {
+    margin-top: 12px;
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #FFFAEE 0%, #FBF0D8 100%);
+    border: 1px solid #EBD6A6;
+    box-shadow: 0 4px 14px rgba(165, 133, 74, 0.12);
+  }
+  .coin-top { display: flex; align-items: center; }
+  .coin-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(145deg, #EBC77C, #D2A553);
+    display: flex; align-items: center; justify-content: center;
+    margin-right: 11px; flex: 0 0 40px;
+    box-shadow: 0 3px 8px rgba(165,133,74,.25);
+  }
+  .coin-title { font-size: 15.5px; font-weight: 600; color: #4A3A16; letter-spacing: .5px; }
+  .coin-sub { margin-top: 3px; font-size: 11px; color: #A08B5F; }
+  .coin-right { margin-left: auto; text-align: right; }
+  .coin-right b { display: block; font-size: 23px; font-weight: 700; color: #3D3010; line-height: 1.1; }
+  .coin-right span { display: block; margin-top: 2px; font-size: 10.5px; color: #A08B5F; }
+  .coin-actions {
+    display: flex; gap: 9px;
+    margin-top: 12px; padding-top: 11px;
+    border-top: 1px dashed #E7D3A5;
+  }
+  .coin-btn {
+    flex: 1;
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: #FFFDF7;
+    border: 1px solid #E8D4A8;
+    font-size: 12.5px;
+    color: #4A3A16;
+    font-weight: 500;
+  }
+  .coin-btn .plus { margin-left: auto; font-size: 11.5px; color: #B0853F; font-weight: 600; }
+  .coin-btn.done { color: #9A8E76; background: #F7F2E6; }
+
+  /* ===== 分组标题 & 卡片菜单（参照图一） ===== */
+  .sec-title {
+    margin: 16px 4px 7px;
+    font-size: 11.5px;
+    color: #8C897E;
+    letter-spacing: 1.5px;
+  }
+  .group {
+    background: linear-gradient(160deg, var(--paper) 0%, #FCF8EE 100%);
+    border: 1px solid rgba(195,161,95,.2);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(20,73,60,.05);
+  }
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 14px;
+    min-height: 50px;
+  }
+  .row + .row::before {
+    content: '';
+    position: absolute;
+    left: 47px; right: 0; top: 0;
+    height: 1px;
+    background: var(--line);
+  }
+  .row .ic {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .row .ic svg { width: 21px; height: 21px; stroke: var(--gold-deep); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .row.hl .ic svg { stroke: var(--brand-soft); }
+  .row.danger .ic svg { stroke: var(--brick); }
+  .row .label { font-size: 14.5px; color: var(--ink); letter-spacing: .5px; }
+  .row .right { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+  .row .note { font-size: 11px; color: var(--ink-mute); }
+  .chev { width: 15px; height: 15px; stroke: #C9C2B0; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pill {
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    letter-spacing: .3px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .pill.mint { color: var(--brand-soft); background: #E3EFDE; border: 1px solid rgba(195,161,95,.22); }
+  .pill.mute { color: #8F8B80; background: #F1EEE4; border: 1px solid rgba(158,155,144,.28); }
+  .pill.amber { color: #B07A16; background: #FBF3E0; }
+  .pill.red { color: #FFFDF7; background: var(--brick); min-width: 18px; text-align: center; padding: 2px 6px; font-weight: 600; }
+
+  /* ===== 运营位 banner（可选，对应参考图中间推广卡） ===== */
+  .banner {
+    margin-top: 14px;
+    padding: 13px 14px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #E9F2EC 0%, #FBF7EA 100%);
+    border: 1px solid rgba(195,161,95,.26);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(20,73,60,.05);
+  }
+  .banner-art {
+    width: 46px; height: 46px; border-radius: 12px; flex: 0 0 46px;
+    background: linear-gradient(140deg, #2E6F5E, #14493C);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .banner-t { font-size: 14px; font-weight: 600; color: #1C3D33; letter-spacing: .5px; }
+  .banner-d { margin-top: 4px; font-size: 11px; color: #6D7F76; line-height: 1.45; }
+  .banner-cta {
+    margin-left: auto; flex: 0 0 auto;
+    font-size: 11.5px; color: #FFFDF7; font-weight: 500;
+    background: var(--brand-soft);
+    padding: 6px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ===== 退出区 ===== */
+  .logout-card { margin-top: 8px; }
+  .row.danger .label { color: var(--brick); }
+  .row.logout .label { color: var(--ink-soft); }
+
+  /* ===== 底部 tabBar ===== */
+  .tabbar {
+    flex: 0 0 56px;
+    height: 56px;
+    background: rgba(255, 253, 247, 0.96);
+    border-top: 1px solid #EFE7D4;
+    display: flex;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+  .tab {
+    flex: 1; text-align: center;
+    font-size: 10px; color: #9E9B90;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tab i { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+  .tab svg { width: 19px; height: 19px; stroke: #9E9B90; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active { color: #14493C; font-weight: 600; }
+  .tab.active svg { stroke: #14493C; }
+  .tab.active i { background: #E3EFDE; border-radius: 10px; padding: 3px 9px; width: auto; height: 22px; }
+
+  /* ===== 右侧说明 ===== */
+  .notes {
+    flex: 1 1 420px;
+    max-width: 560px;
+    min-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .note-card {
+    background: #FFFDF7;
+    border: 1px solid rgba(195,161,95,.25);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 3px 12px rgba(20,73,60,.05);
+  }
+  .note-card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #1D3B32;
+    letter-spacing: .5px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .note-card h2::before {
+    content: ''; width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #C3A15F, #14493C);
+  }
+  .note-card ul { margin: 0; padding-left: 16px; }
+  .note-card li { font-size: 12.5px; color: #4E514A; line-height: 1.75; }
+  .note-card li b { color: #1D3B32; }
+  .kv { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kv td { padding: 6px 4px; border-bottom: 1px dashed #EFE8D8; vertical-align: top; line-height: 1.55; }
+  .kv tr:last-child td { border-bottom: none; }
+  .kv td:first-child { color: #8C897E; white-space: nowrap; width: 78px; }
+  .kv td:last-child { color: #3E423C; }
+  .new-badge {
+    display: inline-block; margin-left: 5px; padding: 0 5px;
+    border-radius: 4px; font-size: 10px; line-height: 15px;
+    background: #A8453B; color: #fff; vertical-align: 1px;
+  }
+  .mock-contact {
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 1px dashed #D9CBAA;
+    background: #FAF7EC;
+    padding: 12px;
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 11.5px;
+    color: #5A5E55;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; font-size: 11.5px; color: #6D6A60; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <h1>「我的」页面改版 · UI 设计稿 <span class="tag">待审核 · 未开发</span></h1>
+  <p>参照图一的「分组标题 + 白色圆角卡片 + 左侧图标 + 右侧标签/箭头」列表排版，把现有 20 个零散入口按业务重新归类，并新增「联系客服」直达微信客服会话。左侧为页面效果，右侧为分组与交互说明。</p>
+</div>
+
+<div class="stage">
+  <!-- ================= 手机 ================= -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="dots"><i></i><i></i><i></i><i></i><div class="battery" style="margin-left:5px"></div></div>
+        </div>
+        <div class="navbar">
+          我的
+          <div class="capsule"><span>•••</span><span style="opacity:.35">|</span><span>◎</span></div>
+        </div>
+
+        <div class="scroll">
+          <!-- 用户卡（含等级进度，原等级卡合并） -->
+          <div class="user-card">
+            <div class="user-head">
+              <div class="avatar">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5A3E18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 10l2-5 4 3h4l4-3 2 5v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6z"/>
+                  <circle cx="9" cy="12" r="1" fill="#5A3E18" stroke="none"/>
+                  <circle cx="15" cy="12" r="1" fill="#5A3E18" stroke="none"/>
+                  <path d="M10 15.5c1.2 1 2.8 1 4 0"/>
+                </svg>
+              </div>
+              <div>
+                <div class="user-name">橘座的小铲屎官</div>
+                <div class="user-role"><span class="lv">Lv.2</span> 初级志愿者</div>
+              </div>
+              <div class="user-edit">修改 ›</div>
+            </div>
+            <div class="user-stats">
+              <div class="stat"><b>100</b><span>信用积分</span></div>
+              <div class="stat"><b>12</b><span>投喂次数</span></div>
+              <div class="stat"><b>6.5h</b><span>服务时长</span></div>
+            </div>
+            <div class="level-line">
+              <div class="level-top">
+                <span>再完成 3 次投喂升级为中级志愿者，奖励 +10 猫粮</span>
+                <span class="link">榜单 ›</span>
+              </div>
+              <div class="level-bar"><i></i></div>
+            </div>
+          </div>
+
+          <!-- 猫粮卡（参照图一 我的积分 卡） -->
+          <div class="coin-card">
+            <div class="coin-top">
+              <div class="coin-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFDF7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12c2.5-4 5.5-4 8 0 2.5 4 5.5 4 8 0"/>
+                  <path d="M8 7c0-1.5 1-2.5 2-3"/>
+                  <circle cx="8" cy="17" r="1" fill="#FFFDF7" stroke="none"/>
+                </svg>
+              </div>
+              <div>
+                <div class="coin-title">我的猫粮</div>
+                <div class="coin-sub">累计送出 12 份 · 已连续签到 3 天</div>
+              </div>
+              <div class="coin-right"><b>38</b><span>当前猫粮</span></div>
+            </div>
+            <div class="coin-actions">
+              <div class="coin-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A5854A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+                看视频签到
+                <span class="plus">+5 ›</span>
+              </div>
+              <div class="coin-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A5854A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
+                猫粮明细
+                <span class="plus">›</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分组：我的服务 -->
+          <div class="sec-title">我的服务</div>
+          <div class="group">
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>
+              <span class="label">消息中心</span>
+              <span class="right"><span class="pill red">3</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M12 17c-1.8-1.3-3-2.4-3-3.7A1.6 1.6 0 0 1 12 12a1.6 1.6 0 0 1 3 1.3c0 1.3-1.2 2.4-3 3.7z"/></svg></span>
+              <span class="label">上门喂养</span>
+              <span class="right"><span class="pill mint">新</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 17h4"/></svg></span>
+              <span class="label">我的投喂记录</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8.3a3.9 3.9 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg></span>
+              <span class="label">我的领养</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 运营位（可选） -->
+          <div class="banner">
+            <div class="banner-art">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3DFB6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8.3a3.9 3.9 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>
+                <path d="M12 10.5v3M10.5 12h3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="banner-t">成为流浪猫守护者</div>
+              <div class="banner-d">投喂打卡、上报流浪猫，帮身边的毛孩子吃饱饭</div>
+            </div>
+            <div class="banner-cta">去申请 ›</div>
+          </div>
+
+          <!-- 分组：志愿服务 -->
+          <div class="sec-title">志愿服务</div>
+          <div class="group">
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 2.2 3.2-.3.6 3.1 2.6 1.9-1.6 2.8 1.2 3-3 1.3-1.4 2.9-3.1-.8L9 20l-1.4-3-3-1.3 1.2-3L4.2 10l2.6-1.9.6-3.1 3.2.3L12 3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <span class="label">申请志愿者</span>
+              <span class="right"><span class="pill amber">审核中</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+              <span class="label">流浪猫上报</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 分组：猫粮与账户 -->
+          <div class="sec-title">猫粮与账户</div>
+          <div class="group">
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.2c.5-1 4.5-1 5 0 .6 1.3-2.6 1.6-2.6 3s3.2 1.4 2.8 2.6"/></svg></span>
+              <span class="label">充值猫粮</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
+              <span class="label">充值记录</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <!-- 条件项：仅账号密码用户（无 openid）可见 -->
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M9.5 4C5.9 4 3 6.9 3 10.5c0 2 1 3.7 2.5 4.9L5 19l3.7-1.5c.9.3 1.9.5 2.8.4"/><path d="M14 13.5c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4h-1l-2 1.5.3-1.9A4 4 0 0 1 14 13.5z"/><circle cx="16.5" cy="13.2" r=".7" fill="#A5854A" stroke="none"/><circle cx="19.3" cy="13.2" r=".7" fill="#A5854A" stroke="none"/></svg></span>
+              <span class="label">绑定微信</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 分组：帮助与支持（含新增 联系客服） -->
+          <div class="sec-title">帮助与支持</div>
+          <div class="group">
+            <div class="row hl">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H4"/><path d="M14 20h1.5a2 2 0 0 0 2-2"/></svg></span>
+              <span class="label">联系客服</span>
+              <span class="right"><span class="pill mint">在线咨询</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg></span>
+              <span class="label">意见反馈</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="#A5854A" stroke="none"/></svg></span>
+              <span class="label">关于我们</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <span class="label">隐私政策</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 分组：设置 -->
+          <div class="sec-title">设置</div>
+          <div class="group">
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.2" fill="#A5854A" stroke="none"/></svg></span>
+              <span class="label">账号安全</span>
+              <span class="right"><span class="note">密码 / 邮箱</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="3.5"/><path d="M10.5 11.5L18 4M15 7l2.5 2.5M17.5 4.5L20 7"/></svg></span>
+              <span class="label">忘记密码</span>
+              <span class="right"><span class="note">自助找回</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/><path d="M12 9v4M10 11h4"/></svg></span>
+              <span class="label">添加到手机桌面</span>
+              <span class="right"><span class="note">快捷打开</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7V5h6v2"/><path d="M10 11v5M14 11v5"/></svg></span>
+              <span class="label">清除缓存</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 分组：管理（按角色显示） -->
+          <div class="sec-title">管理</div>
+          <div class="group">
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <span class="label">审核工作台</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M9 14l2 2 4-4"/></svg></span>
+              <span class="label">上门喂养审核</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <!-- 其他 -->
+          <div class="sec-title">其他</div>
+          <div class="group logout-card">
+            <div class="row logout">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/></svg></span>
+              <span class="label">退出登录</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+            <div class="row danger">
+              <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
+              <span class="label">注销账号</span>
+              <span class="right"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+        </div>
+
+        <!-- 底部 tab -->
+        <div class="tabbar">
+          <div class="tab"><i><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg></i>首页</div>
+          <div class="tab"><i><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></i>地图</div>
+          <div class="tab"><i><svg viewBox="0 0 24 24"><path d="M4 10l2-5 4 3h4l4-3 2 5v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6z"/><circle cx="9" cy="12" r="1" fill="#9E9B90" stroke="none"/><circle cx="15" cy="12" r="1" fill="#9E9B90" stroke="none"/></svg></i>猫咪</div>
+          <div class="tab"><i><svg viewBox="0 0 24 24"><path d="M4 12h16a6 6 0 0 1-12 0"/><path d="M6 12c0-3 2.5-5 6-5s6 2 6 5"/><path d="M8 19h8"/></svg></i>投喂</div>
+          <div class="tab active"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 说明 ================= -->
+  <div class="notes">
+    <div class="note-card">
+      <h2>排版规则（对齐图一）</h2>
+      <ul>
+        <li>不再一行一张卡，改为<b>小灰字分组标题 + 一张白色圆角卡片</b>装同组入口，行间用内缩细分隔线。</li>
+        <li>每行统一四段式：<b>金线图标 → 标题 → 右侧标签/弱提示 → 浅金箭头</b>，标签用胶囊（新 / 审核中 / 在线咨询）。</li>
+        <li>猫粮卡参照图一「我的积分」：<b>左侧金色图标 + 右侧大数字 + 下方两枚并列胶囊按钮</b>（看视频签到 +5 / 猫粮明细）。</li>
+        <li>顶部三张卡精简为两张：原「志愿者等级卡」合并进用户卡底部，保留进度条和「榜单 ›」。</li>
+      </ul>
+    </div>
+
+    <div class="note-card">
+      <h2>业务分组清单 <span class="new-badge">联系客服为新增</span></h2>
+      <table class="kv">
+        <tr><td>我的服务</td><td>消息中心（未读红点）、上门喂养（新/未开通）、我的投喂记录、我的领养</td></tr>
+        <tr><td>志愿服务</td><td>申请志愿者（审核中/已通过/未通过）、流浪猫上报</td></tr>
+        <tr><td>猫粮与账户</td><td>充值猫粮、充值记录、绑定微信（仅无 openid 的账号密码用户）</td></tr>
+        <tr><td>帮助与支持</td><td><b>联系客服（新增，首行高亮）</b>、意见反馈、关于我们、隐私政策</td></tr>
+        <tr><td>设置</td><td>账号安全、忘记密码、添加到手机桌面、清除缓存</td></tr>
+        <tr><td>管理</td><td>审核工作台（role≥1）、上门喂养审核（role≥3），整组按角色显隐</td></tr>
+        <tr><td>其他</td><td>退出登录、注销账号（朱砂红警示）</td></tr>
+      </table>
+    </div>
+
+    <div class="note-card">
+      <h2>新增：联系客服 <span class="new-badge">NEW</span></h2>
+      <ul>
+        <li>放在「帮助与支持」第一行，绿色耳机图标 + 「在线咨询」胶囊标签，点击<b>直接进入微信客服对话</b>，不用加好友、不用复制微信号。</li>
+        <li>开发实现：用微信原生 <b><code>&lt;button open-type="contact"&gt;</code></b> 包住这一行（整行可点），微信会直接拉起客服会话页；视觉去掉按钮默认边框。</li>
+        <li>前提：需在 MP 后台配置客服——「功能 → 客服」添加客服人员（可用你的个人微信），或接入「微信客服」。若暂未配置，点击会提示无客服在线，建议先配好再发版。</li>
+        <li>兜底：关于我们页已有的客服微信号复制入口保留不动，客服没配好时可作备用。</li>
+      </ul>
+      <div class="mock-contact">&lt;button open-type="contact" class="row row-contact"&gt;
+  &lt;view class="ic"&gt;…耳机图标…&lt;/view&gt;
+  &lt;text class="label"&gt;联系客服&lt;/text&gt;
+  &lt;view class="right"&gt;&lt;text class="pill mint"&gt;在线咨询&lt;/text&gt;…&lt;/view&gt;
+&lt;/button&gt;</div>
+    </div>
+
+    <div class="note-card">
+      <h2>其它调整 &amp; 待确认项</h2>
+      <ul>
+        <li><b>去重</b>：去掉原「投喂任务」入口（底部 tab「投喂」已直达）；如想保留可放回「我的服务」。</li>
+        <li><b>条件项</b>：绑定微信仅账号密码用户显示；管理组按 role 显隐；上门喂养未开通时标签置灰显示「未开通」。</li>
+        <li><b>未登录态</b>：顶部显示「未登录」，底部保留「微信登录 / 账号密码登录」两个按钮；菜单照常展示，点击走登录拦截。</li>
+        <li><b>运营 banner</b>（志愿者招募）：对应参考图中间的推广卡，可配置文案；不需要可以直接去掉。</li>
+        <li>待你确认：① 分组和命名是否合适；② banner 要不要；③「投喂任务」是否去掉；④ 联系客服确认用小程序原生客服（open-type=contact）。确认后我再改代码。</li>
+      </ul>
+      <div class="legend">
+        <span><i style="background:#E3EFDE;border:1px solid rgba(195,161,95,.3)"></i>正向标签</span>
+        <span><i style="background:#FBF3E0;border:1px solid #EAD9B5"></i>进行中标签</span>
+        <span><i style="background:#F1EEE4;border:1px solid #DDD8CB"></i>弱提示</span>
+        <span><i style="background:#A8453B"></i>未读 / 警示</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

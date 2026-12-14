@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「关于我们」页面排版设计稿</title>
+<style>
+  :root {
+    --ink: #3D3A33;
+    --ink-mute: #8C8574;
+    --pine: #4A6B57;
+    --pine-deep: #3A5A47;
+    --sand: #F7F1E3;
+    --cream: #FDFBF4;
+    --gold-mist: #E7DDC4;
+    --gold-deep: #B98A2F;
+    --line: #EAE3D2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #EFEAE0;
+    color: var(--ink);
+    padding: 40px 24px 80px;
+  }
+  .page-title { text-align: center; margin-bottom: 8px; }
+  .page-title h1 { font-size: 22px; font-weight: 700; }
+  .page-title p { font-size: 13px; color: var(--ink-mute); margin-top: 6px; }
+  .board { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; margin-top: 36px; }
+  .variant { width: 340px; }
+  .variant-label {
+    text-align: center; font-size: 14px; font-weight: 600; margin-bottom: 6px;
+  }
+  .variant-desc {
+    text-align: center; font-size: 12px; color: var(--ink-mute); margin-bottom: 14px; line-height: 1.6;
+  }
+  .phone {
+    width: 340px; height: 680px; background: var(--cream);
+    border-radius: 28px; border: 10px solid #2E2C28; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(61,58,51,.18);
+    display: flex; flex-direction: column; position: relative;
+  }
+  .statusbar {
+    height: 34px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 11px; color: var(--ink-mute); background: var(--cream);
+  }
+  .nav {
+    height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; background: var(--cream); position: relative;
+  }
+  .nav .back { position: absolute; left: 16px; font-size: 18px; color: var(--ink); }
+  .scroll { flex: 1; overflow: hidden; padding: 16px 20px 24px; }
+
+  /* 品牌区 */
+  .brand { text-align: center; padding: 26px 0 22px; }
+  .paw {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px;
+    background: linear-gradient(150deg, var(--pine) 0%, var(--pine-deep) 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(58,90,71,.25);
+  }
+  .paw span { font-size: 34px; }
+  .app-name { font-size: 21px; font-weight: 700; letter-spacing: 2px; }
+  .app-slogan { font-size: 13px; color: var(--ink-mute); margin-top: 6px; letter-spacing: 3px; }
+  .ver-badge {
+    display: inline-block; margin-top: 10px; padding: 3px 14px;
+    background: var(--sand); border: 1px solid var(--gold-mist); border-radius: 999px;
+    font-size: 11px; color: var(--gold-deep); font-weight: 600; letter-spacing: 1px;
+  }
+
+  /* 理念区 */
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; margin-top: 16px;
+  }
+  .card-title {
+    font-size: 12px; color: var(--gold-deep); font-weight: 700;
+    letter-spacing: 2px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before { content: ""; width: 3px; height: 12px; background: var(--gold-deep); border-radius: 2px; }
+  .motto-main {
+    font-size: 17px; font-weight: 700; color: var(--pine-deep);
+    text-align: center; line-height: 1.9; letter-spacing: 1px;
+  }
+  .motto-sub {
+    margin-top: 10px; text-align: center; font-size: 13px; color: var(--ink-mute); letter-spacing: 2px;
+  }
+  .divider-orn {
+    width: 120px; height: 1px; margin: 14px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold-mist), transparent);
+    position: relative;
+  }
+  .divider-orn::after {
+    content: "❋"; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -52%); font-size: 10px; color: var(--gold-deep);
+    background: #fff; padding: 0 6px;
+  }
+
+  /* 备选版式：竖排诗意 */
+  .motto-vertical { display: flex; justify-content: center; gap: 26px; padding: 8px 0 4px; }
+  .v-col {
+    writing-mode: vertical-rl; font-size: 17px; font-weight: 700; color: var(--pine-deep);
+    letter-spacing: 6px; line-height: 1;
+  }
+  .v-col.weak { color: var(--gold-deep); font-size: 13px; letter-spacing: 4px; padding-top: 18px; }
+
+  /* 联系方式 */
+  .contact-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0;
+  }
+  .contact-row + .contact-row { border-top: 1px dashed var(--line); }
+  .c-icon {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--sand);
+    border: 1px solid var(--gold-mist); display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .c-body { flex: 1; min-width: 0; }
+  .c-label { font-size: 11px; color: var(--ink-mute); }
+  .c-value { font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .c-action { font-size: 11px; color: var(--gold-deep); flex-shrink: 0; }
+  .contact-tip { font-size: 10px; color: var(--ink-mute); margin-top: 8px; line-height: 1.6; }
+
+  .copyright {
+    text-align: center; font-size: 10px; color: var(--ink-mute);
+    margin-top: 18px; line-height: 1.8; letter-spacing: 1px;
+  }
+
+  /* 标注 */
+  .anno {
+    margin-top: 12px; background: #FFF9E8; border: 1px dashed var(--gold-deep);
+    border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.7; color: #7A5B1E;
+  }
+  .anno b { color: #5C4514; }
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1>「关于我们」页面排版设计稿</h1>
+  <p>小程序「我的 → 关于我们」独立页 · 沿用墨绿×米色品牌体系 · 两个候选版式</p>
+</div>
+
+<div class="board">
+
+  <!-- 方案 A -->
+  <div class="variant">
+    <div class="variant-label">方案 A · 居中横排（推荐）</div>
+    <div class="variant-desc">品牌区 → 理念卡（两句主标语居中）→ 联系卡 → 版权。层次清晰，符合常规阅读习惯，理念句加装饰分隔线收尾。</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>猫遇猫舍</span></div>
+      <div class="nav"><span class="back">‹</span>关于我们</div>
+      <div class="scroll">
+        <div class="brand">
+          <div class="paw"><span>🐾</span></div>
+          <div class="app-name">猫遇猫舍</div>
+          <div class="app-slogan">遇一只猫 · 安一个家</div>
+          <div class="ver-badge">当前版本 v1.1.0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">我们的理念</div>
+          <div class="motto-main">让领养代替购买<br>爱不流浪</div>
+          <div class="divider-orn"></div>
+          <div class="motto-sub">遇一只猫，安一个家</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">联系我们</div>
+          <div class="contact-row">
+            <div class="c-icon">📞</div>
+            <div class="c-body">
+              <div class="c-label">管理员电话</div>
+              <div class="c-value">176 1710 5552</div>
+            </div>
+            <div class="c-action">点击拨打</div>
+          </div>
+          <div class="contact-row">
+            <div class="c-icon">✉️</div>
+            <div class="c-body">
+              <div class="c-label">联系邮箱</div>
+              <div class="c-value">1343076057@qq.com</div>
+            </div>
+            <div class="c-action">点击复制</div>
+          </div>
+          <div class="contact-tip">如有领养咨询、流浪猫求助或合作意向，欢迎在工作时间（9:00–21:00）与我们联系。</div>
+        </div>
+
+        <div class="copyright">猫遇猫舍 · 用心善待每一只小猫<br>© 2026 CatMeet Cattery</div>
+      </div>
+    </div>
+    <div class="anno"><b>交互说明：</b>电话行点击 <b>wx.makePhoneCall</b> 直接拨打；邮箱行点击复制到剪贴板并 toast「已复制」。号码位分段展示（176 1710 5552），需你先确认完整 11 位号码。</div>
+  </div>
+
+  <!-- 方案 B -->
+  <div class="variant">
+    <div class="variant-label">方案 B · 竖排诗意（备选）</div>
+    <div class="variant-desc">理念句改竖排、书法感排版，右侧起句「让领养代替购买」，左侧收句「遇一只猫，安一个家」，更有手工温度；信息密度略低。</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>猫遇猫舍</span></div>
+      <div class="nav"><span class="back">‹</span>关于我们</div>
+      <div class="scroll">
+        <div class="brand" style="padding: 20px 0 14px;">
+          <div class="paw"><span>🐾</span></div>
+          <div class="app-name">猫遇猫舍</div>
+          <div class="ver-badge">当前版本 v1.1.0</div>
+        </div>
+
+        <div class="card" style="padding: 22px 20px 18px;">
+          <div class="card-title">我们的理念</div>
+          <div class="motto-vertical">
+            <div class="v-col weak">遇一只猫 · 安一个家</div>
+            <div class="v-col">爱不流浪</div>
+            <div class="v-col">让领养代替购买</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">联系我们</div>
+          <div class="contact-row">
+            <div class="c-icon">📞</div>
+            <div class="c-body">
+              <div class="c-label">管理员电话</div>
+              <div class="c-value">176 1710 5552</div>
+            </div>
+            <div class="c-action">点击拨打</div>
+          </div>
+          <div class="contact-row">
+            <div class="c-icon">✉️</div>
+            <div class="c-body">
+              <div class="c-label">联系邮箱</div>
+              <div class="c-value">1343076057@qq.com</div>
+            </div>
+            <div class="c-action">点击复制</div>
+          </div>
+        </div>
+
+        <div class="copyright">猫遇猫舍 · 用心善待每一只小猫<br>© 2026 CatMeet Cattery</div>
+      </div>
+    </div>
+    <div class="anno"><b>取舍说明：</b>竖排在低端机字体渲染略有差异，slogan 在方案 B 中并入品牌区，不重复出现。若追求稳妥，选 A。</div>
+  </div>
+
+</div>
+
+</body>
+</html>

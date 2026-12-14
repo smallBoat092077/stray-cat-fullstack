@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫遇猫舍 · 首页新增三大功能 原型设计 v1.0</title>
+<style>
+  :root{
+    --ink:#14493C; --ink-deep:#0E362C; --paper:#FFFDF7; --gold:#C3A15F;
+    --gold-soft:#E8D9B5; --mint:#E3EFDE; --cream:#F7F0DE; --line:#D9CFB8;
+    --text:#263B33; --mute:#7D8C83; --danger:#B4543C; --ok:#3E7A63;
+    --shadow:0 12px 32px rgba(20,73,60,.10);
+    --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#F3F0E7;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- 外框 ---------- */
+  .top{background:linear-gradient(120deg,#14493C,#0E362C);color:#F7F0DE;padding:22px 30px 18px;border-bottom:3px solid var(--gold);}
+  .top h1{margin:0;font-family:var(--serif);font-size:24px;letter-spacing:2px;font-weight:600;}
+  .top p{margin:8px 0 0;color:#D7E3D5;font-size:13px;line-height:1.7;}
+  .top .badge{display:inline-block;border:1px solid var(--gold);color:var(--gold-soft);padding:2px 10px;border-radius:20px;font-size:12px;margin-left:10px;}
+  .notice{margin:0;padding:10px 30px;background:#FBF6E9;border-bottom:1px solid var(--line);color:#6B5B3E;font-size:12px;}
+  .layout{display:flex;min-height:calc(100vh - 120px);}
+  .side{width:216px;flex:0 0 216px;background:#FBF9F2;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:calc(100vh - 0px);overflow:auto;}
+  .side h3{font-family:var(--serif);font-size:13px;color:var(--mute);margin:18px 8px 8px;letter-spacing:1px;}
+  .side h3:first-child{margin-top:0;}
+  .nav{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:9px 12px;border-radius:8px;margin:2px 0;font-size:13px;}
+  .nav:hover{background:#F0EADB;}
+  .nav.active{background:var(--ink);color:#FFFDF7;}
+  .nav .n{display:inline-block;width:22px;color:var(--gold);font-size:11px;}
+  .nav.active .n{color:var(--gold-soft);}
+  .stage{flex:1;padding:26px 26px 60px;overflow:hidden;}
+  .group{display:none;}
+  .group.active{display:block;}
+  .group-title{font-family:var(--serif);font-size:18px;color:var(--ink);margin:0 0 6px;}
+  .group-sub{color:var(--mute);font-size:12px;margin:0 0 20px;line-height:1.7;}
+  .screens{display:flex;gap:26px;overflow-x:auto;padding:6px 4px 26px;scroll-behavior:smooth;}
+
+  /* ---------- 手机 ---------- */
+  .phone{flex:0 0 342px;width:342px;scroll-margin-left:10px;}
+  .phone-label{font-size:12px;color:var(--ink);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .phone-label b{background:var(--ink);color:#F7F0DE;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:500;}
+  .device{height:668px;background:var(--paper);border:8px solid #243A32;border-radius:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;position:relative;transition:box-shadow .25s;}
+  .phone.flash .device{box-shadow:0 0 0 3px var(--gold),var(--shadow);}
+  .status{height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:var(--ink);font-size:11px;background:var(--paper);}
+  .signal{display:flex;gap:3px;align-items:center;}
+  .signal i{display:block;width:3px;background:var(--ink);border-radius:1px;}
+  .signal i:nth-child(1){height:5px}.signal i:nth-child(2){height:7px}.signal i:nth-child(3){height:9px}.signal i:nth-child(4){height:11px;opacity:.35}
+  .battery{width:16px;height:8px;border:1px solid var(--ink);border-radius:2px;position:relative;padding:1px;}
+  .battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:var(--ink);border-radius:0 1px 1px 0;}
+  .battery span{display:block;height:100%;width:70%;background:var(--ink);border-radius:1px;}
+  .nav-bar{height:42px;flex:0 0 42px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;color:var(--ink);letter-spacing:2px;background:var(--paper);position:relative;}
+  .nav-bar .back{position:absolute;left:12px;color:var(--ink);font-size:18px;background:none;border:0;}
+  .nav-bar .caps{position:absolute;right:10px;display:flex;gap:5px;}
+  .nav-bar .caps i{width:14px;height:14px;border:1px solid var(--gold);border-radius:50%;display:block;}
+  .body{flex:1;overflow-y:auto;padding:12px 12px 18px;background:linear-gradient(180deg,#FFFDF7,#FBF7EB);}
+  .body::-webkit-scrollbar{width:4px}.body::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+  .tabbar{height:52px;flex:0 0 52px;border-top:1px solid var(--line);background:#FFFDF7;display:flex;align-items:center;justify-content:space-around;color:var(--mute);font-size:10px;}
+  .tabbar div{text-align:center;width:20%;line-height:1.5;}
+  .tabbar div.on{color:var(--ink);font-weight:700;}
+  .tabbar .ico{display:block;font-size:15px;height:18px;}
+  .note{font-size:11px;color:#6B7A72;line-height:1.65;margin-top:9px;padding:8px 10px;background:#FBF9F2;border-left:3px solid var(--gold-soft);border-radius:0 6px 6px 0;}
+
+  /* ---------- 通用组件 ---------- */
+  .card{background:#FFF;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(20,73,60,.05);}
+  .sec{font-family:var(--serif);color:var(--ink);font-size:15px;margin:14px 2px 9px;display:flex;align-items:center;gap:7px;}
+  .sec:before{content:"";width:3px;height:14px;background:var(--gold);border-radius:2px;}
+  .muted{color:var(--mute);font-size:11px;line-height:1.6;}
+  .tag{display:inline-block;background:var(--mint);color:var(--ink);border-radius:20px;padding:2px 8px;font-size:10px;margin-right:4px;}
+  .tag.gold{background:#F6EBD3;color:#8A6A2F;}
+  .tag.warn{background:#F9E9E2;color:var(--danger);}
+  .btn{display:block;width:100%;border:0;border-radius:9px;background:var(--ink);color:#FFFDF7;padding:10px;font-size:13px;margin-top:8px;}
+  .btn.ghost{background:var(--mint);color:var(--ink);}
+  .btn.line{background:#FFF;color:var(--ink);border:1px solid var(--gold);}
+  .btn.sm{width:auto;display:inline-block;padding:5px 12px;margin:0;font-size:11px;}
+  .row{display:flex;align-items:center;gap:9px;}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .divider{height:1px;background:var(--line);margin:9px 0;}
+  .pill-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .pill{border:1px solid var(--line);background:#FFF;color:var(--mute);border-radius:20px;padding:5px 11px;font-size:11px;}
+  .pill.on{background:var(--ink);border-color:var(--ink);color:#FFFDF7;}
+  .tip{background:#FBF4E4;border:1px dashed var(--gold-soft);color:#7B6637;border-radius:8px;padding:8px 9px;font-size:10px;line-height:1.6;}
+
+  /* 首页六宫格 */
+  .hero{height:118px;border-radius:12px;background:linear-gradient(135deg,#14493C,#2C6B57);position:relative;overflow:hidden;color:#FFFDF7;padding:14px;margin-bottom:10px;}
+  .hero .t{font-family:var(--serif);font-size:17px;letter-spacing:1px;}
+  .hero .s{font-size:10px;color:#D8E7D8;margin-top:5px;}
+  .hero .deco{position:absolute;right:-16px;bottom:-30px;width:120px;height:120px;border:1px solid rgba(227,239,222,.25);border-radius:50%;}
+  .hero .deco2{position:absolute;right:18px;bottom:6px;width:70px;height:70px;border:1px solid rgba(227,239,222,.2);border-radius:50%;}
+  .noticebar{display:flex;align-items:center;gap:7px;background:#FFF;border:1px solid var(--gold-soft);border-radius:9px;padding:8px 10px;font-size:11px;margin-bottom:10px;}
+  .noticebar b{background:var(--mint);color:var(--ink);font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap;}
+  .weather{display:flex;align-items:center;justify-content:space-between;background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:11px;}
+  .weather .big{font-family:var(--serif);font-size:17px;color:var(--ink);}
+  .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .func{background:#FFF;border:1px solid var(--gold-soft);border-radius:11px;padding:11px 5px 9px;text-align:center;transition:transform .15s;}
+  .func:hover{transform:translateY(-2px);}
+  .func .fi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px;font-family:var(--serif);font-size:17px;}
+  .fi.p{background:var(--ink);color:#FFFDF7}.fi.g{background:#F6EBD3;color:#9A7838}.fi.m{background:var(--mint);color:var(--ink)}
+  .func .ft{font-size:11px;color:var(--ink);font-weight:600;white-space:nowrap;}
+  .func .fd{font-size:9px;color:var(--mute);margin-top:3px;white-space:nowrap;}
+  .new{position:absolute;top:-4px;right:-4px;background:var(--gold);color:#fff;font-size:8px;border-radius:8px;padding:1px 5px;}
+  .func{position:relative;}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:8px 0 2px;}
+  .podium div{text-align:center;font-size:10px;width:30%;}
+  .podium .b{width:34px;height:34px;border-radius:50%;background:var(--mint);margin:0 auto 4px;display:grid;place-items:center;font-family:var(--serif);color:var(--ink);}
+  .podium .first .b{height:44px;width:44px;background:#F6EBD3;color:#8A6A2F;font-size:15px;}
+  .myrank{background:var(--mint);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--ink);display:flex;justify-content:space-between;}
+
+  /* 列表卡片 */
+  .list-item{display:flex;gap:10px;background:#FFF;border:1px solid var(--gold-soft);border-radius:11px;padding:9px;margin-bottom:9px;}
+  .thumb{width:82px;height:82px;flex:0 0 82px;border-radius:8px;background:linear-gradient(135deg,#E3EFDE,#C9DCC6);display:grid;place-items:center;color:var(--ink);font-family:var(--serif);font-size:22px;position:relative;overflow:hidden;}
+  .thumb:after{content:"";position:absolute;bottom:-22px;right:-18px;width:60px;height:60px;border:1px solid rgba(20,73,60,.12);border-radius:50%;}
+  .thumb.b2{background:linear-gradient(135deg,#F7F0DE,#E8D9B5)}
+  .thumb.b3{background:linear-gradient(135deg,#E9EDE6,#D6E1D2)}
+  .meta{flex:1;min-width:0;}
+  .meta h4{margin:1px 0 4px;font-size:13px;color:var(--ink);}
+  .meta p{margin:2px 0;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .price-free{color:var(--ok);font-size:11px;font-weight:600;}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-family:var(--serif);color:var(--ink);font-size:16px;flex:0 0 42px;}
+
+  /* 详情 */
+  .gallery{height:150px;border-radius:11px;background:linear-gradient(135deg,#E3EFDE,#BFd4BB);display:grid;place-items:center;font-family:var(--serif);font-size:38px;color:var(--ink);position:relative;margin-bottom:10px;}
+  .gallery span{position:absolute;bottom:8px;right:9px;background:rgba(20,73,60,.7);color:#fff;font-size:10px;border-radius:12px;padding:2px 8px;}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .kv div{background:#F8F5EC;border-radius:8px;padding:8px;font-size:10px;color:var(--mute);}
+  .kv div b{display:block;color:var(--ink);font-size:12px;margin-top:3px;}
+  .danger-line{background:#FCF2ED;border:1px solid #EED6C8;color:#99543F;border-radius:8px;padding:8px 9px;font-size:10px;line-height:1.6;}
+  .fixedbar{position:absolute;bottom:52px;left:8px;right:8px;display:flex;gap:8px;padding:8px;background:#FFFDF7;border-top:1px solid var(--line);}
+  .fixedbar .btn{margin:0;flex:1;}
+
+  /* 表单 */
+  .field{margin-bottom:9px;}
+  .field label{display:block;font-size:10px;color:var(--mute);margin-bottom:4px;}
+  .input{width:100%;border:1px solid var(--line);border-radius:8px;background:#FFF;padding:8px 9px;font-size:11px;color:var(--text);min-height:32px;}
+  .input.area{height:54px;}
+  .photos{display:flex;gap:7px;}
+  .photos i{width:52px;height:52px;border:1px dashed var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:18px;font-style:normal;background:#FFFDF7;}
+  .photos i.f{border-style:solid;background:#E3EFDE;color:var(--ink);font-family:var(--serif);}
+  .check{display:flex;gap:6px;align-items:flex-start;font-size:10px;color:var(--mute);line-height:1.5;}
+  .check b{color:var(--gold);}
+
+  /* 消息 */
+  .msg{display:flex;gap:9px;padding:10px;background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;margin-bottom:8px;}
+  .msg .mi{width:36px;height:36px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-size:15px;color:var(--ink);flex:0 0 36px;}
+  .msg h5{margin:0 0 4px;font-size:12px;color:var(--ink);}
+  .msg p{margin:0;font-size:10px;color:var(--mute);line-height:1.6;}
+  .msg time{font-size:9px;color:var(--mute);}
+  .unread{width:7px;height:7px;background:var(--danger);border-radius:50%;float:right;margin-top:4px;}
+
+  /* 百科 */
+  .wiki-hero{background:linear-gradient(135deg,#14493C,#2C6B57);border-radius:12px;padding:15px;color:#FFFDF7;margin-bottom:10px;position:relative;overflow:hidden;}
+  .wiki-hero h3{font-family:var(--serif);margin:0 0 5px;font-size:17px;letter-spacing:1px;}
+  .wiki-hero p{font-size:10px;color:#D8E7D8;margin:0 0 12px;}
+  .wiki-hero .btn{background:var(--gold);color:#23382F;margin-top:0;}
+  .cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .cat{border:1px solid var(--gold-soft);border-radius:9px;padding:7px 9px;background:#FFF;font-size:10px;color:var(--ink);min-width:60px;text-align:center;}
+  .cat b{display:block;font-family:var(--serif);font-size:12px;margin-bottom:2px;}
+  .art{display:flex;gap:9px;background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;padding:9px;margin-bottom:8px;}
+  .art .a-img{width:58px;height:58px;flex:0 0 58px;border-radius:7px;background:#F7F0DE;display:grid;place-items:center;font-family:var(--serif);color:#9A7838;font-size:19px;}
+  .art h5{margin:1px 0 4px;font-size:12px;color:var(--ink);}
+  .art p{margin:0;font-size:10px;color:var(--mute);line-height:1.5;}
+  .prog{height:5px;background:var(--mint);border-radius:4px;overflow:hidden;margin:8px 0 14px;}
+  .prog span{display:block;height:100%;background:var(--gold);width:20%;transition:width .2s;}
+  .question{font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.6;margin:12px 0 16px;}
+  .opt{border:1px solid var(--line);background:#FFF;border-radius:9px;padding:10px 12px;font-size:12px;margin-bottom:8px;display:flex;gap:9px;align-items:center;}
+  .opt i{width:22px;height:22px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--gold);flex:0 0 22px;}
+  .opt.on{border-color:var(--ink);background:var(--mint);}
+  .opt.on i{background:var(--ink);color:#FFF;}
+  .score-ring{width:100px;height:100px;border-radius:50%;margin:8px auto 10px;background:conic-gradient(var(--gold) 0 80%,#EFEBDD 80% 100%);display:grid;place-items:center;}
+  .score-ring div{width:78px;height:78px;border-radius:50%;background:#FFF;display:grid;place-items:center;flex-direction:column;}
+  .score-ring b{font-family:var(--serif);font-size:27px;color:var(--ink);line-height:1;}
+  .score-ring small{font-size:9px;color:var(--mute);}
+  .bars{margin:10px 0;}
+  .bar{display:flex;align-items:center;gap:8px;font-size:10px;margin-bottom:6px;color:var(--mute);}
+  .bar span{width:56px;flex:0 0 56px;}
+  .bar .track{flex:1;height:6px;background:#EFEBDD;border-radius:4px;overflow:hidden;}
+  .bar .track i{display:block;height:100%;background:var(--ink);border-radius:4px;}
+  .bar.weak .track i{background:var(--danger);}
+  .article-body{font-size:11px;line-height:1.9;color:#3B4C44;}
+  .article-body p{margin:0 0 9px;}
+
+  /* 工具箱 */
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .tool{background:#FFF;border:1px solid var(--gold-soft);border-radius:11px;padding:13px 11px;min-height:98px;}
+  .tool .ti{width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--ink);display:grid;place-items:center;font-family:var(--serif);font-size:15px;margin-bottom:8px;}
+  .tool h5{margin:0 0 3px;font-size:12px;color:var(--ink);}
+  .tool p{margin:0;font-size:9px;color:var(--mute);line-height:1.5;}
+  .radar{width:176px;height:176px;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle,#F6EFDC 0 58%,transparent 58%),conic-gradient(from 20deg,rgba(20,73,60,.13) 0 72deg,transparent 72deg 90deg,rgba(20,73,60,.13) 90deg 162deg,transparent 162deg 180deg,rgba(20,73,60,.13) 180deg 252deg,transparent 252deg 270deg,rgba(20,73,60,.13) 270deg 342deg,transparent 342deg);border:1px solid var(--gold-soft);position:relative;}
+  .radar:after{content:"";position:absolute;inset:22%;border:1px dashed var(--gold-soft);border-radius:50%;}
+  .radar b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:30px;color:var(--ink);}
+  .radar-label{font-size:9px;color:var(--mute);text-align:center;margin-top:6px;}
+  .record{display:flex;gap:9px;align-items:center;border-bottom:1px dashed var(--line);padding:9px 2px;}
+  .record .ri{width:30px;height:30px;border-radius:8px;background:var(--mint);display:grid;place-items:center;color:var(--ink);font-family:var(--serif);flex:0 0 30px;}
+  .record h6{margin:0;font-size:11px;color:var(--ink);}
+  .record p{margin:2px 0 0;font-size:9px;color:var(--mute);}
+  .week{display:flex;gap:5px;justify-content:space-between;margin:8px 0 12px;}
+  .week div{flex:1;text-align:center;font-size:9px;color:var(--mute);}
+  .week b{display:block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#F1EEE4;margin:0 auto 4px;color:var(--mute);font-size:9px;}
+  .week b.has{background:var(--mint);color:var(--ink);border:1px solid var(--gold-soft);}
+  .compress-preview{height:112px;border-radius:10px;background:#EEEDE6;display:grid;place-items:center;font-family:var(--serif);color:var(--ink);font-size:28px;margin-bottom:10px;}
+  .sizes{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin:8px 0 4px;}
+  .sizes b{color:var(--ink);font-size:13px;}
+  input[type=range]{width:100%;accent-color:var(--ink);}
+  .game-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px;}
+  .cardflip{aspect-ratio:1;background:linear-gradient(135deg,#14493C,#2C6B57);border-radius:8px;display:grid;place-items:center;color:var(--gold-soft);font-family:var(--serif);font-size:20px;cursor:pointer;user-select:none;transition:transform .2s;}
+  .cardflip.open{background:#F7F0DE;color:var(--ink);border:1px solid var(--gold);}
+  .cardflip.matched{background:var(--mint);color:var(--ink);border:1px solid var(--gold);}
+  .stats{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:12px;}
+
+  .legend{background:#FFF;border:1px solid var(--gold-soft);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:12px;line-height:1.9;color:#5B6B63;}
+  .legend b{color:var(--ink);}
+  @media(max-width:900px){.side{width:170px;flex-basis:170px}.stage{padding:16px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>猫遇猫舍 · 首页新增三大功能 <span class="badge">原型 v1.0 · 待审核</span></h1>
+  <p>爱猫搬家 ／ 猫咪百科 ／ 猫咪工具箱 —— 共 16 屏可浏览原型。左侧切换模块，屏内按钮可跳转；本轮仅设计稿，未写任何业务代码。</p>
+</div>
+<div class="notice">审核顺序建议：先看「首页入口」确认卡片位置 → 再逐模块看流程 → 最后看文末「待确认问题」。认可后我按此原型开发，先 UAT 验收，再询问是否上生产。</div>
+
+<div class="layout">
+<aside class="side">
+  <h3>入口</h3>
+  <button class="nav active" data-group="g-home"><span class="n">00</span>首页功能卡片</button>
+  <h3>功能一</h3>
+  <button class="nav" data-group="g-transfer"><span class="n">01</span>爱猫搬家</button>
+  <button class="nav" data-group="g-transfer2"><span class="n">01</span>发布 · 消息 · 我的</button>
+  <h3>功能二</h3>
+  <button class="nav" data-group="g-wiki"><span class="n">02</span>猫咪百科</button>
+  <button class="nav" data-group="g-wiki2"><span class="n">02</span>答题 · 结果 · 文章</button>
+  <h3>功能三</h3>
+  <button class="nav" data-group="g-tool"><span class="n">03</span>猫咪工具箱</button>
+  <button class="nav" data-group="g-tool2"><span class="n">03</span>记录 · 压缩 · 游戏</button>
+  <h3>审核</h3>
+  <button class="nav" data-group="g-qa"><span class="n">??</span>待确认问题</button>
+</aside>
+
+<main class="stage">
+
+<!-- ============ 首页 ============ -->
+<section class="group active" id="g-home">
+  <h2 class="group-title">00 · 首页功能卡片（六宫格）</h2>
+  <p class="group-sub">原三宫格保留在第一排，三张新卡放第二排。卡片样式、描金细边、宋体标题全部沿用现有规范；每张卡一个独立开关，可单独关掉。</p>
+  <div class="legend"><b>改动点：</b>① 功能区 3 列 1 行 → 3 列 2 行；② 新增 <b>catTransfer / catWiki / catToolbox</b> 三个 <code>home.modules.*</code> 开关；③ 位置仍在天气卡片下方、志愿者荣誉榜上方；④ 老卡顺序与跳转完全不变。</div>
+  <div class="screens">
+    <div class="phone" id="s-home">
+      <div class="phone-label"><b>01</b>首页 · 功能区改版后</div>
+      <div class="device">
+        <div class="status"><span>10:24</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar">猫遇猫舍<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="hero"><div class="deco"></div><div class="deco2"></div><div class="t">遇一只猫 · 安一个家</div><div class="s">城市流浪猫协同救助平台</div></div>
+          <div class="noticebar"><b>公告</b><span>冬季投喂点补给计划启动 ›</span></div>
+          <div class="weather"><div><span class="big">22°</span> 多云 · 武汉洪山区</div><div class="muted">明 晴 25°/14°<br>后 多云 23°/13°</div></div>
+          <div class="sec">功能区</div>
+          <div class="grid6">
+            <div class="func"><div class="fi p">✚</div><div class="ft">发布流浪猫</div><div class="fd">上报身边的它</div></div>
+            <div class="func"><div class="fi g">◈</div><div class="ft">识别流浪猫</div><div class="fd">花纹对比·内测</div></div>
+            <div class="func"><div class="fi m">⌕</div><div class="ft">寻找爱猫</div><div class="fd">发布寻猫启事</div></div>
+            <div class="func" data-goto="s-transfer-list"><span class="new">NEW</span><div class="fi m">⌂</div><div class="ft">爱猫搬家</div><div class="fd">给它找新家</div></div>
+            <div class="func" data-goto="s-wiki-home"><span class="new">NEW</span><div class="fi g">卷</div><div class="ft">猫咪百科</div><div class="fd">科学养猫不踩坑</div></div>
+            <div class="func" data-goto="s-tool-home"><span class="new">NEW</span><div class="fi p">工</div><div class="ft">猫咪工具箱</div><div class="fd">记录·健康·游戏</div></div>
+          </div>
+          <div class="sec">志愿者荣誉榜</div>
+          <div class="card" style="padding:9px">
+            <div class="podium">
+              <div><div class="b">2</div>小林 · 38次</div>
+              <div class="first"><div class="b">1</div>阿满 · 52次</div>
+              <div><div class="b">3</div>一一 · 31次</div>
+            </div>
+            <div class="myrank"><span>我的名次 · 第 12 名（9 次）</span><span>›</span></div>
+          </div>
+        </div>
+        <div class="tabbar"><div><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">交互：点第二排三张新卡，可跳到对应模块的第一个页面。三张新卡各自受后端模块开关控制，关闭后不渲染、不留空位。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 爱猫搬家 列表/详情 ============ -->
+<section class="group" id="g-transfer">
+  <h2 class="group-title">01 · 爱猫搬家｜找猫与发布</h2>
+  <p class="group-sub">个人转让信息流。列表按省 / 市 / 区筛选；详情只展示猫咪资料，绝不展示手机号；发布后需人工审核通过才在架。</p>
+  <div class="legend"><b>关键规则：</b>① 全站不出现价格、交易、担保字样；② 同一用户最多 3 条在架；③ 审核通过前仅自己可见；④ 举报入口常驻；⑤ 联系方式只在「申请 → 站内消息 → 发布人查看申请」链路里出现。</div>
+  <div class="screens">
+    <div class="phone" id="s-transfer-list">
+      <div class="phone-label"><b>02</b>转让列表 · 区域筛选</div>
+      <div class="device">
+        <div class="status"><span>10:25</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back">‹</button>爱猫搬家<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="pill-nav"><span class="pill on">湖北省 · 武汉市 · 洪山区</span><span class="pill">切换区域</span></div>
+          <div class="pill-nav"><span class="pill on">全部</span><span class="pill">英短</span><span class="pill">橘猫</span><span class="pill">布偶</span><span class="pill">中华田园</span></div>
+          <div class="between" style="margin-bottom:9px"><span class="muted">为你找到 12 只等待新家的猫</span><button class="btn sm line" data-goto="s-transfer-publish">＋ 我要转让</button></div>
+          <div class="list-item" data-goto="s-transfer-detail">
+            <div class="thumb">橘</div>
+            <div class="meta"><h4>小满 · 橘猫 · 2岁</h4><p>已绝育 · 疫苗齐全 · 性格亲人</p><p>洪山区 · 因家人过敏寻新家</p><div class="between" style="margin-top:5px"><span class="price-free">免费领养</span><span class="muted">3 人想接 ›</span></div></div>
+          </div>
+          <div class="list-item" data-goto="s-transfer-detail">
+            <div class="thumb b2">布</div>
+            <div class="meta"><h4>团团 · 布偶 · 1岁</h4><p>未绝育 · 健康 · 粘人爱撒娇</p><p>江岸区 · 搬家无法带走</p><div class="between" style="margin-top:5px"><span class="price-free">免费领养</span><span class="muted">7 人想接 ›</span></div></div>
+          </div>
+          <div class="list-item" data-goto="s-transfer-detail">
+            <div class="thumb b3">狸</div>
+            <div class="meta"><h4>阿狸 · 狸花 · 3岁</h4><p>已绝育 · 会定点排泄</p><p>武昌区 · 工作调动</p><div class="between" style="margin-top:5px"><span class="price-free">免费领养</span><span class="muted">1 人想接 ›</span></div></div>
+          </div>
+          <div class="tip">温馨提示：请勿提前转账或支付任何费用；见面请先核实对方身份。平台不提供交易担保。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">交互：区域筛选复用现有 region-picker（省 / 市 / 区三级）；点卡片进详情；右上角「我要转让」进发布页。列表接口免登，空态引导去发布。</div>
+    </div>
+
+    <div class="phone" id="s-transfer-detail">
+      <div class="phone-label"><b>03</b>转让详情 · 申请入口</div>
+      <div class="device">
+        <div class="status"><span>10:26</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-transfer-list">‹</button>猫咪详情<span class="caps"><i></i><i></i></span></div>
+        <div class="body" style="padding-bottom:76px">
+          <div class="gallery">小满<span>1 / 4</span></div>
+          <div class="between"><div><h3 style="font-family:var(--serif);color:var(--ink);margin:0 0 4px;font-size:17px">小满 <span class="tag">橘猫</span></h3><div class="muted">湖北省武汉市洪山区 · 2 岁 · 公</div></div><span class="price-free">免费领养</span></div>
+          <div class="sec">它的资料</div>
+          <div class="kv">
+            <div>绝育<b>已绝育</b></div><div>疫苗<b>已接种</b></div>
+            <div>健康<b>健康良好</b></div><div>性格<b>亲人温顺</b></div>
+          </div>
+          <div class="sec">转让原因</div>
+          <div class="card" style="font-size:11px;line-height:1.7">家人对猫毛过敏，医生建议尽快分开。小满一直是我们家的宝贝，希望找到能陪它一辈子的人。</div>
+          <div class="sec">对新主人的期望</div>
+          <div class="card" style="font-size:11px;line-height:1.7">有稳定住所、家人同意、愿意义务绝育与定期驱虫；希望可以偶尔反馈它的近况。</div>
+          <div class="danger-line">平台提醒：本功能不提供聊天窗口，也不涉及任何费用。提交申请后，联系方式会通过站内消息发送给猫主人，由双方自行线下联系。请勿提前付款。</div>
+          <div style="height:10px"></div>
+        </div>
+        <div class="fixedbar"><button class="btn line" style="flex:0 0 76px">举报</button><button class="btn" data-goto="s-transfer-apply">我想接猫</button></div>
+      </div>
+      <div class="note">交互：底部固定操作条；「举报」弹窗选原因（疑似交易 / 虚假信息 / 其他）；点「我想接猫」进申请页。手机号在任何公开接口都不返回。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 爱猫搬家 发布/申请/消息/我的 ============ -->
+<section class="group" id="g-transfer2">
+  <h2 class="group-title">01 · 爱猫搬家｜发布 · 申请 · 消息闭环</h2>
+  <p class="group-sub">「不提供聊天窗口，只提供站内消息通知」的落地方式：申请人提交表单 → 发布人收到一条站内消息 → 发布人在「我发布的」看手机号并线下联系 → 标记已转让后通知所有申请人。</p>
+  <div class="screens">
+    <div class="phone" id="s-transfer-publish">
+      <div class="phone-label"><b>04</b>发布转让 · 表单</div>
+      <div class="device">
+        <div class="status"><span>10:27</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-transfer-list">‹</button>发布转让<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="field"><label>猫咪照片（1–6 张，第一张为封面）</label><div class="photos"><i class="f">满</i><i>＋</i></div></div>
+          <div class="field"><label>猫咪名字 / 品种</label><div class="input">小满 · 橘猫</div></div>
+          <div class="field"><label>年龄 / 性别 / 绝育 / 疫苗</label><div class="input">2 岁 · 公 · 已绝育 · 疫苗齐全</div></div>
+          <div class="field"><label>所在区域（到区即可，不用详细门牌）</label><div class="input">湖北省 武汉市 洪山区</div></div>
+          <div class="field"><label>转让原因</label><div class="input area">家人对猫毛过敏，希望为它找一位负责任的新主人……</div></div>
+          <div class="field"><label>对新主人的期望</label><div class="input area">稳定住所、家人同意、愿意定期反馈近况……</div></div>
+          <div class="field"><label>联系人称呼 / 手机号（仅用于接收申请通知）</label><div class="input">林女士 · 138****6677</div></div>
+          <div class="check"><b>*</b><span>我确认该猫为本人饲养，并非买卖、繁育或商业用途；同意平台审核后公开展示资料。</span></div>
+          <button class="btn" data-goto="s-transfer-mine">提交审核</button>
+          <div class="tip">提交后状态为「待审」，只有自己可见。管理员审核通过后才会进入列表；内容安全校验不通过会直接拒绝并提示原因。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">设计要点：表单不含任何价格字段；手机号写明「仅用于接收申请通知」，且不会出现在公开列表 / 详情；区域只到区级，避免暴露住址。</div>
+    </div>
+
+    <div class="phone" id="s-transfer-apply">
+      <div class="phone-label"><b>05</b>接猫申请 · 简化表单</div>
+      <div class="device">
+        <div class="status"><span>10:28</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-transfer-detail">‹</button>我想接猫<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="list-item" style="margin-bottom:12px"><div class="thumb" style="width:52px;height:52px;flex-basis:52px;font-size:16px">橘</div><div class="meta"><h4>小满 · 橘猫 · 2 岁</h4><p>湖北省武汉市洪山区</p></div></div>
+          <div class="field"><label>你的称呼</label><div class="input">周先生</div></div>
+          <div class="field"><label>手机号（仅发送给猫主人，用于线下联系）</label><div class="input">139****2210</div></div>
+          <div class="field"><label>为什么想接它 / 你的养猫经验</label><div class="input area">家里有独立房间，之前养过一只猫 5 年，熟悉驱虫与疫苗……</div></div>
+          <div class="field"><label>家人是否同意养猫</label><div class="pill-nav"><span class="pill on">同意</span><span class="pill">不同意</span></div></div>
+          <div class="check"><b>*</b><span>我承诺真诚领养、不转卖不弃养，并同意猫主人适时了解它的近况。</span></div>
+          <button class="btn" data-goto="s-transfer-msg">提交申请</button>
+          <div class="tip">防重复：同一用户对同一只猫只能提交一次。提交后系统给猫主人发一条站内消息，不做聊天会话。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">不复用现有领养表单（住房面积 / 工作作息等），只留必要项，降低申请门槛；提交时明确告知手机号去向。</div>
+    </div>
+
+    <div class="phone" id="s-transfer-msg">
+      <div class="phone-label"><b>06</b>站内消息 · 通知猫主人</div>
+      <div class="device">
+        <div class="status"><span>10:29</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-transfer-apply">‹</button>消息中心<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="tip" style="margin-bottom:11px">这里复用现有消息中心。新消息类型：<b>CAT_TRANSFER_APPLY</b>（有人想接猫）、<b>CAT_TRANSFER_CLOSED</b>（猫已找到新家）。</div>
+          <div class="msg"><div class="mi">⌂</div><div style="flex:1"><div class="between"><h5>有人想接小满 <i class="unread"></i></h5><time>刚刚</time></div><p>周先生申请接养你发布的「小满」。养猫经验：家里有独立房间，之前养过一只猫 5 年……</p><p style="color:var(--ink);margin-top:5px">联系电话：139****2210</p><div class="muted" style="margin-top:5px">点击进入「我发布的 → 接猫申请」查看详情 ›</div></div></div>
+          <div class="msg"><div class="mi">✚</div><div style="flex:1"><div class="between"><h5>投喂打卡已通过</h5><time>昨天</time></div><p>你在洪山区投喂点的打卡已通过审核，感谢你的守护。</p></div></div>
+          <div class="msg"><div class="mi">卷</div><div style="flex:1"><div class="between"><h5>百科测评结果已生成</h5><time>11-16</time></div><p>你的养猫知识测评完成，正确率 80%，查看薄弱维度推荐 ›</p></div></div>
+          <div class="tip">消息里不带聊天入口、不显示对方在线状态；微信订阅消息在用户已授权时同步推送，未授权则仅站内。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">这是「不发聊天窗口」的核心：通知里给出申请说明和手机号，双方自行线下联系；系统只做通知与状态标记。</div>
+    </div>
+
+    <div class="phone" id="s-transfer-mine">
+      <div class="phone-label"><b>07</b>我发布的 · 接猫申请管理</div>
+      <div class="device">
+        <div class="status"><span>10:30</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-transfer-list">‹</button>我发布的<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="pill-nav"><span class="pill on">在架 1</span><span class="pill">待审 0</span><span class="pill">已转让 0</span><span class="pill">已下架 0</span></div>
+          <div class="card">
+            <div class="row"><div class="thumb" style="width:56px;height:56px;flex-basis:56px;font-size:18px">橘</div><div style="flex:1"><h4 style="margin:0 0 4px;font-size:12px;color:var(--ink)">小满 · 橘猫</h4><div class="muted">在架中 · 3 人想接 · 82 次浏览</div></div></div>
+            <div class="divider"></div>
+            <div class="between" style="margin-bottom:8px"><b style="font-size:11px;color:var(--ink)">接猫申请（3）</b><span class="muted">仅你可见</span></div>
+            <div class="record"><div class="ri">周</div><div style="flex:1"><h6>周先生 · 待处理</h6><p>手机号 139****2210 · 10 分钟前</p></div><button class="btn sm ghost">已联系</button></div>
+            <div class="record"><div class="ri">陈</div><div style="flex:1"><h6>陈女士 · 待处理</h6><p>手机号 137****8821 · 2 小时前</p></div><button class="btn sm ghost">已联系</button></div>
+            <div class="record"><div class="ri">吴</div><div style="flex:1"><h6>吴先生 · 不合适</h6><p>手机号 136****1092 · 昨天</p></div><button class="btn sm line">重新处理</button></div>
+            <div class="divider"></div>
+            <div class="row" style="gap:6px"><button class="btn sm line">下架</button><button class="btn sm">标记已转让</button></div>
+          </div>
+          <div class="tip">点「标记已转让」→ 该条自动下架，并给所有申请人发 CAT_TRANSFER_CLOSED 站内消息：「小满已找到新家，感谢你的关注」。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">发布人在这里看到申请人的手机号并自行联系；系统不做会话。申请状态：待处理 / 已联系 / 不合适。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 百科 首页 ============ -->
+<section class="group" id="g-wiki">
+  <h2 class="group-title">02 · 猫咪百科｜入口与内容</h2>
+  <p class="group-sub">五维测评（喂养 / 健康观察 / 行为沟通 / 清洁护理 / 应急处理）+ 科普文章。题目与文章后台可维护，冷启动内置 10 题 10 篇。</p>
+  <div class="legend"><b>判分规则：</b>10 题每题 10 分 → 按五维算得分率 → 取最低 2 个维度 → 每维推 2 篇文章；满分推「进阶照护」。题目和选项由服务端打乱，答案不下发前端。</div>
+  <div class="screens">
+    <div class="phone" id="s-wiki-home">
+      <div class="phone-label"><b>08</b>百科首页 · 测评入口</div>
+      <div class="device">
+        <div class="status"><span>10:31</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-home">‹</button>猫咪百科<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="wiki-hero"><h3>懂一点猫，少走弯路</h3><p>10 道题，测出你的养猫知识盲区</p><button class="btn sm" style="background:var(--gold);color:#23382F" data-goto="s-wiki-quiz">开始测评 ›</button></div>
+          <div class="between" style="margin-bottom:8px"><span class="sec" style="margin:0">按分类学</span><span class="muted">全部 32 篇 ›</span></div>
+          <div class="cats">
+            <div class="cat"><b>喂养</b>8 篇</div><div class="cat"><b>健康</b>7 篇</div><div class="cat"><b>行为</b>6 篇</div>
+            <div class="cat"><b>清洁</b>6 篇</div><div class="cat"><b>应急</b>5 篇</div>
+          </div>
+          <div class="sec">推荐阅读</div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">喂</div><div><h5>幼猫每天该吃几顿？一份按月龄的喂养表</h5><p>喂养 · 约 4 分钟 · 2.4k 阅读</p></div></div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">健</div><div><h5>从猫砂盆看懂猫咪的健康信号</h5><p>健康观察 · 约 5 分钟 · 1.8k 阅读</p></div></div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">应</div><div><h5>猫咪误食异物，黄金 2 小时怎么做</h5><p>应急处理 · 约 6 分钟 · 961 阅读</p></div></div>
+          <div class="tip">内容仅供日常照护参考，不构成医疗建议。猫咪生病请咨询执业兽医。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">未登录也能答题，结果本地暂存；登录后保存测评记录，可在「我的测评」回看。文章详情固定免责声明。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 百科 答题/结果/文章 ============ -->
+<section class="group" id="g-wiki2">
+  <h2 class="group-title">02 · 猫咪百科｜答题 → 结果 → 文章</h2>
+  <p class="group-sub">逐题作答，可返回修改；提交后生成知识画像与薄弱维度推荐。下方答题屏可真实点选体验（示例 3 题演示交互，正式版 10 题）。</p>
+  <div class="screens">
+    <div class="phone" id="s-wiki-quiz">
+      <div class="phone-label"><b>09</b>答题页 · 可交互演示</div>
+      <div class="device">
+        <div class="status"><span>10:32</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-wiki-home">‹</button>知识测评<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="between"><span class="muted">喂养习惯 · 第 <b id="qnum" style="color:var(--ink)">1</b> / 3 题</span><span class="tag gold">约 1 分钟</span></div>
+          <div class="prog"><span id="qprog" style="width:33%"></span></div>
+          <div class="question" id="qtext">成年猫每天比较合适的喂食方式是？</div>
+          <div id="qopts">
+            <div class="opt" data-i="0"><i>A</i><span>一天一次性放足全天猫粮</span></div>
+            <div class="opt" data-i="1"><i>B</i><span>定时定量，每天分 2–3 餐</span></div>
+            <div class="opt" data-i="2"><i>C</i><span>只要碗空了就随时加满</span></div>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:18px"><button class="btn sm line" id="qprev">上一题</button><button class="btn sm" id="qnext">下一题</button></div>
+          <div class="tip" style="margin-top:20px">答完所有题目后提交，服务端判分并返回薄弱维度与推荐文章；答题中途退出可继续。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">交互演示：请选择选项后点「下一题」，三题答完会给出示例分数。正式版 10 题、五维各 2 题。</div>
+    </div>
+
+    <div class="phone" id="s-wiki-result">
+      <div class="phone-label"><b>10</b>测评结果 · 薄弱维度推荐</div>
+      <div class="device">
+        <div class="status"><span>10:33</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-wiki-quiz">‹</button>测评结果<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="score-ring"><div><b id="scoreNum">80</b><small>知识指数</small></div></div>
+          <div style="text-align:center;font-family:var(--serif);color:var(--ink);font-size:15px">稳扎稳打型铲屎官</div>
+          <div style="text-align:center;margin:7px 0 12px"><span class="tag">喂养达人</span><span class="tag gold">待补：应急处理</span></div>
+          <div class="card">
+            <div class="muted" style="margin-bottom:8px">五个维度得分率</div>
+            <div class="bars">
+              <div class="bar"><span>喂养</span><div class="track"><i style="width:100%"></i></div>100%</div>
+              <div class="bar"><span>健康观察</span><div class="track"><i style="width:80%"></i></div>80%</div>
+              <div class="bar"><span>行为沟通</span><div class="track"><i style="width:80%"></i></div>80%</div>
+              <div class="bar"><span>清洁护理</span><div class="track"><i style="width:60%"></i></div>60%</div>
+              <div class="bar weak"><span>应急处理</span><div class="track"><i style="width:40%"></i></div>40%</div>
+            </div>
+          </div>
+          <div class="sec">为你推荐 · 从最薄弱的开始</div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">应</div><div><h5>猫咪误食异物，黄金 2 小时怎么做</h5><p>应急处理 · 补薄弱项 ①</p></div></div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">应</div><div><h5>猫咪中暑的识别与现场降温方法</h5><p>应急处理 · 补薄弱项 ②</p></div></div>
+          <div class="art" data-goto="s-wiki-article"><div class="a-img">洁</div><div><h5>猫砂盆清洁频率与除味指南</h5><p>清洁护理 · 补薄弱项 ①</p></div></div>
+          <button class="btn ghost">分享我的知识画像</button>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">结果页给「画像 + 五维条 + 4 篇推荐」，不评判、不焦虑营销；按钮文案正式版改为「分享我的知识画像」。</div>
+    </div>
+
+    <div class="phone" id="s-wiki-article">
+      <div class="phone-label"><b>11</b>文章详情 · 免责声明</div>
+      <div class="device">
+        <div class="status"><span>10:34</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-wiki-result">‹</button>百科文章<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <h2 style="font-family:var(--serif);color:var(--ink);font-size:18px;line-height:1.5;margin:4px 0 8px">猫咪误食异物，黄金 2 小时怎么做</h2>
+          <div class="between" style="margin-bottom:12px"><span class="muted">应急处理 · 约 6 分钟 · 961 阅读</span><span class="tag gold">收藏</span></div>
+          <div class="gallery" style="height:104px;font-size:40px">急<span>示意图</span></div>
+          <div class="article-body">
+            <p><b style="color:var(--ink)">先判断，别慌。</b>观察猫咪是否还能正常吞咽、有无持续干呕、精神状态是否突变。记录误食物种类、大小和时间，这些信息对兽医很重要。</p>
+            <p><b style="color:var(--ink)">不要自行催吐。</b>尖锐物、电池、强酸强碱类物质催吐可能造成二次伤害；是否在家庭条件下处理，请先电话咨询兽医。</p>
+            <p><b style="color:var(--ink)">尽快就医。</b>即便当下看着没事，也建议带上包装或样本前往医院检查。越早处理，风险越低。</p>
+          </div>
+          <div class="danger-line">免责声明：本文仅供日常照护参考，不能替代执业兽医的诊断与治疗。猫咪出现不适请及时就医。</div>
+          <div class="sec">相关阅读</div>
+          <div class="art" data-goto="s-wiki-home"><div class="a-img">健</div><div><h5>从猫砂盆看懂猫咪的健康信号</h5><p>健康观察 · 约 5 分钟</p></div></div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">文章由后台维护并审核后发布；冷启动 10 篇由我先写初稿给你审，不抓取外部内容。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 工具箱 首页 ============ -->
+<section class="group" id="g-tool">
+  <h2 class="group-title">03 · 猫咪工具箱｜四个工具</h2>
+  <p class="group-sub">健康指数 / 日常记录 / 图片压缩 / 猫咪小游戏。一期全部纯前端或本地存储，不建新表、不依赖后端（记录照片走现有上传接口）。</p>
+  <div class="legend"><b>一期口径：</b>① 记录存在本机，未登录可用；② 健康指数只是「记录规律度评分」，明确不诊断疾病、不建议用药；③ 图片压缩调 <code>wx.compressImage</code>，不上传原图；④ 小游戏一期做「猫咪记忆翻牌」，无排行榜。</div>
+  <div class="screens">
+    <div class="phone" id="s-tool-home">
+      <div class="phone-label"><b>12</b>工具箱首页 · 四入口</div>
+      <div class="device">
+        <div class="status"><span>10:35</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-home">‹</button>猫咪工具箱<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="between" style="margin-bottom:12px"><div><h3 style="font-family:var(--serif);color:var(--ink);margin:0;font-size:17px">小工具，照顾好日常</h3><div class="muted">当前猫咪：小满 · 橘猫</div></div><span class="tag">切换猫咪</span></div>
+          <div class="tools">
+            <div class="tool" data-goto="s-tool-health"><div class="ti">健</div><h5>健康指数</h5><p>近 7 天记录规律度评分</p></div>
+            <div class="tool" data-goto="s-tool-records"><div class="ti">记</div><h5>日常记录</h5><p>进食 · 喝水 · 排泄 · 吃药</p></div>
+            <div class="tool" data-goto="s-tool-compress"><div class="ti">缩</div><h5>图片压缩</h5><p>本地压缩，不上传原图</p></div>
+            <div class="tool" data-goto="s-tool-game"><div class="ti">玩</div><h5>猫咪小游戏</h5><p>记忆翻牌 · 陪它解闷</p></div>
+          </div>
+          <div class="sec">今日记录</div>
+          <div class="card" style="font-size:11px;line-height:1.9">
+            <div class="between"><span>✚ 进食 · 早餐 40g</span><span class="muted">08:10</span></div>
+            <div class="between"><span>◌ 喝水 · 约 60ml</span><span class="muted">10:02</span></div>
+            <div class="muted" style="margin-top:6px">今天还没记录排泄和用药 →</div>
+          </div>
+          <div class="tip">所有记录仅保存在你的手机本地；如后续开通云同步，会在你明确同意后迁移。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">交互：四个入口均可点进对应页面；顶部可切换猫咪（读取现有猫咪档案，无档案时可用「临时小猫」体验）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 工具箱 内页 ============ -->
+<section class="group" id="g-tool2">
+  <h2 class="group-title">03 · 猫咪工具箱｜内页</h2>
+  <p class="group-sub">健康指数采用五维加权（进食 25 / 饮水 20 / 排泄 20 / 用药 15 / 记录完整 20），只反映记录规律度，不构成健康诊断。</p>
+  <div class="screens">
+    <div class="phone" id="s-tool-health">
+      <div class="phone-label"><b>13</b>健康指数 · 近 7 天</div>
+      <div class="device">
+        <div class="status"><span>10:36</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-tool-home">‹</button>健康指数<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="pill-nav"><span class="pill on">近 7 天</span><span class="pill">近 30 天</span></div>
+          <div class="radar"><b>82</b></div>
+          <div class="radar-label">小满的记录规律度 · 比上周 +6</div>
+          <div class="card" style="margin-top:12px">
+            <div class="bar"><span>进食规律</span><div class="track"><i style="width:90%"></i></div>25/25</div>
+            <div class="bar"><span>饮水规律</span><div class="track"><i style="width:55%"></i></div>11/20</div>
+            <div class="bar"><span>排泄规律</span><div class="track"><i style="width:80%"></i></div>16/20</div>
+            <div class="bar"><span>用药执行</span><div class="track"><i style="width:100%"></i></div>15/15</div>
+            <div class="bar"><span>记录完整</span><div class="track"><i style="width:75%"></i></div>15/20</div>
+          </div>
+          <div class="card" style="border-color:var(--gold);font-size:11px;line-height:1.7"><b style="color:var(--ink)">这周小提示</b><br>饮水记录只有 4 天，可以留意下它每天喝了多少。其余记录很稳定，继续保持。</div>
+          <div class="danger-line">本指数仅反映「记录规律度」，不是健康诊断，也不提供用药建议。猫咪身体不适请咨询执业兽医。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">分数随记录实时变化；文案只用「留意 / 可以关注」，绝不写「可能患病 / 建议服用」。免责声明常驻。</div>
+    </div>
+
+    <div class="phone" id="s-tool-records">
+      <div class="phone-label"><b>14</b>日常记录 · 按日分组</div>
+      <div class="device">
+        <div class="status"><span>10:37</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-tool-home">‹</button>日常记录<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="pill-nav"><span class="pill on">全部</span><span class="pill">进食</span><span class="pill">喝水</span><span class="pill">排泄</span><span class="pill">吃药</span></div>
+          <div class="week">
+            <div><b>一</b>17</div><div><b class="has">二</b>18</div><div><b class="has">三</b>19</div><div><b class="has">四</b>20</div><div><b class="has">五</b>21</div><div><b>六</b>22</div><div><b>日</b>23</div>
+          </div>
+          <div class="between" style="margin-bottom:5px"><span class="sec" style="margin:0">今天 · 11 月 18 日</span><span class="muted">4 条记录</span></div>
+          <div class="record"><div class="ri">食</div><div style="flex:1"><h6>进食 · 早餐 40g</h6><p>08:10 · 皇家幼猫粮 · 精神好</p></div><span class="muted">×</span></div>
+          <div class="record"><div class="ri">水</div><div style="flex:1"><h6>喝水 · 约 60ml</h6><p>10:02 · 自动饮水机</p></div><span class="muted">×</span></div>
+          <div class="record"><div class="ri">泄</div><div style="flex:1"><h6>排泄 · 尿 1 次 / 便 1 次</h6><p>09:30 · 状态正常 · 有照片</p></div><span class="muted">×</span></div>
+          <div class="record"><div class="ri">药</div><div style="flex:1"><h6>吃药 · 驱虫药</h6><p>20:00 · 按说明喂服 · 已完成</p></div><span class="muted">×</span></div>
+          <button class="btn">＋ 新增记录</button>
+          <div class="tip">新增记录字段：类型 / 时间 / 量 / 用药名（仅吃药）/ 照片（选填）/ 备注。数据一期存本机。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">顶部周历小热力，有记录的日子描金点；支持按类型筛选与删除；健康指数会随这里的记录变化。</div>
+    </div>
+
+    <div class="phone" id="s-tool-compress">
+      <div class="phone-label"><b>15</b>图片压缩 · 本地处理</div>
+      <div class="device">
+        <div class="status"><span>10:38</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-tool-home">‹</button>图片压缩<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="compress-preview">猫<br><span style="font-family:sans-serif;font-size:9px;color:var(--mute)">示例图片预览</span></div>
+          <div class="pill-nav"><span class="pill on">省空间 40%</span><span class="pill">均衡 60%</span><span class="pill">高清 80%</span></div>
+          <input type="range" min="40" max="90" value="60" id="qrange">
+          <div class="sizes"><span>原图 <b>4.8 MB</b></span><span>压缩后 <b id="newsize">1.4 MB</b></span></div>
+          <div class="muted" style="text-align:center" id="ratiotxt">体积减少约 71% · 4000×3000 → 2400×1800</div>
+          <button class="btn" style="margin-top:14px">保存到相册</button>
+          <button class="btn ghost">用于发布（带回上一页）</button>
+          <div class="tip">压缩完全在手机本地完成，原图不上传服务器。可先看预览效果再决定保存哪一档。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">交互演示：拖动滑块会实时更新压缩后大小与尺寸（示意计算）。正式版用 wx.compressImage 的真实结果。</div>
+    </div>
+
+    <div class="phone" id="s-tool-game">
+      <div class="phone-label"><b>16</b>猫咪记忆翻牌 · 可交互演示</div>
+      <div class="device">
+        <div class="status"><span>10:39</span><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><span></span></span></div>
+        <div class="nav-bar"><button class="back" data-goto="s-tool-home">‹</button>记忆翻牌<span class="caps"><i></i><i></i></span></div>
+        <div class="body">
+          <div class="between"><span class="muted">翻开两张相同的图案即可配对</span><span class="tag gold">猫咪小游戏</span></div>
+          <div class="game-grid" id="game">
+            <div class="cardflip" data-v="猫">?</div><div class="cardflip" data-v="鱼">?</div><div class="cardflip" data-v="爪">?</div><div class="cardflip" data-v="铃">?</div>
+            <div class="cardflip" data-v="尾">?</div><div class="cardflip" data-v="碗">?</div><div class="cardflip" data-v="鱼">?</div><div class="cardflip" data-v="猫">?</div>
+            <div class="cardflip" data-v="爪">?</div><div class="cardflip" data-v="碗">?</div><div class="cardflip" data-v="铃">?</div><div class="cardflip" data-v="尾">?</div>
+          </div>
+          <div class="stats"><span>用时 <b id="gtime">00:00</b></span><span>步数 <b id="gsteps">0</b></span><span>配对 <b id="gmatched">0/6</b></span></div>
+          <button class="btn ghost" id="grestart" style="margin-top:14px">重新开始</button>
+          <div class="tip" style="margin-top:12px" id="gmsg">纯前端小游戏，无积分、无排行榜、无分享诱导。全部配对完成会给一句鼓励语。</div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">⌂</span>首页</div><div><span class="ico">◉</span>地图</div><div><span class="ico">♧</span>猫咪</div><div><span class="ico">✚</span>投喂</div><div><span class="ico">人</span>我的</div></div>
+      </div>
+      <div class="note">可真实游玩：点两张牌配对，全部配对成功弹出鼓励。刷新页面即可重置（一期不保存进度）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 待确认 ============ -->
+<section class="group" id="g-qa">
+  <h2 class="group-title">?? · 待你拍板的问题</h2>
+  <p class="group-sub">括号内为我的推荐。回复「确认方案」即按推荐项和本原型进入开发；若要调整，直接写编号 + 意见。</p>
+  <div style="max-width:860px">
+    <div class="legend" style="line-height:2.2">
+      <b>Q1</b> 首页改 2×3 六宫格，新卡放第二排？<span style="color:var(--ok)">（推荐：是，保留老卡顺序）</span><br>
+      <b>Q2</b> 爱猫搬家必须人工审核后才在架？<span style="color:var(--ok)">（推荐：是，防广告与交易信息）</span><br>
+      <b>Q3</b> 申请时把手机号通过站内消息发给猫主人？<span style="color:var(--ok)">（推荐：是，表单上明确告知）</span><br>
+      <b>Q4</b> 接猫申请用简化表单，不复用现有领养表单？<span style="color:var(--ok)">（推荐：是，降低填写门槛）</span><br>
+      <b>Q5</b> 百科题目/文章后台可维护 + 冷启动内置 10 题 10 篇？<span style="color:var(--ok)">（推荐：是）</span><br>
+      <b>Q6</b> 工具箱记录一期存本地、不上云？<span style="color:var(--ok)">（推荐：是，二期有跨设备需求再做）</span><br>
+      <b>Q7</b> 图片压缩纯本地 wx.compressImage？<span style="color:var(--ok)">（推荐：是，不上传原图）</span><br>
+      <b>Q8</b> 小游戏一期做「猫咪记忆翻牌」？<span style="color:var(--ok)">（推荐：是；可换拼图/找不同）</span><br>
+      <b>额外</b> 爱猫搬家是否允许「象征性费用」等非完全免费的形式？当前按<b>完全不涉及金钱</b>设计。
+    </div>
+    <div class="card" style="max-width:860px;font-size:12px;line-height:1.9">
+      <b style="font-family:var(--serif);color:var(--ink);font-size:14px">本轮边界</b><br>
+      不写代码、不改配置、不建表、不部署；不新增聊天/IM；不引入支付交易；不动已上线的领养、寻猫、投喂、花纹识别功能。<br>
+      审核通过后：开发 → UAT 逐项验收 → <b>询问你是否上生产</b>。生产环境当前仍是旧版本，本轮不会顺带发布。
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  // 左侧分组切换
+  document.querySelectorAll('.nav').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.nav').forEach(function(b){b.classList.remove('active');});
+      document.querySelectorAll('.group').forEach(function(g){g.classList.remove('active');});
+      btn.classList.add('active');
+      var g=document.getElementById(btn.dataset.group);
+      if(g){g.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+    });
+  });
+
+  // 屏内跳转（抽成函数，答题提交后也复用）
+  function gotoScreen(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    var group=target.closest('.group');
+    if(group && !group.classList.contains('active')){
+      document.querySelectorAll('.group').forEach(function(g){g.classList.remove('active');});
+      group.classList.add('active');
+      document.querySelectorAll('.nav').forEach(function(b){b.classList.toggle('active',b.dataset.group===group.id);});
+    }
+    target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    target.classList.add('flash');
+    setTimeout(function(){target.classList.remove('flash');},1100);
+  }
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      gotoScreen(el.dataset.goto);
+    });
+  });
+
+  // 答题演示
+  var qs=[
+    {t:'成年猫每天比较合适的喂食方式是？',o:['一天一次性放足全天猫粮','定时定量，每天分 2–3 餐','只要碗空了就随时加满']},
+    {t:'猫砂盆里的尿量突然变少，最应该先做什么？',o:['立刻换粮','观察次数、尿量并记录下来','先给猫洗澡']},
+    {t:'猫咪误食了尖锐异物，正确做法是？',o:['马上自行催吐','先看状态、带包装尽快就医','等它自己吐出来']}
+  ];
+  var correct=[1,1,1];
+  var qi=0, answers=[];
+  function renderQ(){
+    var q=qs[qi];
+    document.getElementById('qnum').textContent=qi+1;
+    document.getElementById('qprog').style.width=((qi+1)/qs.length*100)+'%';
+    document.getElementById('qtext').textContent=q.t;
+    var box=document.getElementById('qopts');
+    box.innerHTML='';
+    q.o.forEach(function(text,i){
+      var d=document.createElement('div');
+      d.className='opt'+(answers[qi]===i?' on':'');
+      d.innerHTML='<i>'+String.fromCharCode(65+i)+'</i><span>'+text+'</span>';
+      d.addEventListener('click',function(){answers[qi]=i;renderQ();});
+      box.appendChild(d);
+    });
+    document.getElementById('qprev').style.visibility=qi===0?'hidden':'visible';
+    document.getElementById('qnext').textContent=qi===qs.length-1?'提交并查看结果':'下一题';
+  }
+  document.getElementById('qnext').addEventListener('click',function(e){
+    e.stopPropagation();
+    if(qi<qs.length-1){qi++;renderQ();}
+    else{
+      var right=correct.filter(function(a,i){return answers[i]===a;}).length;
+      document.getElementById('scoreNum').textContent=Math.round(right/qs.length*100);
+      gotoScreen('s-wiki-result');
+    }
+  });
+  document.getElementById('qprev').addEventListener('click',function(e){e.stopPropagation();if(qi>0){qi--;renderQ();}});
+  renderQ();
+
+  // 压缩滑块演示
+  var range=document.getElementById('qrange');
+  if(range){range.addEventListener('input',function(){
+    var v=+range.value;
+    var mb=(4.8*v/60*0.29).toFixed(1);
+    document.getElementById('newsize').textContent=mb+' MB';
+    document.getElementById('ratiotxt').textContent='体积减少约 '+Math.round((1-mb/4.8)*100)+'% · 4000×3000 → '+Math.round(4000*v/90)+'×'+Math.round(3000*v/90);
+  });}
+
+  // 记忆翻牌
+  (function(){
+    var grid=document.getElementById('game');
+    if(!grid)return;
+    var first=null, lock=false, steps=0, matched=0, started=null, timer=null;
+    var pool=Array.prototype.slice.call(grid.children);
+    function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+    function reset(){
+      first=null;lock=false;steps=0;matched=0;started=null;
+      if(timer)clearInterval(timer);timer=null;
+      document.getElementById('gsteps').textContent='0';
+      document.getElementById('gmatched').textContent='0/6';
+      document.getElementById('gtime').textContent='00:00';
+      document.getElementById('gmsg').textContent='纯前端小游戏，无积分、无排行榜、无分享诱导。全部配对完成会给一句鼓励语。';
+      shuffle(pool).forEach(function(c){c.className='cardflip';c.textContent='?';grid.appendChild(c);});
+    }
+    grid.addEventListener('click',function(e){
+      var c=e.target.closest('.cardflip');
+      if(!c||lock||c.classList.contains('open')||c.classList.contains('matched'))return;
+      if(!started){started=Date.now();timer=setInterval(function(){
+        var s=Math.floor((Date.now()-started)/1000);
+        document.getElementById('gtime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+      },500);}
+      c.classList.add('open');c.textContent=c.dataset.v;
+      if(!first){first=c;return;}
+      steps++;document.getElementById('gsteps').textContent=steps;
+      if(first.dataset.v===c.dataset.v){
+        first.classList.add('matched');c.classList.add('matched');
+        first=null;matched++;
+        document.getElementById('gmatched').textContent=matched+'/6';
+        if(matched===6){
+          clearInterval(timer);
+          document.getElementById('gmsg').textContent='全部配对成功！用时 '+document.getElementById('gtime').textContent+'，走了 '+steps+' 步。和小满一样聪明！';
+        }
+      }else{
+        lock=true;var a=first,b=c;
+        setTimeout(function(){a.classList.remove('open');a.textContent='?';b.classList.remove('open');b.textContent='?';first=null;lock=false;},700);
+      }
+    });
+    document.getElementById('grestart').addEventListener('click',function(e){e.stopPropagation();reset();});
+    reset();
+  })();
+})();
+</script>
+</body>
+</html>
