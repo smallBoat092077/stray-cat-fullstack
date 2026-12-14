@@ -68,3 +68,6 @@ nohup.err
 # Python
 __pycache__/
 *.pyc
+
+# Personal / credential documents (never commit)
+.private/
