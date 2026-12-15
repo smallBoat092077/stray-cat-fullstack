@@ -77,7 +77,8 @@ public class FeedingController {
         return Result.success(id);
     }
 
-    @Operation(summary = "接单")
+    @Operation(summary = "接单（仅志愿者及以上）")
+    @RequireRole(1)
     @PostMapping("/task/{taskId}/accept")
     public Result<?> acceptTask(@PathVariable Long taskId, HttpServletRequest request) {
         Long volunteerId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);

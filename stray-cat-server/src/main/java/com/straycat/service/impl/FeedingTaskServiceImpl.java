@@ -136,6 +136,11 @@ public class FeedingTaskServiceImpl extends ServiceImpl<FeedingTaskMapper, Feedi
             if (task.getStatus() != TASK_PENDING) {
                 throw new BusinessException("任务已被接单");
             }
+            // 志愿者门槛由 Controller 的 @RequireRole(1) 保证；这里再拦「自己接自己发起的任务」，
+            // 避免自接单后自打卡骗取猫粮奖励
+            if (task.getSponsorId() != null && task.getSponsorId().equals(volunteerId)) {
+                throw new BusinessException("不能接自己发起的投喂任务");
+            }
 
             task.setVolunteerId(volunteerId);
             task.setStatus(TASK_ACCEPTED);
