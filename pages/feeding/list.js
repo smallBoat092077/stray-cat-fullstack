@@ -23,11 +23,61 @@ Page({
     // 区域过滤（区域划分需求 R4/D7：按猫的归属区域），空对象 = 全部口径
     regionFilter: {},
     regionHasFilter: false,
-    regionLabel: ''
+    regionLabel: '',
+    // 接单角色门槛：role>=1 志愿者。每次进入页面从服务端刷新，避免本地缓存的角色滞后
+    isLoggedIn: false,
+    canAccept: false,
+    currentUserId: null
   },
 
   onLoad() {
     this.loadTasks();
+  },
+
+  // 角色可能被管理员调整（志愿者审核通过/撤销），以服务端 /user/current 为准
+  async onShow() {
+    const app = getApp();
+    const isLoggedIn = !!(app.globalData.token && app.globalData.userInfo);
+    let role = 0;
+    let currentUserId = null;
+    if (isLoggedIn) {
+      try {
+        const user = await app.refreshUserInfo();
+        role = Number(user && user.role) || 0;
+        currentUserId = user && user.id;
+      } catch (err) {
+        // 拉取失败沿用本地缓存，不阻塞列表展示（接口层 @RequireRole(1) 仍会兜底拦截）
+        role = Number(app.globalData.userInfo && app.globalData.userInfo.role) || 0;
+        currentUserId = app.globalData.userInfo && app.globalData.userInfo.id;
+      }
+    }
+    this.setData({
+      isLoggedIn,
+      canAccept: role >= 1,
+      currentUserId,
+      taskList: this.decorateTasks(this.data.taskList)
+    });
+  },
+
+  // 统一计算列表项的展示字段，包括接单按钮是否可见
+  decorateTasks(tasks) {
+    const canAccept = this.data.canAccept;
+    const me = this.data.currentUserId;
+    return (tasks || []).map(task => {
+      const isMine = !!(me && task.sponsorId === me);
+      return {
+        ...task,
+        taskTypeText: TASK_TYPE_MAP[task.taskType] || '投喂',
+        statusText: TASK_STATUS_MAP[task.status]?.text || '未知',
+        statusClass: TASK_STATUS_MAP[task.status]?.class || 'info',
+        createdText: prettyTime(task.createdAt),
+        volunteerText: volunteerLine(task),
+        // 待接单项的按钮状态，统一在 JS 算好，避免模板里 null===null 误判
+        isMine: task.status === 0 && isMine,
+        canAcceptThis: task.status === 0 && canAccept && !isMine,
+        needApply: task.status === 0 && !canAccept && !isMine
+      };
+    });
   },
 
   onPullDownRefresh() {
@@ -63,14 +113,7 @@ Page({
       else if (rf.cityCode) params.cityCode = rf.cityCode;
       else if (rf.provinceCode) params.provinceCode = rf.provinceCode;
       const result = await feedingApi.getTaskList(params);
-      const tasks = (result.records || []).map(task => ({
-        ...task,
-        taskTypeText: TASK_TYPE_MAP[task.taskType] || '投喂',
-        statusText: TASK_STATUS_MAP[task.status]?.text || '未知',
-        statusClass: TASK_STATUS_MAP[task.status]?.class || 'info',
-        createdText: prettyTime(task.createdAt),
-        volunteerText: volunteerLine(task)
-      }));
+      const tasks = this.decorateTasks(result.records);
       this.setData({
         taskList: tasks,
         pageNum: targetPage,
@@ -148,6 +191,24 @@ Page({
     const app = getApp();
     if (!app.globalData.userInfo) {
       wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    // 前端即时校验，最终以服务端 @RequireRole(1) 为准
+    if (!this.data.canAccept) {
+      wx.showModal({
+        title: '需要志愿者身份',
+        content: '接单需要先成为志愿者，申请通过后即可参与投喂。',
+        confirmText: '去申请',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) wx.navigateTo({ url: '/pages/volunteer/apply' });
+        }
+      });
+      return;
+    }
+    const task = (this.data.taskList || []).find(t => t.id === taskId);
+    if (task && this.data.currentUserId && task.sponsorId === this.data.currentUserId) {
+      wx.showToast({ title: '不能接自己发起的任务', icon: 'none' });
       return;
     }
     try {

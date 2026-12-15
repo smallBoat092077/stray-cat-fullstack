@@ -106,3 +106,18 @@
   background: var(--brand);
   color: #F7F2E6;
 }
+
+/* 非志愿者：引导申请，弱化样式与接单按钮区分 */
+.btn-accept-guide {
+  color: var(--ink-soft, #8B877B);
+  background: rgba(139, 135, 123, 0.06);
+  border-color: rgba(139, 135, 123, 0.3);
+}
+
+/* 自己发起的任务：不可接，纯文字提示 */
+.task-self {
+  flex-shrink: 0;
+  padding: 8rpx 12rpx;
+  font-size: 22rpx;
+  color: var(--ink-mute, #B7B2A4);
+}

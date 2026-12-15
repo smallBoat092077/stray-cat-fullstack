@@ -56,7 +56,9 @@
       <view class="task-hint" wx:if="{{item.status === 2}}">志愿者已打卡，等待管理员审核</view>
       <view class="task-footer">
         <text class="task-time">{{item.createdText}}</text>
-        <view class="btn-accept" wx:if="{{item.status === 0}}" catchtap="onAccept" data-id="{{item.id}}">接单</view>
+        <view class="btn-accept" wx:if="{{item.canAcceptThis}}" catchtap="onAccept" data-id="{{item.id}}">接单</view>
+        <view class="btn-accept btn-accept-guide" wx:elif="{{item.needApply}}" catchtap="onAccept" data-id="{{item.id}}">申请接单</view>
+        <text class="task-self" wx:elif="{{item.isMine}}">我发起的</text>
       </view>
     </view>
   </view>
